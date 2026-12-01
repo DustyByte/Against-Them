@@ -32,6 +32,8 @@ const ENEMY_DAMAGE_GROWTH_JITTER: float = 0.006
 ## damage multiplier, +2% per step (wave 50: 1.34x -> 1.58x, wave 100:
 ## 1.86x -> 2.57x). Their health grows like everyone's.
 const BOSS_EXTRA_DAMAGE_PER_STEP: float = 0.02
+## Floating boss HP bar, attached only after the boss's stats are final.
+const BOSS_HEALTH_BAR: Script = preload("res://Scripts/boss_health_bar.gd")
 
 enum DROP_TYPES {
 	BATCH,
@@ -313,6 +315,7 @@ func begin_current_wave() -> void:
 			enemy.stats.apply_multipliers(waveEnemyHPMultiplier, waveEnemyDamageMultiplier)
 			if enemy.asBoss:
 				enemy.stats.damage *= 1.0 + BOSS_EXTRA_DAMAGE_PER_STEP * maxi(currentEnemyStatStep, 0)
+				BOSS_HEALTH_BAR.attach(enemy)
 			enemy.tree_exited.connect(features_handle_kill)
 			world.add_child.call_deferred(enemy)
 		
