@@ -1,6 +1,6 @@
 extends Node
 
-const GAME_VERSION: String = "2.2.0"
+const GAME_VERSION: String = "2.3.0"
 
 enum DAMAGE_TYPES {
 	PHYSICAL,
