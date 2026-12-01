@@ -147,7 +147,7 @@ func get_major_circle_grid_for_window_at(windowRectCenter: Vector2) -> Array[Vec
 	return grid
 
 
-## Makes one block's grass: positions sorted by y plus its MultiMesh buffer.
+## Makes one block's grass: positions sorted by y, ready for per-instance writes.
 ## Runs on the worker thread (or the main thread for the first blocks), so it
 ## touches nothing but its own data.
 func _generate_chunk(windowCoord: Vector2i) -> Dictionary:
@@ -217,12 +217,10 @@ func _pack_chunk(blades: Array, boulders: Array) -> Dictionary:
 	var pos := PackedVector2Array()
 	var scale := PackedVector2Array()
 	var type := PackedByteArray()
-	var buffer := PackedFloat32Array()
 	ys.resize(n)
 	pos.resize(n)
 	scale.resize(n)
 	type.resize(n)
-	buffer.resize(n * 12)
 	var bounds := Rect2()
 	for i in range(n):
 		var b: Array = blades[i]
@@ -232,14 +230,9 @@ func _pack_chunk(blades: Array, boulders: Array) -> Dictionary:
 		scale[i] = Vector2(b[2], b[3])
 		type[i] = b[4]
 		bounds = Rect2(p, Vector2.ZERO) if i == 0 else bounds.expand(p)
-		# 2x4 transform (scale only, no rotation), then custom data: r = texture index.
-		var bi: int = i * 12
-		buffer[bi] = b[2]
-		buffer[bi + 3] = p.x
-		buffer[bi + 5] = b[3]
-		buffer[bi + 7] = p.y
-		buffer[bi + 8] = b[4]
-	return { "ys": ys, "pos": pos, "scale": scale, "type": type, "buffer": buffer, "bounds": bounds, "boulders": boulders }
+	# Instances are written on the main thread through the same per-instance API
+	# used by the depth effect. No raw buffer upload, so no mixing of write paths.
+	return { "ys": ys, "pos": pos, "scale": scale, "type": type, "bounds": bounds, "boulders": boulders }
 
 
 ## Picks boulder spots: one try per free circle. A spot is kept only if its art
@@ -322,9 +315,10 @@ func _add_chunk(coord: Vector2i, data: Dictionary) -> void:
 	var padded: Rect2 = chunk.bounds.grow(GRASS_SIZE * 2.0)
 	mm.custom_aabb = AABB(Vector3(padded.position.x, padded.position.y, 0.0), Vector3(padded.size.x, padded.size.y, 0.0))
 	mm.instance_count = chunk.pos.size()
-	if chunk.pos.size():
-		mm.buffer = data.buffer
 	chunk.rid = mm.get_rid()
+	for i in chunk.pos.size():
+		RenderingServer.multimesh_instance_set_transform_2d(chunk.rid, i, _blade_transform(chunk, i))
+		RenderingServer.multimesh_instance_set_custom_data(chunk.rid, i, Color(float(chunk.type[i]), 0.0, 0.0, 1.0))
 
 	chunk.mmi = MultiMeshInstance2D.new()
 	chunk.mmi.multimesh = mm

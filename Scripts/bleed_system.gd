@@ -31,6 +31,8 @@ const DROP_COLOR := Color(1.0, 0.12, 0.12, 1.0)
 const CAPACITY: int = 2560
 ## The drop clock wraps every this many seconds (see bleed_drops.gdshader).
 const CLOCK_WRAP: float = 8.0
+## Zero scale/collapsed instance, used for every empty slot.
+const EMPTY_TRANSFORM := Transform2D(Vector2.ZERO, Vector2.ZERO, Vector2.ZERO)
 
 var _now: float = 0.0
 var _drop_clock: float = 0.0   # _now wrapped to CLOCK_WRAP, for the shader
@@ -64,9 +66,13 @@ func _init() -> void:
 	multimesh.custom_aabb = AABB(Vector3(-50000, -50000, 0), Vector3(100000, 100000, 1))
 	multimesh.instance_count = CAPACITY
 	_rid = multimesh.get_rid()
-	# Slot 0 starts as an empty drop (size 0), so the shader is drawn (and
-	# compiled) from the start of the run instead of on the first bleed.
-	multimesh.set_instance_custom_data(0, Color(0.0, 0.0, 0.0, 0.0))
+	# Every slot is explicitly empty. On some Android GL drivers a freshly
+	# allocated instance buffer is not zeroed: leaving the other slots to chance
+	# lets random INSTANCE_CUSTOM.w values render as giant red drops.
+	for i in CAPACITY:
+		RenderingServer.multimesh_instance_set_transform_2d(_rid, i, EMPTY_TRANSFORM)
+		RenderingServer.multimesh_instance_set_color(_rid, i, Color(0.0, 0.0, 0.0, 0.0))
+		RenderingServer.multimesh_instance_set_custom_data(_rid, i, Color(0.0, 0.0, 0.0, 0.0))
 	# Draw every slot from the start and never change the count: growing the
 	# visible instance count while slots are being written crashed the game
 	# (signal 11) in the Compatibility renderer. Unused slots are size 0 and
@@ -101,6 +107,8 @@ func _process(delta: float) -> void:
 	_drop_clock = fmod(_drop_clock + delta, CLOCK_WRAP)
 	_mat.set_shader_parameter(&"now", _drop_clock)
 	while _live > 0 and _now - _spawn_time[_oldest] > DROP_LIFETIME:
+		RenderingServer.multimesh_instance_set_transform_2d(_rid, _oldest, EMPTY_TRANSFORM)
+		RenderingServer.multimesh_instance_set_color(_rid, _oldest, Color(0.0, 0.0, 0.0, 0.0))
 		RenderingServer.multimesh_instance_set_custom_data(_rid, _oldest, Color(0.0, 0.0, 0.0, 0.0))
 		_oldest = (_oldest + 1) % CAPACITY
 		_live -= 1
