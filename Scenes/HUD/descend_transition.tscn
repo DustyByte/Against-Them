@@ -1,0 +1,53 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://Scripts/descend_transition.gd" id="1_script"]
+[ext_resource type="FontFile" path="res://Resources/Copperplate.otf" id="2_font"]
+
+[sub_resource type="FontVariation" id="FontVariation_hint"]
+base_font = ExtResource("2_font")
+spacing_glyph = 3
+
+[sub_resource type="LabelSettings" id="LabelSettings_hint"]
+font = SubResource("FontVariation_hint")
+font_size = 24
+font_color = Color(0.62, 0.88, 0.95, 0.92)
+shadow_color = Color(0.2, 0.7, 0.9, 0.25)
+shadow_offset = Vector2(0, 2)
+
+[node name="DescendTransition" type="CanvasLayer"]
+layer = 200
+script = ExtResource("1_script")
+
+[node name="Veil" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Background" type="ColorRect" parent="Veil"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.012, 0.02, 0.04, 1)
+
+[node name="HintCenter" type="CenterContainer" parent="Veil"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Hint" type="Label" parent="Veil/HintCenter"]
+layout_mode = 2
+text = "Collect exp drops to level up."
+label_settings = SubResource("LabelSettings_hint")
+horizontal_alignment = 1

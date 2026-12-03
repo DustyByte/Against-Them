@@ -30,6 +30,9 @@ const DAILY_REWARDS: Array[int] = [20, 25, 30, 40, 50, 60, 150]
 const DAILY_SHARDS: Array[int] = [0, 1, 0, 1, 0, 1, 2]
 
 var echoes: int = 0
+## Descends started, used to pin the tutorial hint for the first two runs.
+## Kept across resets, like the daily counters.
+var runs_started: int = 0
 var _echo_ads_today: int = 0
 var _echo_ads_date: String = ""   # local date ("YYYY-MM-DD") the counter belongs to
 var _daily_claims: int = 0         # daily rewards claimed in all; the track day is this % 7
@@ -47,6 +50,7 @@ func load_progress() -> void:
 
 	if error == OK:
 		echoes = maxi(int(save_file.get_value(SAVE_SECTION, "echoes", 0)), 0)
+		runs_started = maxi(int(save_file.get_value(SAVE_SECTION, "runs_started", 0)), 0)
 		_echo_ads_today = maxi(int(save_file.get_value(SAVE_SECTION, "echo_ads_today", 0)), 0)
 		_echo_ads_date = str(save_file.get_value(SAVE_SECTION, "echo_ads_date", ""))
 		_daily_claims = maxi(int(save_file.get_value(SAVE_SECTION, "daily_claims", 0)), 0)
@@ -54,6 +58,7 @@ func load_progress() -> void:
 		_daily_last_shown = str(save_file.get_value(SAVE_SECTION, "daily_last_shown", ""))
 	else:
 		echoes = 0
+		runs_started = 0
 		_echo_ads_today = 0
 		_echo_ads_date = ""
 		_daily_claims = 0
@@ -67,6 +72,7 @@ func save_progress() -> void:
 	var save_file := ConfigFile.new()
 	save_file.set_value(SAVE_SECTION, "version", SAVE_VERSION)
 	save_file.set_value(SAVE_SECTION, "echoes", echoes)
+	save_file.set_value(SAVE_SECTION, "runs_started", runs_started)
 	save_file.set_value(SAVE_SECTION, "echo_ads_today", _echo_ads_today)
 	save_file.set_value(SAVE_SECTION, "echo_ads_date", _echo_ads_date)
 	save_file.set_value(SAVE_SECTION, "daily_claims", _daily_claims)
@@ -115,6 +121,15 @@ func spend_echoes(amount: int) -> bool:
 	save_progress()
 	echoes_changed.emit(echoes)
 	return true
+
+
+## Call when a descend starts. Returns its 1-based number so callers can pin
+## hints or tutorials to the first few runs. Saved immediately: closing the app
+## mid-run still counts as a run started.
+func register_run_started() -> int:
+	runs_started += 1
+	save_progress()
+	return runs_started
 
 
 ## Includes the Boss Bounty and Harvest upgrade bonuses.

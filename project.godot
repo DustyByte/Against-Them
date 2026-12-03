@@ -30,6 +30,7 @@ InventoryManager="*res://Scripts/inventory_manager.gd"
 PlayerProfile="*res://Scripts/player_profile.gd"
 CloudSave="*res://Scripts/cloud_save.gd"
 Leaderboards="*res://Scripts/leaderboards.gd"
+DescendTransition="*res://Scenes/HUD/descend_transition.tscn"
 
 [display]
 

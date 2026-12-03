@@ -38,6 +38,9 @@ const FLY_HOLD_TIME: float = 0.12
 const FLY_TIME: float = 0.65
 const FLY_ARC: float = 70.0
 const INTRO_SLIDE: float = 24.0
+## Hold the hint veil this long after the exit animation, before loading the
+## run. Gives players time to actually read the hint.
+const DESCEND_HINT_HOLD: float = 2.0
 
 @onready var _menu: Control = $UI/Menu
 @onready var _column: VBoxContainer = $UI/Menu/Column
@@ -593,6 +596,8 @@ func _on_descend_pressed() -> void:
 		_ambient_fade(-60.0, 0.6, Tween.EASE_IN)
 	await tween.finished
 
+	DescendTransition.begin()
+	await get_tree().create_timer(DESCEND_HINT_HOLD).timeout
 	get_tree().change_scene_to_file("res://Scenes/world.tscn")
 
 
