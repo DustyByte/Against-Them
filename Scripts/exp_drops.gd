@@ -16,7 +16,11 @@ extends MultiMeshInstance2D
 ## that drop flies. One extra transform per flying drop per frame, no shader.
 
 const CELL: float = 128.0
-const GROW_BY: int = 512
+## Fixed capacity: allocated once at startup. Reallocating a MultiMesh and then
+## writing instances through two different paths caused corruption on Android,
+## so the buffer is never grown after _ready(). When every slot is in use, new
+## drops are simply skipped until one is collected.
+const CAPACITY: int = 8192
 const DROP_ROTATION: float = 0.78539816339   # the square quad is drawn as a diamond
 const DROP_RADIUS: float = 5.0               # as the old drop's collision circle
 const COLLECT_DISTANCE_SQ: float = 400.0     # collected within 20 px
@@ -62,15 +66,33 @@ var _hops: Array = []       # [slot, from, to, age]
 
 func _ready() -> void:
 	_rid = multimesh.get_rid()
+	_capacity = CAPACITY
+	_pos.resize(_capacity)
+	_amount.resize(_capacity)
+	_color.resize(_capacity)
+	_flyAge.resize(_capacity)
+	multimesh.instance_count = _capacity
+
+	# Initialise every slot through the same per-instance API used at runtime.
+	# No raw buffer uploads, no reallocation, and no reliance on zeroed memory.
+	for i in _capacity:
+		RenderingServer.multimesh_instance_set_transform_2d(_rid, i, HIDDEN)
+		RenderingServer.multimesh_instance_set_color(_rid, i, Color(0.0, 0.0, 0.0, 0.0))
+
 	_make_trails()
-	_grow()
+	# Draw every slot from the start but never change the count: unused slots
+	# have a zero transform. Changing visible_instance_count while writing
+	# instances crashed the Compatibility renderer in earlier builds.
+	RenderingServer.multimesh_set_visible_instances(_rid, _capacity)
+	RenderingServer.multimesh_set_visible_instances(_trailRid, _capacity)
 	set_process(false)   # only while a boss's drops are flying out
 
 
 ## Drops EXP of `type` (one of global.EXP_DROP_TYPES) at `at`.
 func add(at: Vector2, type: Dictionary) -> void:
 	var slot: int = _take_slot(at, type)
-	_rest(slot)
+	if slot != -1:
+		_rest(slot)
 
 
 ## A boss died at `at` in `wave`: sprays its drops out around the spot (see
@@ -109,7 +131,9 @@ func _process(delta: float) -> void:
 		spray[4] += delta
 		while spray[3] < targets.size() and spray[4] >= spray[3] * interval:
 			var n: int = spray[3]
-			_hops.append([_take_slot(spray[0], spray[2][n]), spray[0], targets[n], 0.0])
+			var slot: int = _take_slot(spray[0], spray[2][n])
+			if slot != -1:
+				_hops.append([slot, spray[0], targets[n], 0.0])
 			spray[3] = n + 1
 		if spray[3] >= targets.size():
 			_sprays.remove_at(i)
@@ -144,11 +168,9 @@ func _take_slot(at: Vector2, type: Dictionary) -> int:
 		_free.resize(_free.size() - 1)
 	else:
 		if _used == _capacity:
-			_grow()
+			return -1   # full: skip this drop until a slot is recycled
 		slot = _used
 		_used += 1
-		RenderingServer.multimesh_set_visible_instances(_rid, _used)
-		RenderingServer.multimesh_set_visible_instances(_trailRid, _used)
 
 	var color: Color = type.color
 	_pos[slot] = at
@@ -249,55 +271,14 @@ func _make_trails() -> void:
 	mm.use_colors = true
 	mm.custom_aabb = multimesh.custom_aabb
 	mm.mesh = quad
+	mm.instance_count = CAPACITY
+	_trailRid = mm.get_rid()
+	for i in CAPACITY:
+		RenderingServer.multimesh_instance_set_transform_2d(_trailRid, i, HIDDEN)
+		RenderingServer.multimesh_instance_set_color(_trailRid, i, Color(0.0, 0.0, 0.0, 0.0))
 	_trails = MultiMeshInstance2D.new()
 	_trails.name = "Trails"
 	_trails.multimesh = mm
 	_trails.texture = ImageTexture.create_from_image(img)
 	_trails.show_behind_parent = true
 	add_child(_trails)
-	_trailRid = mm.get_rid()
-
-
-## Makes room for GROW_BY more drops, keeping the ones already drawn.
-func _grow() -> void:
-	var oldCapacity: int = _capacity
-	_capacity += GROW_BY
-	_pos.resize(_capacity)
-	_amount.resize(_capacity)
-	_color.resize(_capacity)
-	_flyAge.resize(_capacity)
-
-	# Reallocating clears the MultiMesh, so rebuild it from the data. Empty
-	# slots are left zero-sized. Layout per instance: a 2x4 transform, then the color.
-	var buffer := PackedFloat32Array()
-	buffer.resize(_capacity * 12)
-	var isFree: Dictionary = {}
-	for slot in _free:
-		isFree[slot] = true
-	var c: float = cos(DROP_ROTATION)
-	var s: float = sin(DROP_ROTATION)
-	for slot in range(mini(_used, oldCapacity)):
-		if isFree.has(slot):
-			continue
-		var b: int = slot * 12
-		var p: Vector2 = _pos[slot]
-		var color: Color = _color[slot]
-		buffer[b] = c
-		buffer[b + 1] = -s
-		buffer[b + 3] = p.x
-		buffer[b + 4] = s
-		buffer[b + 5] = c
-		buffer[b + 7] = p.y
-		buffer[b + 8] = color.r
-		buffer[b + 9] = color.g
-		buffer[b + 10] = color.b
-		buffer[b + 11] = color.a
-	RenderingServer.multimesh_allocate_data(_rid, _capacity, RenderingServer.MULTIMESH_TRANSFORM_2D, true, false)
-	RenderingServer.multimesh_set_buffer(_rid, buffer)
-	RenderingServer.multimesh_set_visible_instances(_rid, _used)
-	# Tails start hidden (zero-sized); flying drops redraw theirs next frame.
-	var hidden := PackedFloat32Array()
-	hidden.resize(_capacity * 12)
-	RenderingServer.multimesh_allocate_data(_trailRid, _capacity, RenderingServer.MULTIMESH_TRANSFORM_2D, true, false)
-	RenderingServer.multimesh_set_buffer(_trailRid, hidden)
-	RenderingServer.multimesh_set_visible_instances(_trailRid, _used)
