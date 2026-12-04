@@ -36,6 +36,9 @@ const DISCORD_ECHOES_REWARD: int = 200
 ## Echoes notch card: a one-time reward once the player has an account
 ## (PlayerProfile.claimed). Kept across account deletion, like the Discord one.
 const ACCOUNT_ECHOES_REWARD: int = 150
+## The "leave a rating" card opens once, on the Home screen, after this many
+## finished descends (not rewarded: Play policy forbids paying for ratings).
+const RATING_PROMPT_AFTER_DESCENDS: int = 3
 
 var echoes: int = 0
 ## Descends started, used to pin the tutorial hint for the first two runs.
@@ -48,6 +51,7 @@ var _daily_last_claim: String = "" # local date of the last claim
 var _daily_last_shown: String = "" # local date the card last opened by itself
 var discord_reward_claimed: bool = false
 var account_reward_claimed: bool = false
+var _rating_prompt_shown: bool = false
 
 
 func _ready() -> void:
@@ -68,6 +72,7 @@ func load_progress() -> void:
 		_daily_last_shown = str(save_file.get_value(SAVE_SECTION, "daily_last_shown", ""))
 		discord_reward_claimed = bool(save_file.get_value(SAVE_SECTION, "discord_reward_claimed", false))
 		account_reward_claimed = bool(save_file.get_value(SAVE_SECTION, "account_reward_claimed", false))
+		_rating_prompt_shown = bool(save_file.get_value(SAVE_SECTION, "rating_prompt_shown", false))
 	else:
 		echoes = 0
 		runs_started = 0
@@ -78,6 +83,7 @@ func load_progress() -> void:
 		_daily_last_shown = ""
 		discord_reward_claimed = false
 		account_reward_claimed = false
+		_rating_prompt_shown = false
 		if error != ERR_FILE_NOT_FOUND:
 			push_warning("Could not load meta progression save: %s" % error_string(error))
 
@@ -94,6 +100,7 @@ func save_progress() -> void:
 	save_file.set_value(SAVE_SECTION, "daily_last_shown", _daily_last_shown)
 	save_file.set_value(SAVE_SECTION, "discord_reward_claimed", discord_reward_claimed)
 	save_file.set_value(SAVE_SECTION, "account_reward_claimed", account_reward_claimed)
+	save_file.set_value(SAVE_SECTION, "rating_prompt_shown", _rating_prompt_shown)
 
 	var error: Error = save_file.save(SAVE_PATH)
 	if error != OK:
@@ -145,6 +152,18 @@ func claim_account_reward() -> int:
 	account_reward_claimed = true
 	add_echoes(ACCOUNT_ECHOES_REWARD)   # saves, with the flag
 	return ACCOUNT_ECHOES_REWARD
+
+
+## True once, the first time the Home screen asks after enough finished
+## descends; it is then marked as shown (and saved).
+func should_show_rating_prompt() -> bool:
+	if _rating_prompt_shown:
+		return false
+	if AchievementManager.get_stat("runs_completed") < RATING_PROMPT_AFTER_DESCENDS:
+		return false
+	_rating_prompt_shown = true
+	save_progress()
+	return true
 
 
 ## Removes Echoes for a purchase. Returns false (and spends nothing) if the

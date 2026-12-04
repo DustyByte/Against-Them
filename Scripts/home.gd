@@ -473,13 +473,17 @@ func open_daily_reward() -> void:
 	_show_popup(preload("res://Scenes/HUD/daily_reward_card.tscn").instantiate())
 
 
-## Once a day, while today's reward is waiting, the card opens by itself a
-## moment after the Home screen appears (not over the account prompt).
+## A moment after the Home screen appears (not over the account prompt), one
+## card may open by itself: the one-time rating card after enough finished
+## descends, otherwise the daily reward card while today's reward is waiting.
 func _maybe_show_daily_reward() -> void:
 	await get_tree().create_timer(DAILY_CARD_DELAY).timeout
 	if _is_leaving or _account_prompt_pending:
 		return
-	if MetaProgression.should_show_daily_reward():
+	# The rating card takes this visit's slot; the daily card waits for the next.
+	if MetaProgression.should_show_rating_prompt():
+		_show_popup(preload("res://Scenes/HUD/rating_card.tscn").instantiate())
+	elif MetaProgression.should_show_daily_reward():
 		open_daily_reward()
 
 
