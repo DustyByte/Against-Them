@@ -14,6 +14,7 @@ const Y_OFFSETS: Dictionary = {
 	1: -78.0,    # enemy_1: tentacles + head
 	4: -125.0,   # enemy_4: head sits higher
 	7: -140.0,   # enemy_7: spitter's head
+	5: -110.0,   # enemy_5: flyer's wings
 }
 const DEFAULT_Y_OFFSET: float = -95.0
 const FOLLOW_SPEED: float = 14.0

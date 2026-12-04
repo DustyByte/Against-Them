@@ -23,14 +23,17 @@ var enemyCrowd: EnemyCrowd = null
 var bleedSystem: BleedSystem = null
 ## Every burn and its flames (on_run_features.burn_inflict).
 var burnSystem: BurnSystem = null
+## Explosion bursts (and enemy 6's glow), reused instead of made per blast.
+var explosionPool: ExplosionPool = null
 ## elapsedTime from which the next enemy 4 may leap. One leap at a time across
 ## the whole field: each leap pushes this forward by the shared cooldown.
 var enemyLeapReadyAt: float = 0.0
 ## Clock for the enemy body animation in enemy.gdshader. Unlike the shader's
 ## own TIME it stops while the game is paused or the world is frozen. Wraps
-## every 4 s, a whole number of every enemy animation's cycles.
+## every 12 s, a whole number of every enemy animation's cycles (enemy 1: 1 s,
+## enemy 4: 0.8 s, enemy 6: 0.6 / 0.65 s = 13 walk loops).
 var enemyAnimTime: float = 0.0
-const ENEMY_ANIM_TIME_WRAP: float = 4.0
+const ENEMY_ANIM_TIME_WRAP: float = 12.0
 
 
 func _init() -> void:
@@ -49,6 +52,9 @@ func _init() -> void:
 	burnSystem = BurnSystem.new()
 	burnSystem.name = "BurnSystem"
 	add_child(burnSystem)
+	explosionPool = ExplosionPool.new()
+	explosionPool.name = "ExplosionPool"
+	add_child(explosionPool)
 
 
 func fill_gpu_particle_pool(amount: int) -> void:

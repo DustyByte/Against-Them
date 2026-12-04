@@ -48,21 +48,21 @@ const DROP_TYPES_RATE: Dictionary = {
 ## Which enemies a wave is made of. Each type joins from its first wave as a
 ## rare sight and grows more common over ENEMY_TYPE_RAMP_WAVES waves until it
 ## reaches its full weight (compared with enemy 1's 100). Ease-in, so the first
-## waves of a new type only bring a few: enemy 4 is about 7% of wave 7, 16% of
-## wave 11 and 37% of wave 15.
+## waves of a new type only bring a few.
 ## A type with a "share" instead makes up that fixed part of every wave from
 ## its first one (no ramp), however many other types have joined.
 const ENEMY_TYPES: Array[Dictionary] = [
 	{ "scene": preload("res://Scenes/Enemies/enemy_1.tscn"), "from_wave": 1, "weight": 100.0 },
-	{ "scene": preload("res://Scenes/Enemies/enemy_4.tscn"), "from_wave": 7, "weight": 60.0 },
+	{ "scene": preload("res://Scenes/Enemies/enemy_4.tscn"), "from_wave": 8, "weight": 60.0 },
 	{ "scene": preload("res://Scenes/Enemies/enemy_7.tscn"), "from_wave": 14, "weight": 30.0 },
-	{ "scene": preload("res://Scenes/Enemies/enemy_6.tscn"), "from_wave": 4, "share": 0.25 },   # explodes, hurting other enemies too
+	{ "scene": preload("res://Scenes/Enemies/enemy_5.tscn"), "from_wave": 20, "weight": 30.0 },   # bat flyer
+	{ "scene": preload("res://Scenes/Enemies/enemy_6.tscn"), "from_wave": 4, "share": 0.2 },   # explodes, hurting other enemies too
 ]
 const ENEMY_TYPE_RAMP_WAVES: int = 8
 const ENEMY_TYPE_FIRST_SHARE: float = 0.08   # of its full weight, on its first wave
-## Enemy types that never become the wave's boss (6 explodes; 7 is a
-## ranged prototype without a boss look yet).
-const NO_BOSS_TYPES: Array[int] = [6, 7]
+## Enemy types that never become the wave's boss (6 explodes; 5 and 7 are
+## ranged enemies without a boss look yet).
+const NO_BOSS_TYPES: Array[int] = [5, 6, 7]
 var _waveTypeWeights: PackedFloat32Array = PackedFloat32Array()
 var _waveTypeTotalWeight: float = 0.0
 @onready var world: Node2D = get_parent()

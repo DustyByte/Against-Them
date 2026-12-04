@@ -14,11 +14,9 @@ var crowdRadius: float = 35.0
 var avoidCorner: Vector2 = Vector2.ZERO
 var avoidWeight: float = 0.0
 var avoidSide: int = 0
-@onready var animationPlayer: AnimationPlayer = $AnimationPlayer
 @onready var avatarWrapper: Node2D = $Wrapper
 @onready var rangeArea: Area2D = $Area2D
 @onready var player: CharacterBody2D = global.PLAYER
-var explosionParticlesBP: PackedScene = preload("res://Scenes/Effects/explosion_particles.tscn")
 var stats: EnemyStats = EnemyStats.new(global.ENEMY_BASE_STATS.Type_6)
 var knockBackVelocity: Vector2 = Vector2.ZERO
 var knockBackDecay: float = 10.0
@@ -86,11 +84,7 @@ func explodeand_die(body: CharacterBody2D = null) -> void: # body here is always
 	AchievementManager.register_enemy_death(self, body == null)
 	deactivate()
 	
-	var explosionParticles: GPUParticles2D = explosionParticlesBP.instantiate()
-	explosionParticles.global_position = global_position
-	global.WORLD.add_child(explosionParticles)
-	explosionParticles.finished.connect(explosionParticles.queue_free)
-	explosionParticles.emitting = true
+	global.WORLD.explosionPool.play(global_position, true)   # burst and glow
 	
 	global.activeCamera.shake(10.0)
 	
@@ -142,5 +136,7 @@ func _physics_process(delta: float) -> void:
 
 
 func _ready() -> void:
+	# This enemy's place in its walk cycle (enemy.gdshader animates the legs).
+	avatarWrapper.modulate.r = randf()
 	rangeArea.body_entered.connect(explodeand_die)
 	global.WORLD.enemyCrowd.add(self)
