@@ -50,11 +50,13 @@ const DROP_TYPES_RATE: Dictionary = {
 ## reaches its full weight (compared with enemy 1's 100). Ease-in, so the first
 ## waves of a new type only bring a few: enemy 4 is about 7% of wave 7, 16% of
 ## wave 11 and 37% of wave 15.
+## A type with a "share" instead makes up that fixed part of every wave from
+## its first one (no ramp), however many other types have joined.
 const ENEMY_TYPES: Array[Dictionary] = [
 	{ "scene": preload("res://Scenes/Enemies/enemy_1.tscn"), "from_wave": 1, "weight": 100.0 },
 	{ "scene": preload("res://Scenes/Enemies/enemy_4.tscn"), "from_wave": 7, "weight": 60.0 },
 	{ "scene": preload("res://Scenes/Enemies/enemy_7.tscn"), "from_wave": 14, "weight": 30.0 },
-	{ "scene": preload("res://Scenes/Enemies/enemy_6.tscn"), "from_wave": 20, "weight": 25.0 },
+	{ "scene": preload("res://Scenes/Enemies/enemy_6.tscn"), "from_wave": 4, "share": 0.25 },   # explodes, hurting other enemies too
 ]
 const ENEMY_TYPE_RAMP_WAVES: int = 8
 const ENEMY_TYPE_FIRST_SHARE: float = 0.08   # of its full weight, on its first wave
@@ -134,9 +136,24 @@ static func enemy_type_weight(type: Dictionary, wave: int) -> float:
 func _set_wave_type_weights(wave: int) -> void:
 	_waveTypeWeights.resize(ENEMY_TYPES.size())
 	_waveTypeTotalWeight = 0.0
+	var fixed_share: float = 0.0
 	for i in ENEMY_TYPES.size():
-		_waveTypeWeights[i] = enemy_type_weight(ENEMY_TYPES[i], wave)
+		var type: Dictionary = ENEMY_TYPES[i]
+		if type.has("share"):
+			_waveTypeWeights[i] = 0.0
+			if wave >= int(type.from_wave):
+				fixed_share += float(type.share)
+			continue
+		_waveTypeWeights[i] = enemy_type_weight(type, wave)
 		_waveTypeTotalWeight += _waveTypeWeights[i]
+	# Fixed-share types get weights that make them exactly their share of the total.
+	if fixed_share > 0.0:
+		var scale: float = _waveTypeTotalWeight / maxf(1.0 - fixed_share, 0.01)
+		for i in ENEMY_TYPES.size():
+			var type: Dictionary = ENEMY_TYPES[i]
+			if type.has("share") and wave >= int(type.from_wave):
+				_waveTypeWeights[i] = float(type.share) * scale
+		_waveTypeTotalWeight = scale
 
 
 func get_weighted_random_enemy_type() -> PackedScene:
