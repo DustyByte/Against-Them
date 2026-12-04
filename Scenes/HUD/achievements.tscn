@@ -1,4 +1,4 @@
-[gd_scene load_steps=5 format=3 uid="uid://chglqug5523bd"]
+[gd_scene load_steps=6 format=3 uid="uid://chglqug5523bd"]
 
 [ext_resource type="Script" uid="uid://d2xa8sbbg6o26" path="res://Scripts/achievements_menu.gd" id="1_ach"]
 [ext_resource type="FontFile" uid="uid://djy2kn1f2i5ef" path="res://Resources/Copperplate.otf" id="2_font"]
@@ -10,6 +10,11 @@ font_size = 42
 [sub_resource type="LabelSettings" id="LabelSettings_return"]
 font = ExtResource("2_font")
 font_size = 36
+
+[sub_resource type="LabelSettings" id="LabelSettings_claim"]
+font = ExtResource("2_font")
+font_size = 36
+font_color = Color(1, 0.9, 0.6, 1)
 
 [node name="AchievementsMenu" type="Control"]
 layout_mode = 3
@@ -63,11 +68,16 @@ layout_mode = 2
 theme_override_constants/margin_left = 128
 theme_override_constants/margin_right = 128
 
-[node name="ReturnButton" type="Panel" parent="MarginContainer/VBoxContainer/ReturnMargin"]
+[node name="Buttons" type="HBoxContainer" parent="MarginContainer/VBoxContainer/ReturnMargin"]
+layout_mode = 2
+theme_override_constants/separation = 24
+
+[node name="ReturnButton" type="Panel" parent="MarginContainer/VBoxContainer/ReturnMargin/Buttons"]
 custom_minimum_size = Vector2(0, 70)
 layout_mode = 2
+size_flags_horizontal = 3
 
-[node name="Label" type="Label" parent="MarginContainer/VBoxContainer/ReturnMargin/ReturnButton"]
+[node name="Label" type="Label" parent="MarginContainer/VBoxContainer/ReturnMargin/Buttons/ReturnButton"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -76,5 +86,23 @@ grow_horizontal = 2
 grow_vertical = 2
 text = "Home"
 label_settings = SubResource("LabelSettings_return")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ClaimAllButton" type="Panel" parent="MarginContainer/VBoxContainer/ReturnMargin/Buttons"]
+visible = false
+custom_minimum_size = Vector2(0, 70)
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Label" type="Label" parent="MarginContainer/VBoxContainer/ReturnMargin/Buttons/ClaimAllButton"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+text = "Claim All"
+label_settings = SubResource("LabelSettings_claim")
 horizontal_alignment = 1
 vertical_alignment = 1

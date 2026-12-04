@@ -559,6 +559,27 @@ func claim(achievement_id: String) -> int:
 	return reward
 
 
+## Claims every completed, unclaimed achievement at once: one save and one
+## Echoes payout for all of them. Returns the claimed ids and the total paid.
+func claim_all() -> Dictionary:
+	var ids: Array[String] = []
+	var total: int = 0
+	for achievement: Dictionary in AchievementData.ACHIEVEMENTS:
+		var id: String = achievement["id"]
+		if _claimed_ids.has(id) or not is_completed(id):
+			continue
+		_claimed_ids[id] = true
+		ids.append(id)
+		total += int(achievement["reward"])
+	if ids.is_empty():
+		return {"ids": ids, "total": 0}
+	save_progress()
+	MetaProgression.add_echoes(total)
+	for id: String in ids:
+		achievement_claimed.emit(id)
+	return {"ids": ids, "total": total}
+
+
 # --- Internals ---------------------------------------------------------------
 
 func _add_stat(stat: String, amount: int) -> void:
