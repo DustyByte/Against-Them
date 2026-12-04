@@ -48,6 +48,7 @@ void vertex() {
 		outlined = 1.0;
 	} else if (shows(px, E1_TENTACLES)) {
 		VERTEX.y -= 18.25 * bob(enemy_time + phase);
+		outlined = 1.0;
 	} else if (shows(px, E4_BODY)) {       // enemy 4: 0.8 s cycle, in step with its hops
 		float k = bob(enemy_time / 0.8 + phase);
 		VERTEX.y = VERTEX.y * (1.0 - 0.18309 * k) - 6.62486 * k;
