@@ -162,6 +162,10 @@ func revive_shockwave() -> void:
 
 
 func handle_death() -> void:
+	# A finished Standard or Quickplay run is already over; don't stack a death screen
+	# on top of the completion results if both happen on the same frame.
+	if global.runGoalReached:
+		return
 	get_tree().paused = true
 	
 	# Show death screen

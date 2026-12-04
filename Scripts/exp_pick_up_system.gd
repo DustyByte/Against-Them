@@ -48,6 +48,8 @@ var _pickupSoundReadyAt: float = 0.0
 var currentExpMilestone: float = 0.0
 var hasMomentumPickups: int = 0
 var hasRecycle: int = 0
+## Quickplay doubles EXP gain; read once per run (the mode can't change mid-run).
+var _modeExpMultiplier: float = global.mode_exp_multiplier()
 
 
 ## EXP needed to go from `level` to the next one.
@@ -114,7 +116,7 @@ func _process(delta: float) -> void:
 	if not collected.is_empty():
 		_play_pickup_sound()
 	for expAmount in collected:
-		var gainedExp: float = expAmount * UpgradeManager.exp_multiplier() # Fortune
+		var gainedExp: float = expAmount * UpgradeManager.exp_multiplier() * _modeExpMultiplier # Fortune, Quickplay x2
 		var currentExp: float = playerStats.add_exp(gainedExp)
 		expBar.value = currentExp
 		

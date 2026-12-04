@@ -43,7 +43,10 @@ const INTRO_SLIDE: float = 24.0
 const DESCEND_HINT_HOLD: float = 2.0
 
 @onready var _menu: Control = $UI/Menu
+## The Descend screen while it is open; faded out with the rest on Descend.
+var _mode_screen: Control = null
 @onready var _column: VBoxContainer = $UI/Menu/Column
+@onready var _footer: Control = $UI/Menu/Footer
 @onready var _descend_btn: Panel = $UI/Menu/Column/Descend
 @onready var _shop_btn: Panel = $UI/Menu/Column/Shop
 @onready var _inventory_btn: Panel = $UI/Menu/Column/Inventory
@@ -171,7 +174,7 @@ func _process(delta: float) -> void:
 	# Tappable whenever it can be seen: not while Umbra's disc hides it.
 	var ship_at: Vector2 = _orbit_front.point_at(ship_angle)
 	_ship_btn.position = ship_at - _ship_btn.size * 0.5
-	_ship_btn.visible = _menu.visible and not _ship_hidden(ship_angle, ship_at)
+	_ship_btn.visible = _menu.visible and _column.visible and not _ship_hidden(ship_angle, ship_at)
 
 
 func _update_layout() -> void:
@@ -568,9 +571,16 @@ func _on_achievements_pressed() -> void:
 func _open_sub_screen(screen: Control, show_echoes: bool = true) -> void:
 	_menu.visible = false
 	_echoes_counter.visible = show_echoes
+	# Opened from the Descend screen (e.g. the leaderboard notch): hide it
+	# underneath and bring it back on return.
+	var covered: Control = _mode_screen
+	if covered:
+		covered.visible = false
 	screen.returnPressed.connect(func():
 		_menu.visible = true
 		_echoes_counter.visible = true
+		if is_instance_valid(covered):
+			covered.visible = true
 		screen.queue_free()
 		_refresh_achievements_dot()   # claims made on the sub screen
 	)
@@ -579,8 +589,52 @@ func _open_sub_screen(screen: Control, show_echoes: bool = true) -> void:
 	$UI.move_child(screen, _echoes_counter.get_index())
 
 
-## Descend: the planet swells as Echo drops toward it and the view fades out.
+## Descend opens the Descend screen (mode choice); the exit animation runs once
+## a mode is confirmed there. Unlike other sub screens it keeps the top notches
+## (profile, leaderboard, Echoes, Discord): only the menu column and footer hide.
 func _on_descend_pressed() -> void:
+	var screen: Control = preload("res://Scenes/HUD/mode_select.tscn").instantiate()
+	_mode_screen = screen
+	screen.modeSelected.connect(_on_mode_selected)
+	screen.returnPressed.connect(_close_descend_screen)
+	_set_menu_body_visible(false)
+	# The ship's orbit crosses the mode rows; dim it while the screen is open.
+	_dim_orbits(0.25)
+	$UI.add_child(screen)
+	# Beneath the menu layer, so the notches draw on top and still take taps.
+	$UI.move_child(screen, _menu.get_index())
+
+
+func _close_descend_screen() -> void:
+	_set_menu_body_visible(true)
+	_dim_orbits(1.0)
+	if is_instance_valid(_mode_screen):
+		_mode_screen.queue_free()
+	_mode_screen = null
+
+
+## The menu column and footer; the notches around them stay.
+func _set_menu_body_visible(on: bool) -> void:
+	_column.visible = on
+	_footer.visible = on
+
+
+func _dim_orbits(alpha: float) -> void:
+	var tween := create_tween().set_parallel()
+	for orbit in [_orbit_back, _orbit_front]:
+		tween.tween_property(orbit, "modulate:a", alpha, 0.3)
+
+
+func _on_mode_selected(mode: int) -> void:
+	if _is_leaving:
+		return
+	play_ui_sfx()
+	global.gameMode = mode
+	_begin_descend()
+
+
+## The chosen mode is stored in global; the planet swells and the view fades out.
+func _begin_descend() -> void:
 	_is_leaving = true
 	set_process(false)
 
@@ -590,6 +644,8 @@ func _on_descend_pressed() -> void:
 	tween.tween_property(_orbit_back, "modulate:a", 0.0, 0.25)
 	tween.tween_property(_orbit_front, "modulate:a", 0.0, 0.25)
 	tween.tween_property(_menu, "modulate:a", 0.0, 0.25)
+	if is_instance_valid(_mode_screen):
+		tween.tween_property(_mode_screen, "modulate:a", 0.0, 0.25)
 	tween.tween_property(_echoes_counter, "modulate:a", 0.0, 0.25)
 	tween.tween_property(_fade, "color:a", 1.0, 0.45).set_delay(0.15)
 	if _ambient.playing:

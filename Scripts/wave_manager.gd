@@ -82,6 +82,9 @@ var waveHeadingBP: PackedScene = preload("res://Scenes/HUD/wave_heading.tscn")
 var currentWaveDrops: Array[Dictionary]
 var nextWaveDrops: Array[Dictionary]
 var nextWaveDropsReady: bool = false
+## Standard and Quickplay flip this when their clock runs out. No further waves are
+## begun, including the one already queued by the wave-transition timer.
+var wavesStopped: bool = false
 var dropBossNow: bool = false
 var currentEnemyStatStep: int = -1
 var waveEnemyHPMultiplier: float = 1.0
@@ -277,7 +280,14 @@ func update_wave_enemy_stat_multipliers(wave: int) -> void:
 				+ randf_range(-ENEMY_DAMAGE_GROWTH_JITTER, ENEMY_DAMAGE_GROWTH_JITTER)
 
 
+## Stops wave production without killing enemies already on the field.
+func stop_waves() -> void:
+	wavesStopped = true
+
+
 func begin_current_wave() -> void:
+	if wavesStopped:
+		return
 	update_wave_enemy_stat_multipliers(currentWave)
 
 	# Guard against starting an empty wave. With synchronous production this
@@ -299,6 +309,8 @@ func begin_current_wave() -> void:
 		currentWaveTotalEnemies += drop.dropData.size()
 	
 	for drop in currentWaveDrops:
+		if wavesStopped:
+			return
 		for data in drop.dropData:
 			var enemy: CharacterBody2D = data[0].instantiate()
 			enemy.global_position = player.global_position + data[1]
