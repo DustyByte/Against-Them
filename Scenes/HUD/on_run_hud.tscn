@@ -81,6 +81,26 @@ text = "1"
 horizontal_alignment = 1
 vertical_alignment = 1
 
+[node name="RunTimer" type="Label" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -120.0
+offset_top = 88.0
+offset_right = 120.0
+offset_bottom = 128.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.9, 0.95, 1, 0.95)
+theme_override_colors/font_outline_color = Color(0.01, 0.03, 0.05, 0.85)
+theme_override_constants/outline_size = 6
+theme_override_fonts/font = ExtResource("9_font")
+theme_override_font_sizes/font_size = 30
+text = "00:00"
+horizontal_alignment = 1
+vertical_alignment = 1
+
 [node name="FireButton" type="TextureButton" parent="."]
 visible = false
 layout_mode = 1

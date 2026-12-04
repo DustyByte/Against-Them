@@ -579,3 +579,16 @@ TAP AGAIN TO REPORT,TAP AGAIN TO REPORT,もう一度タップで通報
 REPORTING...,REPORTING...,通報中...
 REPORTED,REPORTED,通報済み
 COULDN'T REPORT,COULDN'T REPORT,通報できませんでした
+07:00  ·  2X EXP,07:00  ·  2X EXP,07:00  ·  EXP 2倍
+NO LIMIT,NO LIMIT,時間無制限
+Survive 7 minutes to finish the match.,Survive 7 minutes to finish the match.,7分間生き延びればマッチ終了。
+All EXP gained is doubled.,All EXP gained is doubled.,獲得EXPはすべて2倍になる。
+Results are not ranked on the leaderboard.,Results are not ranked on the leaderboard.,結果はランキングに反映されない。
+Survive 15 minutes to complete the descent.,Survive 15 minutes to complete the descent.,15分間生き延びて降下を完了する。
+The full experience at a steady pace.,The full experience at a steady pace.,落ち着いたペースで味わう本来の体験。
+No finish line. The waves never stop.,No finish line. The waves never stop.,ゴールはない。ウェーブは終わらない。
+"Push for more kills, more waves and longer survival.","Push for more kills, more waves and longer survival.",より多くの撃破、より多くのウェーブ、より長い生存を目指そう。
+Ranked: your descend is submitted to the leaderboard.,Ranked: your descend is submitted to the leaderboard.,ランキング対象：降下の結果がランキングに登録される。
+DESCENT COMPLETE,DESCENT COMPLETE,降下完了
+%s  /  SURVIVED %d MINUTES  /  NOT RANKED,%s  /  SURVIVED %d MINUTES  /  NOT RANKED,%s  /  %d分間生存  /  ランキング対象外
+%s  /  NOT RANKED,%s  /  NOT RANKED,%s  /  ランキング対象外

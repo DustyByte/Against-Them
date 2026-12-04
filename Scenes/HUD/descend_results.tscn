@@ -134,6 +134,15 @@ theme_override_font_sizes/font_size = 44
 text = "RUN COMPLETE"
 horizontal_alignment = 1
 
+[node name="RankNote" type="Label" parent="Center/Dialog/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.87, 0.73, 0.4, 0.9)
+theme_override_fonts/font = SubResource("FontVariation_spaced")
+theme_override_font_sizes/font_size = 13
+text = "STANDARD MODE  /  NOT RANKED"
+horizontal_alignment = 1
+visible = false
+
 [node name="Rule" type="Panel" parent="Center/Dialog/VBox"]
 custom_minimum_size = Vector2(72, 2)
 layout_mode = 2

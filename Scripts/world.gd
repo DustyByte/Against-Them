@@ -9,6 +9,9 @@ var ASP2dPoolSize: int = 0
 var ASPPoolSize: int = 0
 var poolCount: int = 0
 var elapsedTime: float = 0.0
+## Seconds to survive to finish this run (Standard/Quickplay); 0 for Endless.
+## The run HUD's timer counts down from it, or up when it is 0.
+var survivalGoal: float = 0.0
 ## Floating damage numbers (global.add_damage_text). Made here, before any
 ## child is ready, so it is never missing when the first hit lands.
 var damageNumbers: DamageNumbers = null
@@ -153,6 +156,8 @@ func _ready() -> void:
 	global.WORLD = self
 	global.TOTAL_ENEMY_KILLS = 0 # per-run count (shown on results, used by Harvest)
 	global.RUN_REVIVES = 0
+	global.runGoalReached = false
+	survivalGoal = global.mode_survival_goal()
 	AchievementManager.start_run()
 	var achievementBanners: Node = preload("res://Scripts/achievement_banner_presenter.gd").new()
 	achievementBanners.name = "AchievementBannerPresenter"
@@ -164,8 +169,33 @@ func _ready() -> void:
 	_start_run_music()
 
 
+## A timed mode's clock ran out (Standard or Quickplay): freeze the run and
+## open the results panel with a completion title. Endless never gets here.
+func _complete_timed_mode() -> void:
+	global.runGoalReached = true
+	var manager: WaveManager = global.WAVE_MANAGER as WaveManager
+	if manager != null:
+		manager.stop_waves()
+	get_tree().paused = true
+
+	var layer := CanvasLayer.new()
+	layer.layer = 2
+	layer.process_mode = Node.PROCESS_MODE_ALWAYS
+	add_child(layer)
+
+	var results: Control = load("res://Scenes/HUD/descend_results.tscn").instantiate()
+	layer.add_child(results)
+	var cleared: int = 0
+	if manager != null:
+		cleared = maxi(manager.currentWave - 1, 0)
+	results.set_stats(global.TOTAL_ENEMY_KILLS, cleared, elapsedTime, true)
+
+
 func _process(delta: float) -> void:
 	elapsedTime += delta
+	if survivalGoal > 0.0 and not global.runGoalReached and elapsedTime >= survivalGoal:
+		elapsedTime = survivalGoal   # the results show the full time, not a frame over
+		_complete_timed_mode()
 	enemyAnimTime = fmod(enemyAnimTime + delta, ENEMY_ANIM_TIME_WRAP)
 	RenderingServer.global_shader_parameter_set(&"enemy_time", enemyAnimTime)
 	if is_instance_valid(global.PLAYER):

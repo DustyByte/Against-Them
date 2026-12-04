@@ -5,15 +5,27 @@ extends Control
 @onready var time_value: Label = $Center/Dialog/VBox/Stats/Row/Time/Value
 @onready var echoes_value: Label = $Center/Dialog/VBox/Echoes/HBox/Value
 @onready var return_button: Panel = $Center/Dialog/VBox/ReturnButton
+@onready var _title: Label = $Center/Dialog/VBox/Title
+@onready var _rank_note: Label = $Center/Dialog/VBox/RankNote
 @onready var _dim: ColorRect = $Dim
 @onready var _dialog: PanelContainer = $Center/Dialog
 
 var _echoes_awarded: bool = false
 
 
-func set_stats(kills: int, wave: int, elapsed_seconds: float) -> void:
+func set_stats(kills: int, wave: int, elapsed_seconds: float, goal_reached: bool = false) -> void:
 	enemies_value.text = str(kills)
 	wave_value.text = str(wave)
+
+	if goal_reached:
+		_title.text = "DESCENT COMPLETE"   # a translation key; the Label translates it
+		_rank_note.text = tr("%s  /  SURVIVED %d MINUTES  /  NOT RANKED") % [_mode_name(), int(global.mode_survival_goal()) / 60]
+		_rank_note.visible = true
+	elif not global.is_ranked_mode():
+		_rank_note.text = tr("%s  /  NOT RANKED") % _mode_name()
+		_rank_note.visible = true
+	else:
+		_rank_note.visible = false
 	
 	var minutes := int(elapsed_seconds) / 60
 	var seconds := int(elapsed_seconds) % 60
@@ -31,7 +43,14 @@ func set_stats(kills: int, wave: int, elapsed_seconds: float) -> void:
 		_count_up_echoes(earned)
 		_echoes_awarded = true
 		AchievementManager.register_run_completed()
-		Leaderboards.submit_run(AchievementManager.get_run_summary())
+		# Only Endless descends enter the leaderboards; Standard and Quickplay never do.
+		if global.is_ranked_mode():
+			Leaderboards.submit_run(AchievementManager.get_run_summary())
+
+
+## Mode names stay English in every language.
+func _mode_name() -> String:
+	return "QUICKPLAY" if global.is_quickplay_mode() else "STANDARD"
 
 
 func _ready() -> void:

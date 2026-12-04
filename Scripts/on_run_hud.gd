@@ -5,6 +5,7 @@ signal optionChosen
 @onready var expBar: ProgressBar = $ProgressBar
 @onready var fireButton: TextureButton = $FireButton
 @onready var pauseButtonPanel: Panel =  $PauseButtonMarginContainer/Panel
+@onready var _runTimer: Label = $RunTimer
 @onready var _fireCenter: Control = $Control
 @onready var _fireMat: ShaderMaterial = $Control/FireVisual.material
 var _firePressTween: Tween
@@ -28,6 +29,12 @@ var _fireAimTween: Tween
 var _fireAim: float = 0.0               # current aim look, mirrored to the shader
 var _fireShootTween: Tween
 var _fireShootLook: float = 0.0
+## Run clock under the EXP bar: counts down to the finish in Standard and
+## Quickplay, counts up in Endless. Its text changes only once a second.
+const TIMER_WARN_SECONDS: int = 60   # countdown turns amber for the last minute
+const TIMER_COLOR: Color = Color(0.9, 0.95, 1, 0.95)
+const TIMER_WARN_COLOR: Color = Color(0.95, 0.72, 0.35, 1)
+var _timerShown: int = -1
 var optionCardBluePrint: PackedScene = preload("res://Scenes/HUD/option_card.tscn")
 var pauseMenu: Control = null
 var activeOptionDisplay: OptionDisplay = null
@@ -135,6 +142,7 @@ func _input(event: InputEvent) -> void:
 
 
 func _process(_delta: float) -> void:
+	_update_run_timer()
 	# Pulled past the ring: shoot whenever the weapon is ready (cooldown and
 	# reloading are the weapon's own; shoot() reloads an empty magazine).
 	if not _fireShooting or get_tree().paused:
@@ -145,6 +153,24 @@ func _process(_delta: float) -> void:
 		return
 	_fire_ripple()
 	weaponSystem.shoot()
+
+
+func _update_run_timer() -> void:
+	var world = global.WORLD
+	if world == null:
+		return
+	var goal: float = world.survivalGoal
+	var seconds: int
+	if goal > 0.0:
+		seconds = ceili(maxf(goal - world.elapsedTime, 0.0))
+	else:
+		seconds = int(world.elapsedTime)
+	if seconds == _timerShown:
+		return
+	_timerShown = seconds
+	_runTimer.text = "%02d:%02d" % [seconds / 60, seconds % 60]
+	var warn: bool = goal > 0.0 and seconds <= TIMER_WARN_SECONDS
+	_runTimer.add_theme_color_override(&"font_color", TIMER_WARN_COLOR if warn else TIMER_COLOR)
 
 
 func _fire_center() -> Vector2:

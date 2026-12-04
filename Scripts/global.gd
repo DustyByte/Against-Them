@@ -127,6 +127,39 @@ var DETECTOR: BodyDetect = null
 var activeCamera: Camera2D = null
 var WAVE_MANAGER: Node = null
 var TOTAL_ENEMY_KILLS: int = 0
+
+## Descend mode, chosen on the Descend screen before the run starts.
+## Endless: no finish line, the only mode submitted to the leaderboards.
+## Standard: survive STANDARD_SECONDS to finish the descend.
+## Quickplay: survive QUICKPLAY_SECONDS, with doubled EXP gain.
+enum GAME_MODE { ENDLESS, STANDARD, QUICKPLAY }
+var gameMode: int = GAME_MODE.ENDLESS
+const STANDARD_SECONDS: float = 900.0
+const QUICKPLAY_SECONDS: float = 420.0
+const QUICKPLAY_EXP_MULTIPLIER: float = 2.0
+## Set once a timed mode's goal is met; freezes spawning and blocks further deaths.
+var runGoalReached: bool = false
+
+func is_standard_mode() -> bool:
+	return gameMode == GAME_MODE.STANDARD
+
+func is_quickplay_mode() -> bool:
+	return gameMode == GAME_MODE.QUICKPLAY
+
+## Only Endless descends are submitted to the leaderboards.
+func is_ranked_mode() -> bool:
+	return gameMode == GAME_MODE.ENDLESS
+
+## Seconds to survive to finish the run; 0 means no time limit (Endless).
+func mode_survival_goal() -> float:
+	match gameMode:
+		GAME_MODE.STANDARD: return STANDARD_SECONDS
+		GAME_MODE.QUICKPLAY: return QUICKPLAY_SECONDS
+	return 0.0
+
+func mode_exp_multiplier() -> float:
+	return QUICKPLAY_EXP_MULTIPLIER if gameMode == GAME_MODE.QUICKPLAY else 1.0
+
 ## Revives used this run (shard or ad); capped by MAX_REVIVES_PER_RUN.
 var RUN_REVIVES: int = 0
 const MAX_REVIVES_PER_RUN: int = 2
