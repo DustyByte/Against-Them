@@ -83,8 +83,6 @@ func _refresh() -> void:
 	_label.add_theme_color_override("font_color", tint.lightened(0.2))
 
 
+## `avatar` is a portrait id; a retired or unknown id shows the default portrait.
 func _entry() -> Dictionary:
-	var avatars: Array = PlayerProfile.AVATARS
-	if avatar >= 0 and avatar < avatars.size():
-		return avatars[avatar]
-	return {}
+	return PlayerProfile.avatar_entry(avatar)

@@ -7,10 +7,20 @@ const AchievementData = preload("res://Scripts/achievement_data.gd")
 const HEADER_FONT: FontFile = preload("res://Resources/Copperplate.otf")
 
 @onready var _card_list: VBoxContainer = $MarginContainer/VBoxContainer/ListMargin/ScrollContainer/CardList
-@onready var _return_button: Panel = $MarginContainer/VBoxContainer/ReturnMargin/ReturnButton
+@onready var _return_button: Panel = $MarginContainer/VBoxContainer/ReturnMargin/Buttons/ReturnButton
+## Beside Home; shown only while something can be claimed.
+@onready var _claim_all_button: Panel = $MarginContainer/VBoxContainer/ReturnMargin/Buttons/ClaimAllButton
 
 func _ready() -> void:
 	_return_button.gui_input.connect(_on_return_gui_input)
+	_claim_all_button.gui_input.connect(_on_claim_all_gui_input)
+	var claim_style := StyleBoxFlat.new()   # gold, as a card's CLAIM button
+	claim_style.bg_color = Color(0.95, 0.8, 0.42, 0.16)
+	claim_style.border_color = Color(0.95, 0.8, 0.42, 0.85)
+	claim_style.set_border_width_all(1)
+	claim_style.set_corner_radius_all(6)
+	_claim_all_button.add_theme_stylebox_override(&"panel", claim_style)
+	_claim_all_button.visible = AchievementManager.has_unclaimed()
 	for category: String in AchievementData.CATEGORIES:
 		_build_queue.append(category)
 		for achievement: Dictionary in AchievementData.ACHIEVEMENTS:
@@ -94,6 +104,30 @@ func _on_claim_requested(achievement_id: String, card: Node) -> void:
 		if home:
 			home.collect_echoes(card.reward_center(), reward)
 		card.set_claimed(true)
+		_claim_all_button.visible = AchievementManager.has_unclaimed()
+
+
+## Claim All: claims everything ready at once. Cards already built turn to CLAIMED (the
+## rest are built claimed); the Echoes fly from the button as one payout.
+func _on_claim_all_gui_input(event: InputEvent) -> void:
+	if Tap.is_tap(_claim_all_button, event):
+		_claim_all()
+
+
+func _claim_all() -> void:
+	var result: Dictionary = AchievementManager.claim_all()
+	_claim_all_button.visible = false
+	var total: int = result["total"]
+	if total <= 0:
+		return
+	_play_ui_sfx()
+	var claimed: Array = result["ids"]
+	for card: Node in _card_list.get_children():
+		if card.has_method(&"set_claimed") and claimed.has(card.achievement_id):
+			card.set_claimed(true)
+	var home: Node = get_tree().get_first_node_in_group(&"home_screen")
+	if home:
+		home.collect_echoes(_claim_all_button.get_global_rect().get_center(), total)
 
 
 func _on_return_gui_input(event: InputEvent) -> void:

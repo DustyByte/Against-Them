@@ -133,13 +133,14 @@ static func format_stat(value: int, is_time: bool) -> String:
 # --- Portrait picker ---------------------------------------------------------
 
 func _build_picker() -> void:
-	for i in PlayerProfile.AVATARS.size():
+	for entry: Dictionary in PlayerProfile.AVATARS:
+		var id: int = entry.id   # portraits are saved by id, not by picker position
 		var option := AvatarPortrait.new()
 		option.custom_minimum_size = PICKER_OPTION_SIZE
-		option.avatar = i
+		option.avatar = id
 		option.mouse_filter = Control.MOUSE_FILTER_STOP
 		_picker_options.add_child(option)
-		option.gui_input.connect(_on_tap.bind(option, _on_avatar_picked.bind(i)))
+		option.gui_input.connect(_on_tap.bind(option, _on_avatar_picked.bind(id)))
 	_refresh_picker()
 
 
@@ -170,9 +171,9 @@ func _close_picker() -> void:
 	_picker_blocker.visible = false
 
 
-func _on_avatar_picked(index: int) -> void:
-	PlayerProfile.set_avatar(index)
-	_avatar.avatar = index
+func _on_avatar_picked(id: int) -> void:
+	PlayerProfile.set_avatar(id)
+	_avatar.avatar = id
 	_refresh_picker()
 	_close_picker()
 
