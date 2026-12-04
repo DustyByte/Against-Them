@@ -14,7 +14,6 @@ var crowdRadius: float = 35.0
 var avoidCorner: Vector2 = Vector2.ZERO
 var avoidWeight: float = 0.0
 var avoidSide: int = 0
-@onready var animationPlayer: AnimationPlayer = $AnimationPlayer
 @onready var avatarWrapper: Node2D = $Wrapper
 @onready var rangeArea: Area2D = $Area2D
 @onready var player: CharacterBody2D = global.PLAYER
@@ -142,5 +141,7 @@ func _physics_process(delta: float) -> void:
 
 
 func _ready() -> void:
+	# This enemy's place in its walk cycle (enemy.gdshader animates the legs).
+	avatarWrapper.modulate.r = randf()
 	rangeArea.body_entered.connect(explodeand_die)
 	global.WORLD.enemyCrowd.add(self)

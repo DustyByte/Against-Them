@@ -28,9 +28,10 @@ var burnSystem: BurnSystem = null
 var enemyLeapReadyAt: float = 0.0
 ## Clock for the enemy body animation in enemy.gdshader. Unlike the shader's
 ## own TIME it stops while the game is paused or the world is frozen. Wraps
-## every 4 s, a whole number of every enemy animation's cycles.
+## every 12 s, a whole number of every enemy animation's cycles (enemy 1: 1 s,
+## enemy 4: 0.8 s, enemy 6: 0.6 / 0.65 s = 13 walk loops).
 var enemyAnimTime: float = 0.0
-const ENEMY_ANIM_TIME_WRAP: float = 4.0
+const ENEMY_ANIM_TIME_WRAP: float = 12.0
 
 
 func _init() -> void:
