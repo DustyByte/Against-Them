@@ -18,16 +18,34 @@ const SECTION := "profile"
 ## Render's free tier can take most of a minute to wake up.
 const REQUEST_TIMEOUT := 70.0
 
-## Built-in portraits the player can choose from. "tint" colours the frame.
-## Art is 256x256 SVG with corners rounded at 22% (see AvatarPortrait).
+## Built-in portraits the player can choose from, in picker order. "tint"
+## colours the frame. Art is 256x256 SVG with corners rounded at 22% (see
+## AvatarPortrait).
+## "id" is what's saved and sent to the server, and it never changes: removing
+## a portrait retires its id rather than renumbering the rest, so older game
+## versions and stored leaderboard entries keep showing the right portrait.
+## Retired ids: 1 and 2 (copies of Echo). Any unknown id shows DEFAULT_AVATAR.
+## The server keeps the same list (avatars.js in against-them-server).
 const AVATARS: Array[Dictionary] = [
-	{"name": "Signal", "tint": Color(0.62, 0.88, 0.95), "texture": preload("res://Assets/HUD Elements/Avatars/avatar_signal.svg")},
-	{"name": "Ember", "tint": Color(0.98, 0.74, 0.38), "texture": preload("res://Assets/HUD Elements/Avatars/avatar_ember.svg")},
-	{"name": "Umbra", "tint": Color(0.76, 0.6, 0.98), "texture": preload("res://Assets/HUD Elements/Avatars/avatar_umbra.svg")},
-	{"name": "Prowl", "tint": Color(0.55, 0.95, 0.68), "texture": preload("res://Assets/HUD Elements/Avatars/avatar_prowl.svg")},
-	{"name": "Frost", "tint": Color(0.55, 0.7, 1.0), "texture": preload("res://Assets/HUD Elements/Avatars/avatar_frost.svg")},
-	{"name": "Kraken", "tint": Color(1.0, 0.55, 0.7), "texture": preload("res://Assets/HUD Elements/Avatars/avatar_kraken.svg")},
+	{"id": 0, "name": "Signal", "tint": Color(0.62, 0.88, 0.95), "texture": preload("res://Assets/HUD Elements/Avatars/avatar_signal.svg")},
+	{"id": 3, "name": "Prowl", "tint": Color(0.55, 0.95, 0.68), "texture": preload("res://Assets/HUD Elements/Avatars/avatar_prowl.svg")},
+	{"id": 4, "name": "Frost", "tint": Color(0.55, 0.7, 1.0), "texture": preload("res://Assets/HUD Elements/Avatars/avatar_frost.svg")},
+	{"id": 5, "name": "Kraken", "tint": Color(1.0, 0.55, 0.7), "texture": preload("res://Assets/HUD Elements/Avatars/avatar_kraken.svg")},
 ]
+const DEFAULT_AVATAR: int = 0
+
+
+## The portrait with this id, or the default one for a retired/unknown id.
+static func avatar_entry(id: int) -> Dictionary:
+	for entry: Dictionary in AVATARS:
+		if entry.id == id:
+			return entry
+	return AVATARS[0]
+
+
+## `id` if it's a current portrait, otherwise DEFAULT_AVATAR.
+static func normalize_avatar(id: int) -> int:
+	return avatar_entry(id).id
 
 ## Shown until the server has created the account.
 const PLACEHOLDER_USERNAME := "Guest"
@@ -272,11 +290,11 @@ func delete_account() -> Dictionary:
 	return {"ok": true, "error": ""}
 
 
-func set_avatar(index: int) -> void:
-	index = clampi(index, 0, AVATARS.size() - 1)
-	if index == avatar:
+func set_avatar(id: int) -> void:
+	id = normalize_avatar(id)
+	if id == avatar:
 		return
-	avatar = index
+	avatar = id
 	_avatar_unsynced = true
 	_save()
 	changed.emit()
@@ -359,7 +377,7 @@ func _apply(data: Dictionary, take_avatar: bool) -> void:
 	username = str(data.username)
 	claimed = bool(data.get("claimed", claimed))
 	if take_avatar:
-		avatar = clampi(int(data.avatar), 0, AVATARS.size() - 1)
+		avatar = normalize_avatar(int(data.avatar))
 	_save()
 	changed.emit()
 
@@ -399,8 +417,10 @@ func _load() -> void:
 	if file.load(SAVE_PATH) != OK:
 		return
 	_token = file.get_value(SECTION, "token", "")
-	avatar = clampi(int(file.get_value(SECTION, "avatar", 0)), 0, AVATARS.size() - 1)
-	_avatar_unsynced = file.get_value(SECTION, "avatar_unsynced", false)
+	var saved_avatar := int(file.get_value(SECTION, "avatar", DEFAULT_AVATAR))
+	avatar = normalize_avatar(saved_avatar)
+	# A retired portrait was switched to the default: tell the server too.
+	_avatar_unsynced = file.get_value(SECTION, "avatar_unsynced", false) or avatar != saved_avatar
 	claimed = file.get_value(SECTION, "claimed", false)
 	account_prompt_shown = file.get_value(SECTION, "account_prompt_shown", false)
 	signed_out = file.get_value(SECTION, "signed_out", false)
