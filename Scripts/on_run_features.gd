@@ -1,6 +1,5 @@
 static var lightningBP: PackedScene = global.FREQUENT_EFFECTS_BLUEPRINTS.LIGHTNING_BLUEPRINT
 static var freezeBP: PackedScene = global.FREQUENT_EFFECTS_BLUEPRINTS.FREEZE
-static var explosionBP: PackedScene = preload("res://Scenes/Effects/explosion_particles.tscn")
 
 
 ## `source` credits kills for achievements: Lightning Strike / Hexa Snail by default.
@@ -106,12 +105,7 @@ static func bleed_inflict(on: CharacterBody2D, damage: float) -> void:
 
 static func overload_explode(target: CharacterBody2D, oeDmg: float, targetGlobalPosition: Vector2, whereToAddChild: Node2D, detector: BodyDetect, source: StringName = &"lightning") -> void:
 	await whereToAddChild.get_tree().process_frame
-	var explosionParticles: GPUParticles2D = explosionBP.instantiate()
-	explosionParticles.self_modulate = Color.LIGHT_CORAL
-	explosionParticles.global_position = targetGlobalPosition
-	whereToAddChild.add_child.call_deferred(explosionParticles)
-	explosionParticles.finished.connect(explosionParticles.queue_free)
-	explosionParticles.emitting = true
+	global.WORLD.explosionPool.play(targetGlobalPosition, false, Color.LIGHT_CORAL)
 	
 	var enemies: Array[CharacterBody2D] = detector.get_all_enemies_from(targetGlobalPosition, [target.get_rid()], 150.0)
 	AchievementManager.push_source(source)
