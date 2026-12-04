@@ -29,6 +29,14 @@ const DAILY_REWARDS: Array[int] = [20, 25, 30, 40, 50, 60, 150]
 ## Anchor Shards (revives) given on top, per track day.
 const DAILY_SHARDS: Array[int] = [0, 1, 0, 1, 0, 1, 2]
 
+## Echoes notch card: a one-time reward for opening the Discord invite. Like
+## the daily counters it is kept when the account is deleted, so it can't be
+## claimed twice.
+const DISCORD_ECHOES_REWARD: int = 200
+## Echoes notch card: a one-time reward once the player has an account
+## (PlayerProfile.claimed). Kept across account deletion, like the Discord one.
+const ACCOUNT_ECHOES_REWARD: int = 150
+
 var echoes: int = 0
 ## Descends started, used to pin the tutorial hint for the first two runs.
 ## Kept across resets, like the daily counters.
@@ -38,6 +46,8 @@ var _echo_ads_date: String = ""   # local date ("YYYY-MM-DD") the counter belong
 var _daily_claims: int = 0         # daily rewards claimed in all; the track day is this % 7
 var _daily_last_claim: String = "" # local date of the last claim
 var _daily_last_shown: String = "" # local date the card last opened by itself
+var discord_reward_claimed: bool = false
+var account_reward_claimed: bool = false
 
 
 func _ready() -> void:
@@ -56,6 +66,8 @@ func load_progress() -> void:
 		_daily_claims = maxi(int(save_file.get_value(SAVE_SECTION, "daily_claims", 0)), 0)
 		_daily_last_claim = str(save_file.get_value(SAVE_SECTION, "daily_last_claim", ""))
 		_daily_last_shown = str(save_file.get_value(SAVE_SECTION, "daily_last_shown", ""))
+		discord_reward_claimed = bool(save_file.get_value(SAVE_SECTION, "discord_reward_claimed", false))
+		account_reward_claimed = bool(save_file.get_value(SAVE_SECTION, "account_reward_claimed", false))
 	else:
 		echoes = 0
 		runs_started = 0
@@ -64,6 +76,8 @@ func load_progress() -> void:
 		_daily_claims = 0
 		_daily_last_claim = ""
 		_daily_last_shown = ""
+		discord_reward_claimed = false
+		account_reward_claimed = false
 		if error != ERR_FILE_NOT_FOUND:
 			push_warning("Could not load meta progression save: %s" % error_string(error))
 
@@ -78,6 +92,8 @@ func save_progress() -> void:
 	save_file.set_value(SAVE_SECTION, "daily_claims", _daily_claims)
 	save_file.set_value(SAVE_SECTION, "daily_last_claim", _daily_last_claim)
 	save_file.set_value(SAVE_SECTION, "daily_last_shown", _daily_last_shown)
+	save_file.set_value(SAVE_SECTION, "discord_reward_claimed", discord_reward_claimed)
+	save_file.set_value(SAVE_SECTION, "account_reward_claimed", account_reward_claimed)
 
 	var error: Error = save_file.save(SAVE_PATH)
 	if error != OK:
@@ -109,6 +125,26 @@ func reset_progress() -> void:
 	echoes = 0
 	save_progress()
 	echoes_changed.emit(echoes)
+
+
+## Pays the one-time Discord reward. Returns the Echoes granted, or 0 if it
+## was already claimed.
+func claim_discord_reward() -> int:
+	if discord_reward_claimed:
+		return 0
+	discord_reward_claimed = true
+	add_echoes(DISCORD_ECHOES_REWARD)   # saves, with the flag
+	return DISCORD_ECHOES_REWARD
+
+
+## Pays the one-time account reward. Returns the Echoes granted, or 0 if the
+## player has no account yet or already took it.
+func claim_account_reward() -> int:
+	if account_reward_claimed or not PlayerProfile.claimed:
+		return 0
+	account_reward_claimed = true
+	add_echoes(ACCOUNT_ECHOES_REWARD)   # saves, with the flag
+	return ACCOUNT_ECHOES_REWARD
 
 
 ## Removes Echoes for a purchase. Returns false (and spends nothing) if the
