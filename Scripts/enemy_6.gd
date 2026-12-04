@@ -115,8 +115,10 @@ func explodeand_die(body: CharacterBody2D = null) -> void: # body here is always
 	queue_free()
 
 
+## The smallest drop, like enemy 1: from wave 4 a quarter of every wave is
+## these, so bigger drops would flood the run with EXP.
 func drop_exp() -> void:
-	global.WORLD.expDrops.add(global_position, global.EXP_DROP_TYPES.TYPE_3 if randf() < 0.01 else global.EXP_DROP_TYPES.TYPE_2)
+	global.WORLD.expDrops.add(global_position, global.EXP_DROP_TYPES.TYPE_1)
 
 
 func _physics_process(delta: float) -> void:
