@@ -45,8 +45,12 @@ func strike_random_nearby() -> void:
 	
 	animate_strike_opening() # asynchronous
 	var target: Node2D = enemies.pick_random()
+	# Hexa Adapt: the snail's lightning chains like Echo's (Chain Reaction
+	# count; More Power Rabit! applies inside lightning_strike). The snail's
+	# own stats have no chain count, which used to make every strike fail.
 	if stats.has('hexaAdapt'):
-		onRunFeatures.lightning_strike(target, stats.damage, stats.chain)
+		var chain: int = global.PLAYER.stats.activeModifiers.lightningStats.chain
+		onRunFeatures.lightning_strike(target, stats.damage, chain)
 		return
 	onRunFeatures.lightning_strike(target, stats.damage)
 
