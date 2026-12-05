@@ -8,6 +8,11 @@ var player: CharacterBody2D = null
 var stats: Dictionary = {}
 var rotationRate: float = 0.0
 var radius: float = 100.0
+## The stars orbit this much further out than the outermost summon orbit.
+const ORBIT_EXTRA: float = 20.0
+## How much More Fusions have widened the orbit (kept when the summon orbit
+## changes underneath).
+var _fusionGrowth: float = 0.0
 var nowAsBH: bool = false
 var currentScaleStar: Vector2 = Vector2.ONE
 
@@ -102,7 +107,7 @@ func add_starand_adjust_position() -> void:
 
 
 func update_radius(updatedRadius: float) -> void:
-	radius = updatedRadius
+	radius = updatedRadius + ORBIT_EXTRA + _fusionGrowth
 	
 	for child in _orbiters():
 		var direction: Vector2 = child.position.normalized()
@@ -185,7 +190,9 @@ func fuse(count: int) -> void:
 func increase_all_star_size(mult: float) -> void:
 	var stars: Array = _orbiters()
 	var dir: Vector2
-	radius += 0.0 if nowAsBH else 7.0
+	if not nowAsBH:
+		_fusionGrowth += 7.0
+		radius += 7.0
 	currentScaleStar = stars[0].scale * mult
 	for star in stars:
 		star.scale = currentScaleStar
@@ -207,7 +214,7 @@ func _ready() -> void:
 	stats = player.stats.activeModifiers.starStats
 	
 	summonFlags.outerMostOrbitalRadiusChanged.connect(update_radius)
-	radius = summonFlags.currentOuterMostOrbitalRadius
+	radius = summonFlags.currentOuterMostOrbitalRadius + ORBIT_EXTRA
 
 
 func _process(delta: float) -> void:
