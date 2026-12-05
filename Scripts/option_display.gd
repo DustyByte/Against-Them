@@ -35,7 +35,10 @@ func _set_card_display_internals() -> void:
 
 
 func present_options(options: Array[Option]) -> void:
+	# Taken out of the row right away (a redraw after an ad comes here again):
+	# a freed icon left in the row broke the entrance below.
 	for oIcon in iconHolder.get_children():
+		iconHolder.remove_child(oIcon)
 		oIcon.queue_free()
 		
 	for option in options:
@@ -66,21 +69,30 @@ const PANEL_RISE: float = 36.0
 const PANEL_TIME: float = 0.32
 const INPUT_DELAY: float = 0.4
 
+var _dim: ColorRect = null
+var _rest_y: Array[float] = []   # card and buttons' resting y, kept for a redraw
+
 func _play_entrance() -> void:
 	var screen: Vector2 = get_viewport_rect().size
-	var dim := ColorRect.new()
-	dim.color = Color(DIM_COLOR, 0.0)
-	dim.position = -screen * 0.5
-	dim.size = screen
-	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(dim)
-	move_child(dim, 0)   # behind everything else here
+	# One dim for the whole visit: a redraw plays the entrance again over it.
+	var first_time: bool = _dim == null
+	if first_time:
+		_dim = ColorRect.new()
+		_dim.color = Color(DIM_COLOR, 0.0)
+		_dim.position = -screen * 0.5
+		_dim.size = screen
+		_dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(_dim)
+		move_child(_dim, 0)   # behind everything else here
+		_rest_y = [cardDisplay.position.y, buttonHolder.position.y]
 
 	var blocker := Control.new()
 	blocker.position = -screen * 0.5
 	blocker.size = screen
 	blocker.mouse_filter = Control.MOUSE_FILTER_STOP   # swallows taps until removed
 	add_child(blocker)
+	# Set now, so the blocker goes even if the rest stops early.
+	get_tree().create_timer(INPUT_DELAY, true).timeout.connect(blocker.queue_free)
 
 	var icons: Array[Node] = iconHolder.get_children()
 	for icon: Control in icons:
@@ -92,11 +104,12 @@ func _play_entrance() -> void:
 		return
 
 	var tween := create_tween().set_parallel()
-	tween.tween_property(dim, "color:a", DIM_COLOR.a, 0.25)
+	if first_time:
+		tween.tween_property(_dim, "color:a", DIM_COLOR.a, 0.25)
 	for i in icons.size():
-		var icon: Control = icons[i]
-		if not is_instance_valid(icon):
+		if not is_instance_valid(icons[i]):
 			continue
+		var icon: Control = icons[i]
 		icon.pivot_offset = icon.size * 0.5
 		icon.scale = Vector2.ONE * 0.4
 		var delay: float = 0.05 + ICON_STAGGER * i
@@ -105,13 +118,12 @@ func _play_entrance() -> void:
 			.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	for j in 2:
 		var panel: Control = cardDisplay if j == 0 else buttonHolder
-		var rest_y: float = panel.position.y
+		var rest_y: float = _rest_y[j]
 		panel.position.y = rest_y + PANEL_RISE
 		var delay: float = 0.12 + 0.08 * j
 		tween.tween_property(panel, "modulate:a", 1.0, 0.2).set_delay(delay)
 		tween.tween_property(panel, "position:y", rest_y, PANEL_TIME).set_delay(delay) \
 			.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	get_tree().create_timer(INPUT_DELAY, true).timeout.connect(blocker.queue_free)
 
 
 func into_display_inject_option(option: Option) -> void:
