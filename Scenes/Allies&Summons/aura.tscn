@@ -3,7 +3,7 @@
 [ext_resource type="Script" uid="uid://bohf3tb4k0a5t" path="res://Scripts/aura.gd" id="1_xncvk"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_xmgal"]
-radius = 150.0
+radius = 200.0
 
 [node name="Aura" type="Area2D"]
 collision_layer = 0
