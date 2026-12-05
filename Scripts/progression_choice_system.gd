@@ -111,7 +111,7 @@ var g := Option.new("Miniature Star", {
 	}
 }, "Summon a mini star that orbits around you and deals 15 Inferno Daamge. Inflicts burn.", 'I', "res://Assets/HUD Elements/OptionIcons/MiniStar.png", true)
 
-var ga := Option.new("More Fusion", {}, "Star increases in size by 25%.", 'II.I', "res://Assets/HUD Elements/OptionIcons/MiniStar.png")
+var ga := Option.new("More Fusion", {}, "Star increases in size by 22%.", 'II.I', "res://Assets/HUD Elements/OptionIcons/MiniStar.png")
 
 var gb := Option.new("Faster Orbit", {}, "Star orbit time Reduced by 25%.", 'II.II', "res://Assets/HUD Elements/OptionIcons/MiniStar.png")
 
@@ -334,7 +334,7 @@ func _ready() -> void:
 	
 #region Star
 	g.augment_children([ga, gb])
-	ga.augment_child(gagba)   # Anomaly: only after More Fusion x4 (see FEATURE_AND_SUMMON_MANAGEMENT_SYSTEM)
+	ga.augment_child(gagba)   # Anomaly: only after More Fusion x5 (see FEATURE_AND_SUMMON_MANAGEMENT_SYSTEM)
 	gagba.augment_child(gagbaa)
 #endregion
 	

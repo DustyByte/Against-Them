@@ -11,29 +11,103 @@ var radius: float = 100.0
 var nowAsBH: bool = false
 var currentScaleStar: Vector2 = Vector2.ONE
 
+## Embers trailing off the stars: one emitter for all of them (one draw, no
+## per-frame work), emitting around each star's spot. This node turns with the
+## orbit, so the spots stay put in its space and only change when a star is
+## added, the orbit widens or the stars grow. Particles are left in the world,
+## so they trail behind as the stars move on.
+const EMBERS_BP: PackedScene = preload("res://Scenes/Allies&Summons/star_embers.tscn")
+const EMBERS_PER_STAR: int = 14
+const EMBER_SPOTS: int = 6          # points round each star to emit from
+const EMBER_SPOT_RADIUS: float = 8.0
+const EMBER_SCALE_MIN: float = 0.35
+const EMBER_SCALE_MAX: float = 0.7
+var _embers: CPUParticles2D = null
+
+## More Fusion: picked at most MAX_FUSIONS times (the last opens Anomaly).
+## Each grows the stars by FUSION_GROWTH, so the last pick lands on the full
+## size (2.73x, found by play-testing) and the hottest colour.
+const MAX_FUSIONS: int = 5
+const FULL_FUSION_SIZE: float = 2.73
+const FUSION_GROWTH: float = 1.2223   # FULL_FUSION_SIZE ^ (1 / MAX_FUSIONS): +22% a pick
+## Colour by temperature, as real stars: heat goes up evenly with each fusion,
+## orange -> yellow -> white -> blue-white -> purple-blue at the last.
+var heat: float = 0.0
+## Embers at the cool and hot ends; mixed to the stars' heat.
+const EMBER_RAMP_COOL: PackedColorArray = [Color(1, 0.92, 0.55, 1), Color(1, 0.55, 0.12, 0.9), Color(0.8, 0.15, 0.02, 0)]
+const EMBER_RAMP_WARM: PackedColorArray = [Color(1, 1, 0.92, 1), Color(1, 0.85, 0.5, 0.9), Color(0.9, 0.45, 0.15, 0)]
+const EMBER_RAMP_HOT: PackedColorArray = [Color(0.93, 0.92, 1, 1), Color(0.58, 0.55, 1, 0.9), Color(0.32, 0.15, 0.85, 0)]
+
+
+func _ember_ramp() -> Gradient:
+	var g := Gradient.new()
+	g.offsets = PackedFloat32Array([0.0, 0.35, 1.0])
+	var from: PackedColorArray = EMBER_RAMP_COOL if heat < 0.5 else EMBER_RAMP_WARM
+	var to: PackedColorArray = EMBER_RAMP_WARM if heat < 0.5 else EMBER_RAMP_HOT
+	var k: float = heat * 2.0 - (0.0 if heat < 0.5 else 1.0)
+	var colors := PackedColorArray()
+	for i in 3:
+		colors.append(from[i].lerp(to[i], k))
+	g.colors = colors
+	return g
+
+
+## Stars and the black hole: everything here but the embers and shock rings.
+func _orbiters() -> Array:
+	return get_children().filter(func(c): return c != _embers and not c is Line2D)
+
+
+func _refresh_embers() -> void:
+	if nowAsBH:
+		if _embers:
+			_embers.emitting = false
+		return
+	var points := PackedVector2Array()
+	var count: int = 0
+	for c in get_children():
+		if c is Star:
+			count += 1
+			var spot_r: float = EMBER_SPOT_RADIUS * c.scale.x
+			for k in EMBER_SPOTS:
+				points.append(c.position + Vector2.from_angle(TAU * k / EMBER_SPOTS) * spot_r)
+	if count == 0:
+		return
+	if _embers == null:
+		_embers = EMBERS_BP.instantiate()
+		add_child(_embers)
+		move_child(_embers, 0)   # under the stars
+	_embers.emission_points = points
+	# Bigger stars (More Fusion) shed bigger embers.
+	_embers.scale_amount_min = EMBER_SCALE_MIN * currentScaleStar.x
+	_embers.scale_amount_max = EMBER_SCALE_MAX * currentScaleStar.x
+	_embers.color_ramp = _ember_ramp()
+	if _embers.amount != EMBERS_PER_STAR * count:   # setting it restarts the emitter
+		_embers.amount = EMBERS_PER_STAR * count
+
 
 func add_starand_adjust_position() -> void:
 	var star := anomalyBP.instantiate() if nowAsBH else starBP.instantiate()
 	if star is Star:
 		star.scale = currentScaleStar
 		star.setup(stats)
+		star.set_heat(heat)
 	add_child(star)
 	
-	var stars: Array = get_children()
+	var stars: Array = _orbiters()
 	var thetaBetweenEach: float = TAU / stars.size()
 	
 	for index in range(stars.size()):
 		stars[index].position = Vector2.LEFT.rotated(thetaBetweenEach * index) * radius
+	_refresh_embers()
 
 
 func update_radius(updatedRadius: float) -> void:
 	radius = updatedRadius
 	
-	for child in get_children():
-		if child is Line2D:
-			continue
+	for child in _orbiters():
 		var direction: Vector2 = child.position.normalized()
 		child.position = direction * radius
+	_refresh_embers()
 
 
 func collapse_all_stars_into_blackhole() -> void:
@@ -48,6 +122,7 @@ const IMPACT_RING_RADIUS: float = 95.0
 
 func merge_stars_into_blackhole() -> void:
 	nowAsBH = true
+	_refresh_embers()   # stops them; the stars race off their spots
 	var stars: Array = get_children().filter(func(c): return c is Star)
 	if stars.is_empty():
 		return
@@ -101,15 +176,24 @@ func _on_stars_collided(stars: Array, at: Vector2) -> void:
 	hole_tween.tween_property(hole, "scale", Vector2.ONE, 0.25).set_trans(Tween.TRANS_SINE)
 
 
+## One More Fusion pick (count = picks so far, 1..MAX_FUSIONS).
+func fuse(count: int) -> void:
+	heat = clampf(float(count) / MAX_FUSIONS, 0.0, 1.0)
+	increase_all_star_size(FUSION_GROWTH)
+
+
 func increase_all_star_size(mult: float) -> void:
-	var stars: Array = get_children().filter(func(c): return not c is Line2D)
+	var stars: Array = _orbiters()
 	var dir: Vector2
 	radius += 0.0 if nowAsBH else 7.0
 	currentScaleStar = stars[0].scale * mult
 	for star in stars:
 		star.scale = currentScaleStar
+		if star is Star:
+			star.set_heat(heat)
 		dir = star.position.normalized()
 		star.position = dir * radius
+	_refresh_embers()
 
 
 func _ready() -> void:

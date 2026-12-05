@@ -356,7 +356,7 @@ var moreFusionCount: int = 0
 const MAX_STARS: int = 3
 ## Options whose children open only after several picks (all others open
 ## theirs on the first). The option card shows the progress as pips.
-const UNLOCK_AFTER_PICKS: Dictionary = {"More Fusion": 4}
+const UNLOCK_AFTER_PICKS: Dictionary = {"More Fusion": StarOrbital.MAX_FUSIONS}
 
 
 ## How far `option` is towards opening its children: (picks so far, picks
@@ -466,9 +466,9 @@ func implement_option_choice(optionChosen: Option) -> void:
 				optionChosen.deactivate(true)
 		
 		"More Fusion":
-			starOrbital.increase_all_star_size(1.20)
 			moreFusionCount += 1
-			if moreFusionCount >= UNLOCK_AFTER_PICKS["More Fusion"]:   # opens Anomaly
+			starOrbital.fuse(moreFusionCount)
+			if moreFusionCount >= UNLOCK_AFTER_PICKS["More Fusion"]:   # the last one; opens Anomaly
 				optionChosen.make_immediate_children_available()
 				optionChosen.deactivate(true)
 		

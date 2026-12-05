@@ -1,0 +1,42 @@
+[gd_scene load_steps=6 format=3]
+
+[sub_resource type="Gradient" id="Gradient_ember_dot"]
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_ember"]
+gradient = SubResource("Gradient_ember_dot")
+width = 16
+height = 16
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[sub_resource type="Gradient" id="Gradient_ember_color"]
+offsets = PackedFloat32Array(0, 0.35, 1)
+colors = PackedColorArray(1, 0.92, 0.55, 1, 1, 0.55, 0.12, 0.9, 0.8, 0.15, 0.02, 0)
+
+[sub_resource type="Curve" id="Curve_ember_scale"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.2), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_ember"]
+blend_mode = 1
+
+[node name="StarEmbers" type="CPUParticles2D"]
+z_index = 1
+material = SubResource("CanvasItemMaterial_ember")
+amount = 14
+lifetime = 0.7
+local_coords = false
+texture = SubResource("GradientTexture2D_ember")
+emission_shape = 4
+spread = 180.0
+gravity = Vector2(0, -14)
+initial_velocity_min = 6.0
+initial_velocity_max = 20.0
+damping_min = 4.0
+damping_max = 8.0
+scale_amount_min = 0.35
+scale_amount_max = 0.7
+scale_amount_curve = SubResource("Curve_ember_scale")
+color_ramp = SubResource("Gradient_ember_color")
