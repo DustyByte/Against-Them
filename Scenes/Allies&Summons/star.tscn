@@ -19,7 +19,6 @@ point_count = 3
 radius = 18.027756
 
 [node name="Star" type="Area2D"]
-z_index = 1
 collision_layer = 0
 collision_mask = 4
 input_pickable = false

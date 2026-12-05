@@ -197,6 +197,10 @@ func increase_all_star_size(mult: float) -> void:
 
 
 func _ready() -> void:
+	# Each star sorts by its own height in the y-sorted world, so one above
+	# Echo (further away) passes behind them and one below passes in front;
+	# the same against enemies and rocks.
+	y_sort_enabled = true
 	player = $'..'
 	summonFlags = $'..'/SummonFlags
 	

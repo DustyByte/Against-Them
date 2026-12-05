@@ -354,6 +354,9 @@ var notAnomalyOnceTaken: bool = true
 var moreFusionCount: int = 0
 ## Most of the stars Miniature Star gives (one per pick).
 const MAX_STARS: int = 3
+## Each More Fusion adds this to the stars' damage (the black hole's drain
+## is a multiple of it, so it grows that too).
+const STAR_DAMAGE_PER_FUSION: float = 10.0
 ## Options whose children open only after several picks (all others open
 ## theirs on the first). The option card shows the progress as pips.
 const UNLOCK_AFTER_PICKS: Dictionary = {"More Fusion": StarOrbital.MAX_FUSIONS}
@@ -467,6 +470,7 @@ func implement_option_choice(optionChosen: Option) -> void:
 		
 		"More Fusion":
 			moreFusionCount += 1
+			playerStatsActiveModifiers.starStats.damage += STAR_DAMAGE_PER_FUSION
 			starOrbital.fuse(moreFusionCount)
 			if moreFusionCount >= UNLOCK_AFTER_PICKS["More Fusion"]:   # the last one; opens Anomaly
 				optionChosen.make_immediate_children_available()

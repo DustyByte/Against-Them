@@ -23,7 +23,6 @@ point_count = 2
 blend_mode = 1
 
 [node name="StarEmbers" type="CPUParticles2D"]
-z_index = 1
 material = SubResource("CanvasItemMaterial_ember")
 amount = 14
 lifetime = 0.7

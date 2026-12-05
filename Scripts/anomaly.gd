@@ -99,6 +99,11 @@ func _physics_process(delta: float) -> void:
 func _drain(boss: Node2D) -> void:
 	var stats = global.PLAYER.stats.activeModifiers.get("starStats") if is_instance_valid(global.PLAYER) else null
 	var star_damage: float = stats.damage if stats else 15.0
+	# The drain uses the star's damage without More Fusion's bonus: with it, a
+	# fully fused black hole drained bosses ~4x harder.
+	var fs = global.FEATURE_AND_SUMMON_MANAGEMENT_SYSTEM
+	if fs:
+		star_damage -= fs.moreFusionCount * fs.STAR_DAMAGE_PER_FUSION
 	var damage: float = DRAIN_DAMAGE_FACTOR * star_damage * scale.x   # scale grows with Feed the Monster
 	global.add_damage_text(boss.global_position, damage, DRAIN_DAMAGE_TYPE)
 	AchievementManager.hit(boss, damage, &"black_hole")
