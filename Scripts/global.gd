@@ -198,7 +198,13 @@ func vibrate_handheld(duration_ms: int, amplitude: float) -> void:
 		Input.vibrate_handheld(duration_ms, amplitude)
 
 
+## The whole game's loudness: every sound and the run music play through the
+## Master bus, turned down this much. Home's music makes up for it, so it
+## stays as loud as before (home.gd).
+const MASTER_VOLUME_DB: float = -3.0
+
 func _ready() -> void:
+	AudioServer.set_bus_volume_db(AudioServer.get_bus_index(&"Master"), MASTER_VOLUME_DB)
 	# Initialize AdMob for rewarded ads
 	if OS.get_name() in ["Android", "iOS"]:
 		AdMobManager.initialize()

@@ -215,7 +215,8 @@ func _start_ambient() -> void:
 func _fade_ambient_in() -> void:
 	if not _ambient.playing:
 		_ambient.play()
-	_ambient_fade(AMBIENT_VOLUME_DB, AMBIENT_FADE_IN, Tween.EASE_OUT)
+	# Raised by what the Master bus is turned down, so Home's music keeps its loudness.
+	_ambient_fade(AMBIENT_VOLUME_DB - global.MASTER_VOLUME_DB, AMBIENT_FADE_IN, Tween.EASE_OUT)
 
 
 var _ambient_tween: Tween = null
