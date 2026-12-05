@@ -67,7 +67,7 @@ const ENEMY_BASE_STATS: Dictionary = {
 	},
 	Type_6 = {
 		hp = 30.0,
-		damage = 30.0
+		damage = 15.0
 	},
 	Type_7 = {   # prototype spitter; its blobs hit for `damage` too
 		hp = 35.0,
