@@ -18,7 +18,7 @@ var directionFacing: Vector2 = Vector2.RIGHT
 var stats: PlayerStats = PlayerStats.new()
 var speed: float = RUN_SPEED
 var knockBackVelocity: Vector2 = Vector2.ZERO
-var knockBackDecay: float = 10.0
+var knockBackDecay: float = 10.0 
 var selectedWeaponAimingTowards: Vector2 = Vector2.RIGHT
 var joystickDirection: Vector2 = Vector2.RIGHT
 var isWalking: bool = false
@@ -80,6 +80,8 @@ func is_invincible() -> bool:
 ## from (the enemy or projectile): Echo is pushed the opposite way. Hits
 ## during the invincible moment after a hit do nothing (no damage, no push,
 ## no got_hit, so Adrenaline doesn't fire on them either).
+## A hit that leaves no HP opens the death screen here, whatever dealt it
+## (enemy 6's blast used to leave Echo at 0 HP and still playing).
 func get_hit(incomingDamage: float, hitFrom: Vector2 = Vector2.INF) -> float:
 	if is_invincible():
 		return stats.currentHP
@@ -105,6 +107,8 @@ func get_hit(incomingDamage: float, hitFrom: Vector2 = Vector2.INF) -> float:
 
 	got_hit.emit()
 
+	if stats.currentHP <= 0.0:
+		handle_death()
 	return stats.currentHP
 
 
@@ -161,16 +165,21 @@ func revive_shockwave() -> void:
 	global.vibrate_handheld(150, 0.3)
 
 
+## The open death screen, so a second call (from a caller that also checks
+## the HP get_hit returns) doesn't stack another. It's freed on revive or
+## Bail Out.
+var _deathScreen: CanvasLayer = null
+
 func handle_death() -> void:
 	# A finished Standard or Quickplay run is already over; don't stack a death screen
 	# on top of the completion results if both happen on the same frame.
-	if global.runGoalReached:
+	if global.runGoalReached or is_instance_valid(_deathScreen):
 		return
 	get_tree().paused = true
 	
 	# Show death screen
-	var death_screen: CanvasLayer = load("res://Scenes/HUD/death_screen.tscn").instantiate()
-	global.WORLD.add_child(death_screen)
+	_deathScreen = load("res://Scenes/HUD/death_screen.tscn").instantiate()
+	global.WORLD.add_child(_deathScreen)
 
 
 func _ready() -> void:
