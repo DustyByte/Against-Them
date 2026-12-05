@@ -83,6 +83,20 @@ func update_direction(aimDirection: Vector2) -> void:
 	currentlyPointingTowards = aimDirection
 
 
+## Puts `amount` rounds back in the magazine (never past full). A reload in
+## progress stops, keeping what the magazine now holds. Returns how many went in.
+func add_ammo(amount: int) -> int:
+	var added: int = mini(amount, stats.maxAmmo - ammoRemaining)
+	if added <= 0:
+		return 0
+	ammoRemaining += added
+	if isReloading:
+		cancel_reload()
+	else:
+		selfRefHangerCard.set_ammo_count(ammoRemaining)
+	return added
+
+
 func reload() -> void:
 	isReloading = true
 	selfRefHangerCard.switch_state_reload()

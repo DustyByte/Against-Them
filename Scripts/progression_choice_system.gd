@@ -5,12 +5,12 @@ var b := Option.new("Lightning Strike", {
 	lightningStats = {
 		isSummon = true,
 		damage = 20.0,
-		afterAmmo = 3,
+		afterAmmo = 2,
 		amount = 1,
 		chain = 0,
 		chainDamageRetention = 0.5
 	}
-}, "Summon a lightning strike on a nearby enemy every 3rd weapon's shot. Lightning deals 20 Electro Damage.", 'I', "res://Assets/HUD Elements/OptionIcons/Lightning.png", true)
+}, "Summon a lightning strike on a nearby enemy every 2nd weapon's shot. Lightning deals 20 Electro Damage.", 'I', "res://Assets/HUD Elements/OptionIcons/Lightning.png", true)
 
 var ba := Option.new("Hexa Snail", {
 	snailAmmount = 1,
@@ -22,6 +22,14 @@ var ba := Option.new("Hexa Snail", {
 }, "Summon a snail friend that strikes a random enemy with lightning every 3 seconds dealing 20 Electro Damage.", 'II.I', "res://Assets/HUD Elements/OptionIcons/Lightning.png")
 
 var bb := Option.new("Chain Reaction", {}, 'Your Lighting chains to 1 additional enemy dealing half of the damage.', 'II.II', "res://Assets/HUD Elements/OptionIcons/Lightning.png")
+
+## Up to 3 picks: 20% -> 30% -> 40% chance per strike, same description each time.
+var bc := Option.new("Charged Magazine", {
+	reloadChance = 0.2,   # per strike, first pick
+	reloadChanceStep = 0.1,   # added by each later pick
+	reloadAmmo = 2,
+	maxPicks = 3
+}, "Lightning strike has a chance to immediately reload 2 ammo into your weapon.", 'II.III', "res://Assets/HUD Elements/OptionIcons/Lightning.png")
 
 var baa := Option.new('Aggresive Snail', {}, "Hexa-snail lightning damage is increased by 50%", 'III.I', "res://Assets/HUD Elements/OptionIcons/Lightning.png")
 
@@ -271,19 +279,6 @@ var r := Option.new("Enrage The Beast", {}, "All Summon damage +30%", 'I', enrag
 
 var allOptions: Array[Option] = []
 
-
-## Options that only do something once Echo has a summon: they aren't offered
-## before then. The cooldown ones need a summon with a cooldown (Lightning
-## Strike has none).
-func _needs_missing_summon(option: Option) -> bool:
-	var features: Node = global.FEATURE_AND_SUMMON_MANAGEMENT_SYSTEM
-	match option.name:
-		"Hasten The Beast", "Rapid Manifestation", "Summon Adrenaline":
-			return features._summon_cooldown_keys().is_empty()
-		"Enrage The Beast":
-			return not features.has_summon()
-	return false
-
 ## Options from a tree Echo has already picked from (Lightning, Wisp, ...) are
 ## this many times as likely to be offered as the rest, so a build can grow
 ## deeper instead of spreading thin. 1.0 = no preference.
@@ -301,6 +296,19 @@ func register_pick(option: Option) -> void:
 
 func _option_weight(option: Option) -> float:
 	return PICKED_TREE_WEIGHT if _pickedTrees.has(_treeOf.get(option.name, option.name)) else 1.0
+
+
+## Options that only do something once Echo has a summon: they aren't offered
+## before then. The cooldown ones need a summon with a cooldown (Lightning
+## Strike has none).
+func _needs_missing_summon(option: Option) -> bool:
+	var features: Node = global.FEATURE_AND_SUMMON_MANAGEMENT_SYSTEM
+	match option.name:
+		"Hasten The Beast", "Rapid Manifestation", "Summon Adrenaline":
+			return features._summon_cooldown_keys().is_empty()
+		"Enrage The Beast":
+			return not features.has_summon()
+	return false
 
 
 func give_selectable_options(amountOfOptionsToReturn: int) -> Array[Option]:
@@ -329,7 +337,7 @@ func _ready() -> void:
 	bba.augment_child(baabbaa)
 	ba.augment_children([baa])
 	bb.augment_children([bba])
-	b.augment_children([ba, bb])
+	b.augment_children([ba, bb, bc])
 #endregion
 	
 #region Retribution

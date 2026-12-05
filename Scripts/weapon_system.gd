@@ -72,6 +72,20 @@ func update_weapon_state_indicator() -> void:
 		reloadProgressBar.visible = true
 
 
+## Charged Magazine: rounds put back into the selected weapon. Its card in
+## the hanger crackles with electricity, and the count by Echo pops.
+func add_ammo(amount: int) -> void:
+	var added: int = weapon.add_ammo(amount)
+	if added <= 0:
+		return
+	weapon.selfRefHangerCard.play_charge(added)
+	update_weapon_state_indicator()
+	ammoIndicatingLabel.pivot_offset = ammoIndicatingLabel.size * 0.5
+	var tween := create_tween()
+	tween.tween_property(ammoIndicatingLabel, "scale", Vector2(1.35, 1.35), 0.07)
+	tween.tween_property(ammoIndicatingLabel, "scale", Vector2.ONE, 0.18).set_trans(Tween.TRANS_SINE)
+
+
 func shoot() -> void:
 	if _swapping or weapon.cdRemainig:
 		return

@@ -490,7 +490,7 @@ Summon Adrenaline,Summon Adrenaline,Summon Adrenaline
 Summon a Crystal that shoots out icicles towards enemy dealing 10 Frost damage & Freezing them.,Summon a Crystal that shoots out icicles towards enemy dealing 10 Frost damage & Freezing them.,敵に氷柱を放つクリスタルを召喚し、10のFrostダメージを与えて凍結させる。
 Summon a Wisp that shoots a weak laser beam towards nearest enemy. Inflicts short burn.,Summon a Wisp that shoots a weak laser beam towards nearest enemy. Inflicts short burn.,最も近い敵に弱いレーザーを撃つWispを召喚する。短い燃焼を付与する。
 "Summon a large dagger that shoots outwards and flies back to you, dealing 10 Damage to enemies on its path. Inflicts bleed.","Summon a large dagger that shoots outwards and flies back to you, dealing 10 Damage to enemies on its path. Inflicts bleed.",外へ飛び出して手元に戻る大きなダガーを召喚し、通り道の敵に10ダメージを与える。出血を付与する。
-Summon a lightning strike on a nearby enemy every 3rd weapon's shot. Lightning deals 20 Electro Damage.,Summon a lightning strike on a nearby enemy every 3rd weapon's shot. Lightning deals 20 Electro Damage.,武器を3発撃つごとに近くの敵に落雷を召喚する。落雷は20のElectroダメージを与える。
+Summon a lightning strike on a nearby enemy every 2nd weapon's shot. Lightning deals 20 Electro Damage.,Summon a lightning strike on a nearby enemy every 2nd weapon's shot. Lightning deals 20 Electro Damage.,武器を2発撃つごとに近くの敵に落雷を召喚する。落雷は20のElectroダメージを与える。
 Summon a mini star that orbits around you and deals 15 Inferno Daamge. Inflicts burn.,Summon a mini star that orbits around you and deals 15 Inferno Daamge. Inflicts burn.,周囲を回るMiniature Starを召喚し、15のInfernoダメージを与える。燃焼を付与する。
 Summon a snail friend that strikes a random enemy with lightning every 3 seconds dealing 20 Electro Damage.,Summon a snail friend that strikes a random enemy with lightning every 3 seconds dealing 20 Electro Damage.,3秒ごとにランダムな敵へ雷を落とすカタツムリの仲間を召喚する。20のElectroダメージを与える。
 Summon a temporal space distortion near every enemy nearby dealing 20 Exotic Damage.,Summon a temporal space distortion near every enemy nearby dealing 20 Exotic Damage.,近くの敵すべての周囲に時空の歪みを召喚し、20のExoticダメージを与える。
@@ -612,3 +612,5 @@ ACCOUNT READY,ACCOUNT READY,アカウント作成済み
 NO WAVES,NO WAVES,ウェーブなし
 "No waves, no breaks. They never stop coming.","No waves, no breaks. They never stop coming.",ウェーブも休みもない。奴らは絶え間なく押し寄せる。
 The horde grows thicker and stronger the longer you last.,The horde grows thicker and stronger the longer you last.,長く生き延びるほど、群れは数を増し強くなっていく。
+Charged Magazine,Charged Magazine,Charged Magazine
+Lightning strike has a chance to immediately reload 2 ammo into your weapon.,Lightning strike has a chance to immediately reload 2 ammo into your weapon.,落雷が命中するたびに一定の確率で武器に弾を2発即座に装填する。

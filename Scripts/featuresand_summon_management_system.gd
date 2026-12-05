@@ -235,6 +235,9 @@ func handle_shoot() -> void:
 			var enemyToStrike: CharacterBody2D = player.get_random_nearby_enemy_or_null()
 			if enemyToStrike:
 				onRunFeatures.lightning_strike(enemyToStrike, playerLightningStats.damage, playerLightningStats.chain)
+				# Charged Magazine: each strike may put a couple of rounds back in the gun.
+				if randf() < playerLightningStats.get("reloadChance", 0.0):
+					global.PLAYERS_WEAPON_SYSTEM.add_ammo(playerLightningStats.reloadAmmo)
 		
 		shotBulletCount = 0;
 
@@ -377,6 +380,7 @@ var pickUpRangeCount: int = 0
 var fasterCount: int = 0
 var lightningStrikeCount: int = 0
 var hexaSnailCount: int = 0
+var chargedMagazineCount: int = 0
 var silverStormCount: int = 0
 var recallDaggerCount: int = 0
 var miniatureStarCount: int = 0
@@ -404,6 +408,14 @@ func implement_option_choice(optionChosen: Option) -> void:
 			if lightningStrikeCount >= 5:
 				optionChosen.deactivate(true)
 		
+		"Charged Magazine":
+			var m: Dictionary = optionChosen.modifiers
+			chargedMagazineCount += 1
+			playerStatsActiveModifiers.lightningStats.reloadChance = m.reloadChance + m.reloadChanceStep * (chargedMagazineCount - 1)
+			playerStatsActiveModifiers.lightningStats.reloadAmmo = m.reloadAmmo
+			if chargedMagazineCount >= m.maxPicks:
+				optionChosen.deactivate(true)
+
 		"Chain Reaction":
 			playerStatsActiveModifiers.lightningStats.chain += 1
 		
