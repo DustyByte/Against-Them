@@ -4,7 +4,7 @@ extends CharacterBody2D
 signal got_hit
 signal hp_changed
 
-var RUN_SPEED = 300.0
+var RUN_SPEED = 335.0
 var WALK_SPEED = 50.0
 
 var weapon
@@ -65,9 +65,9 @@ func get_all_enemies_in_rad(rad: float) -> Array[Node2D]:
 
 ## After a hit Echo is pushed away from whatever hit it and can't be hurt for
 ## a moment (blinking while it lasts). The push starts at HIT_PUSH x 3 px/s and
-## slows by knockBackDecay a frame: about 75 px over half a second.
-const HIT_PUSH: float = 100.0
-const HIT_INVINCIBLE_TIME: float = 0.75
+## slows by knockBackDecay a frame: about 400 px over 1.15 s.
+const HIT_PUSH: float = 230.0
+const HIT_INVINCIBLE_TIME: float = 1.5
 const INVINCIBLE_BLINK_RATE: float = 14.0   # blinks a second
 var _invincibleTime: float = 0.0
 
