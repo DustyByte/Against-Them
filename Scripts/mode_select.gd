@@ -11,7 +11,7 @@ signal modeSelected(mode: int)
 const INTRO_SLIDE: float = 24.0
 const INTRO_STAGGER: float = 0.06
 
-## Per-mode look and copy: Quickplay green, Standard amber, Endless red. Built at runtime: the enum lives on an autoload.
+## Per-mode look and copy: Quickplay green, Standard amber, Endless red, Waveless deep blood red. Built at runtime: the enum lives on an autoload.
 var _modes: Dictionary = {
 	global.GAME_MODE.QUICKPLAY: {
 		"color": Color(0.56, 0.9, 0.62),
@@ -43,6 +43,16 @@ var _modes: Dictionary = {
 		],
 		"status": "ENDLESS  ·  RANKED ON THE LEADERBOARD",
 	},
+	global.GAME_MODE.WAVELESS: {
+		"color": Color(0.62, 0.04, 0.07),
+		"stat": "NO WAVES",
+		"bullets": [
+			"No waves, no breaks. They never stop coming.",
+			"The horde grows thicker and stronger the longer you last.",
+			"Results are not ranked on the leaderboard.",
+		],
+		"status": "WAVELESS  ·  NONSTOP  ·  NOT RANKED",
+	},
 }
 
 @onready var _column: VBoxContainer = $Column
@@ -50,6 +60,7 @@ var _modes: Dictionary = {
 	global.GAME_MODE.QUICKPLAY: $Column/Tabs/Quickplay,
 	global.GAME_MODE.STANDARD: $Column/Tabs/Standard,
 	global.GAME_MODE.ENDLESS: $Column/Tabs/Endless,
+	global.GAME_MODE.WAVELESS: $Column/Tabs/Waveless,
 }
 @onready var _info: VBoxContainer = $Column/Info
 @onready var _name: Label = $Column/Info/Head/Name

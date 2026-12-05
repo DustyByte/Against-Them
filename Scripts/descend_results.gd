@@ -16,6 +16,7 @@ var _echoes_awarded: bool = false
 func set_stats(kills: int, wave: int, elapsed_seconds: float, goal_reached: bool = false) -> void:
 	enemies_value.text = str(kills)
 	wave_value.text = str(wave)
+	wave_value.get_parent().visible = not global.is_waveless_mode()   # Waveless: only kills and time
 
 	if goal_reached:
 		_title.text = "DESCENT COMPLETE"   # a translation key; the Label translates it
@@ -43,14 +44,17 @@ func set_stats(kills: int, wave: int, elapsed_seconds: float, goal_reached: bool
 		_count_up_echoes(earned)
 		_echoes_awarded = true
 		AchievementManager.register_run_completed()
-		# Only Endless descends enter the leaderboards; Standard and Quickplay never do.
+		# Only Endless descends enter the leaderboards; the other modes never do.
 		if global.is_ranked_mode():
 			Leaderboards.submit_run(AchievementManager.get_run_summary())
 
 
 ## Mode names stay English in every language.
 func _mode_name() -> String:
-	return "QUICKPLAY" if global.is_quickplay_mode() else "STANDARD"
+	match global.gameMode:
+		global.GAME_MODE.QUICKPLAY: return "QUICKPLAY"
+		global.GAME_MODE.WAVELESS: return "WAVELESS"
+	return "STANDARD"
 
 
 func _ready() -> void:

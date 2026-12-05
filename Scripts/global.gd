@@ -140,7 +140,9 @@ var TOTAL_ENEMY_KILLS: int = 0
 ## Endless: no finish line, the only mode submitted to the leaderboards.
 ## Standard: survive STANDARD_SECONDS to finish the descend.
 ## Quickplay: survive QUICKPLAY_SECONDS, with doubled EXP gain.
-enum GAME_MODE { ENDLESS, STANDARD, QUICKPLAY }
+## Waveless: no waves, enemies keep pouring in; no finish line, not ranked.
+## (New modes go at the end, so the existing values never change.)
+enum GAME_MODE { ENDLESS, STANDARD, QUICKPLAY, WAVELESS }
 var gameMode: int = GAME_MODE.ENDLESS
 const STANDARD_SECONDS: float = 900.0
 const QUICKPLAY_SECONDS: float = 420.0
@@ -154,11 +156,14 @@ func is_standard_mode() -> bool:
 func is_quickplay_mode() -> bool:
 	return gameMode == GAME_MODE.QUICKPLAY
 
+func is_waveless_mode() -> bool:
+	return gameMode == GAME_MODE.WAVELESS
+
 ## Only Endless descends are submitted to the leaderboards.
 func is_ranked_mode() -> bool:
 	return gameMode == GAME_MODE.ENDLESS
 
-## Seconds to survive to finish the run; 0 means no time limit (Endless).
+## Seconds to survive to finish the run; 0 means no time limit (Endless, Waveless).
 func mode_survival_goal() -> float:
 	match gameMode:
 		GAME_MODE.STANDARD: return STANDARD_SECONDS

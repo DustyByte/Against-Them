@@ -35,6 +35,36 @@ const BOSS_EXTRA_DAMAGE_PER_STEP: float = 0.02
 ## Floating boss HP bar, attached only after the boss's stats are final.
 const BOSS_HEALTH_BAR: Script = preload("res://Scripts/boss_health_bar.gd")
 
+## Waveless mode: no waves, enemies keep pouring in. Every few seconds (see
+## waveless_drop_gap: picked at random in a range) one drop fills the field back up
+## to the enemy limit: as hordes (clusters of one type, each from its own
+## side) or scattered all around. A drop of one is a lone enemy. So a slow
+## stretch brings a few, a fast clear brings a horde. Behind the scenes every
+## WAVELESS_STEP_SECONDS counts as a wave: enemy stats follow the waves' curve
+## (which types come: see "waveless_from" below).
+const WAVELESS_STEP_SECONDS: float = 30.0
+## How many enemies may be alive at once: WAVELESS_LIMIT_START at the start,
+## +WAVELESS_LIMIT_GROWTH every WAVELESS_LIMIT_STEP_SECONDS, never above
+## WAVELESS_LIMIT_MAX (reached at about 31 minutes). The next drop fills
+## whatever room there is. A boss counts toward it.
+const WAVELESS_LIMIT_START: int = 20
+const WAVELESS_LIMIT_GROWTH: float = 1.5
+const WAVELESS_LIMIT_STEP_SECONDS: float = 10.0
+const WAVELESS_LIMIT_MAX: int = 300
+## A boss is due every WAVELESS_BOSS_SECONDS (first at 3:10). It comes with the
+## next drop that has room and an enemy type that can be a boss.
+const WAVELESS_BOSS_SECONDS: float = 190.0
+## The gap between drops is picked at random in a range that narrows from
+## WAVELESS_DROP_GAP_START to WAVELESS_DROP_GAP_END over WAVELESS_DROP_GAP_SECONDS,
+## then stays there.
+const WAVELESS_DROP_GAP_START: Vector2 = Vector2(4.0, 7.0)
+const WAVELESS_DROP_GAP_END: Vector2 = Vector2(1.5, 3.0)
+const WAVELESS_DROP_GAP_SECONDS: float = 1200.0
+const WAVELESS_HORDE_CHANCE: float = 0.5   # else the drop comes scattered
+const WAVELESS_HORDE_MAX: int = 40         # bigger drops split into more hordes
+## A big drop is spawned over a few frames, not all in one.
+const WAVELESS_SPAWNS_PER_FRAME: int = 12
+
 enum DROP_TYPES {
 	BATCH,
 	LONE,
@@ -51,12 +81,14 @@ const DROP_TYPES_RATE: Dictionary = {
 ## waves of a new type only bring a few.
 ## A type with a "share" instead makes up that fixed part of every wave from
 ## its first one (no ramp), however many other types have joined.
+## Waveless has no waves to count, so each type also has the time it first
+## comes in that mode ("waveless_from", seconds into the run).
 const ENEMY_TYPES: Array[Dictionary] = [
-	{ "scene": preload("res://Scenes/Enemies/enemy_1.tscn"), "from_wave": 1, "weight": 100.0 },
-	{ "scene": preload("res://Scenes/Enemies/enemy_4.tscn"), "from_wave": 8, "weight": 60.0 },
-	{ "scene": preload("res://Scenes/Enemies/enemy_7.tscn"), "from_wave": 14, "weight": 30.0 },
-	{ "scene": preload("res://Scenes/Enemies/enemy_5.tscn"), "from_wave": 20, "weight": 30.0 },   # bat flyer
-	{ "scene": preload("res://Scenes/Enemies/enemy_6.tscn"), "from_wave": 4, "share": 0.2 },   # explodes, hurting other enemies too
+	{ "scene": preload("res://Scenes/Enemies/enemy_1.tscn"), "from_wave": 1, "waveless_from": 0.0, "weight": 100.0 },
+	{ "scene": preload("res://Scenes/Enemies/enemy_4.tscn"), "from_wave": 8, "waveless_from": 240.0, "weight": 60.0 },
+	{ "scene": preload("res://Scenes/Enemies/enemy_7.tscn"), "from_wave": 14, "waveless_from": 420.0, "weight": 30.0 },
+	{ "scene": preload("res://Scenes/Enemies/enemy_5.tscn"), "from_wave": 20, "waveless_from": 720.0, "weight": 30.0 },   # bat flyer
+	{ "scene": preload("res://Scenes/Enemies/enemy_6.tscn"), "from_wave": 4, "waveless_from": 90.0, "share": 0.2 },   # explodes, hurting other enemies too
 ]
 const ENEMY_TYPE_RAMP_WAVES: int = 8
 const ENEMY_TYPE_FIRST_SHARE: float = 0.08   # of its full weight, on its first wave
@@ -91,6 +123,10 @@ var dropBossNow: bool = false
 var currentEnemyStatStep: int = -1
 var waveEnemyHPMultiplier: float = 1.0
 var waveEnemyDamageMultiplier: float = 1.0
+## Waveless: enemies alive now, how many may be, and when the next step begins.
+var _wavelessAlive: int = 0
+var _wavelessNextStepAt: float = WAVELESS_STEP_SECONDS
+var _wavelessNextBossAt: float = WAVELESS_BOSS_SECONDS
 
 
 func generate_jittered_points(center: Vector2, count: int, radius: float) -> Array[Vector2]:
@@ -123,10 +159,18 @@ func get_random_drop_type() -> int:
 	return DROP_TYPES[dropTypeKey]
 
 
+## The wave an enemy type first comes on. In Waveless, the step its
+## "waveless_from" time falls in (each step is a wave behind the scenes).
+static func type_first_wave(type: Dictionary) -> int:
+	if global.is_waveless_mode():
+		return int(float(type.waveless_from) / WAVELESS_STEP_SECONDS) + 1
+	return int(type.from_wave)
+
+
 ## How much of `wave` an enemy type makes up, before normalising (0 before
 ## its first wave).
 static func enemy_type_weight(type: Dictionary, wave: int) -> float:
-	var waves_in: int = wave - int(type.from_wave)
+	var waves_in: int = wave - type_first_wave(type)
 	if waves_in < 0:
 		return 0.0
 	var t: float = clampf(float(waves_in) / ENEMY_TYPE_RAMP_WAVES, 0.0, 1.0)
@@ -141,7 +185,7 @@ func _set_wave_type_weights(wave: int) -> void:
 		var type: Dictionary = ENEMY_TYPES[i]
 		if type.has("share"):
 			_waveTypeWeights[i] = 0.0
-			if wave >= int(type.from_wave):
+			if wave >= type_first_wave(type):
 				fixed_share += float(type.share)
 			continue
 		_waveTypeWeights[i] = enemy_type_weight(type, wave)
@@ -151,7 +195,7 @@ func _set_wave_type_weights(wave: int) -> void:
 		var scale: float = _waveTypeTotalWeight / maxf(1.0 - fixed_share, 0.01)
 		for i in ENEMY_TYPES.size():
 			var type: Dictionary = ENEMY_TYPES[i]
-			if type.has("share") and wave >= int(type.from_wave):
+			if type.has("share") and wave >= type_first_wave(type):
 				_waveTypeWeights[i] = float(type.share) * scale
 		_waveTypeTotalWeight = scale
 
@@ -271,7 +315,7 @@ func _produce_next_wave_drops() -> void:
 
 func update_wave_difficulty() -> void:
 	if currentWave % 5 == 0:
-		dropBossNow = true
+		dropBossNow = not global.is_waveless_mode()   # Waveless keeps its own boss clock
 	
 	# Enemy count is derived from currentWave in get_wave_enemy_amount_range().
 	# It no longer compounds with every wave.
@@ -329,24 +373,8 @@ func begin_current_wave() -> void:
 		if wavesStopped:
 			return
 		for data in drop.dropData:
-			var enemy: CharacterBody2D = data[0].instantiate()
-			enemy.global_position = player.global_position + data[1]
-			
-			if enemy.ENEMY_TYPE not in NO_BOSS_TYPES and dropBossNow:
-				enemy.set_as_boss()
-				AchievementManager.register_boss_spawned(enemy)
-				enemy.tree_exited.connect(handle_boss_kill)
+			if _spawn_enemy(data[0], data[1], handle_boss_kill, handle_enemy_kill):
 				currentWaveTotalEnemies -= 1
-				dropBossNow = false
-			else:
-				enemy.tree_exited.connect(handle_enemy_kill)
-			
-			enemy.stats.apply_multipliers(waveEnemyHPMultiplier, waveEnemyDamageMultiplier)
-			if enemy.asBoss:
-				enemy.stats.damage *= 1.0 + BOSS_EXTRA_DAMAGE_PER_STEP * maxi(currentEnemyStatStep, 0)
-				BOSS_HEALTH_BAR.attach(enemy)
-			enemy.tree_exited.connect(features_handle_kill)
-			world.add_child.call_deferred(enemy)
 		
 		var nsi: float = drop.nextSpawnInterval
 		if nsi == -1.0:
@@ -361,6 +389,94 @@ func begin_current_wave() -> void:
 	# stays untouched in nextWaveDrops until begin_current_wave consumes it, so
 	# there is exactly one place that clears it.
 	_produce_next_wave_drops()
+
+
+## Spawns one enemy at `offset` from Echo, with this wave's stats. It becomes
+## the boss if one is due and its type can be one. Returns whether it did.
+func _spawn_enemy(scene: PackedScene, offset: Vector2, on_boss_gone: Callable, on_enemy_gone: Callable) -> bool:
+	var enemy: CharacterBody2D = scene.instantiate()
+	enemy.global_position = player.global_position + offset
+
+	if enemy.ENEMY_TYPE not in NO_BOSS_TYPES and dropBossNow:
+		enemy.set_as_boss()
+		AchievementManager.register_boss_spawned(enemy)
+		enemy.tree_exited.connect(on_boss_gone)
+		dropBossNow = false
+	else:
+		enemy.tree_exited.connect(on_enemy_gone)
+
+	enemy.stats.apply_multipliers(waveEnemyHPMultiplier, waveEnemyDamageMultiplier)
+	if enemy.asBoss:
+		enemy.stats.damage *= 1.0 + BOSS_EXTRA_DAMAGE_PER_STEP * maxi(currentEnemyStatStep, 0)
+		BOSS_HEALTH_BAR.attach(enemy)
+	enemy.tree_exited.connect(features_handle_kill)
+	world.add_child.call_deferred(enemy)
+	return enemy.asBoss
+
+
+# --- Waveless ------------------------------------------------------------------
+
+## Drops enemies for as long as the run lasts. Its timers pause with the game,
+## so nothing piles up behind a level-up choice or the pause menu.
+func _run_waveless() -> void:
+	_begin_waveless_step()
+	while not wavesStopped and is_inside_tree():
+		while world.elapsedTime >= _wavelessNextStepAt:
+			_wavelessNextStepAt += WAVELESS_STEP_SECONDS
+			wavesCompleted += 1   # Echoes are paid per step, as per wave
+			currentWave += 1
+			update_wave_difficulty()
+			_begin_waveless_step()
+		if world.elapsedTime >= _wavelessNextBossAt:
+			while world.elapsedTime >= _wavelessNextBossAt:   # one boss, even if the clock jumped
+				_wavelessNextBossAt += WAVELESS_BOSS_SECONDS
+			dropBossNow = true
+		var room: int = waveless_enemy_limit(world.elapsedTime) - _wavelessAlive
+		if room > 0:
+			_wavelessAlive += room
+			var spawns: Array = []
+			if room == 1:
+				spawns = get_lone_drop().dropData
+			elif randf() < WAVELESS_HORDE_CHANCE:
+				var left: int = room
+				while left > 0:
+					var horde: int = mini(left, WAVELESS_HORDE_MAX)
+					spawns.append_array(get_batch_drop(horde).dropData)
+					left -= horde
+			else:
+				spawns = get_seperated_multiple_drop(room).dropData
+			for i in spawns.size():
+				if i > 0 and i % WAVELESS_SPAWNS_PER_FRAME == 0:
+					await sceneTree.physics_frame
+				_spawn_enemy(spawns[i][0], spawns[i][1], _on_waveless_boss_gone, _on_waveless_enemy_gone)
+		var gap: Vector2 = waveless_drop_gap(world.elapsedTime)
+		await sceneTree.create_timer(randf_range(gap.x, gap.y), false).timeout
+
+
+func _begin_waveless_step() -> void:
+	update_wave_enemy_stat_multipliers(currentWave)
+	_set_wave_type_weights(currentWave)
+
+
+## The range the gap before the next Waveless drop is picked from.
+static func waveless_drop_gap(seconds: float) -> Vector2:
+	return WAVELESS_DROP_GAP_START.lerp(WAVELESS_DROP_GAP_END, clampf(seconds / WAVELESS_DROP_GAP_SECONDS, 0.0, 1.0))
+
+
+## How many enemies may be alive `seconds` into a Waveless run.
+static func waveless_enemy_limit(seconds: float) -> int:
+	var steps: int = int(seconds / WAVELESS_LIMIT_STEP_SECONDS)
+	return mini(WAVELESS_LIMIT_START + int(WAVELESS_LIMIT_GROWTH * steps), WAVELESS_LIMIT_MAX)
+
+
+func _on_waveless_enemy_gone() -> void:
+	_wavelessAlive -= 1
+	global.TOTAL_ENEMY_KILLS += 1
+
+
+func _on_waveless_boss_gone() -> void:
+	_wavelessAlive -= 1
+	handle_boss_kill()
 
 
 func handle_boss_kill() -> void:
@@ -389,4 +505,7 @@ func _ready() -> void:
 	
 	distanceFromPlayer += Vector2.ONE * get_window().get_size().x
 	
-	begin_current_wave()
+	if global.is_waveless_mode():
+		_run_waveless()
+	else:
+		begin_current_wave()

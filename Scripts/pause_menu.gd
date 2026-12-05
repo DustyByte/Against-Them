@@ -15,6 +15,8 @@ func _ready() -> void:
 ## The run so far, using the same figures as the results screen.
 func _fill_stats() -> void:
 	_wave_value.text = str(global.WAVE_MANAGER.currentWave - 1) if is_instance_valid(global.WAVE_MANAGER) else "-"
+	# Waveless has no waves: only kills and time.
+	_wave_value.get_parent().visible = not global.is_waveless_mode()
 	_kills_value.text = str(global.TOTAL_ENEMY_KILLS)
 	var seconds: int = int(global.WORLD.elapsedTime) if is_instance_valid(global.WORLD) else 0
 	_time_value.text = "%02d:%02d" % [seconds / 60, seconds % 60]
