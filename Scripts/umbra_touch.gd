@@ -24,6 +24,11 @@ const GRAVITY: float = 1.7            # planet radii / s^2
 const BLADE_COLOR := Color(0.2, 0.55, 0.5)
 const BLADE_TIP_COLOR := Color(0.45, 0.8, 0.68)
 const SPECK_COLOR := Color(0.3, 0.45, 0.42)
+const LAND_SOUND: AudioStream = preload("res://Assets/SFX/UmbraTapLand.wav")
+const LAND_SOUND_DB: float = -4.0
+## Oceans: a plop whose echoes spread out like rings.
+const WATER_SOUND: AudioStream = preload("res://Assets/SFX/UmbraTapWater.wav")
+const WATER_SOUND_DB: float = -4.0
 
 var planet: Sprite2D = null
 ## Planet radius on screen, in pixels.
@@ -93,7 +98,38 @@ func _add_touch(p: Vector2, land: bool) -> void:
 	_touches.append([p, 0.0, land])
 	if land:
 		_spawn_splash(p)
+	_play_tap_sound(land)
 	set_process(true)
+
+
+var _landPlayer: AudioStreamPlayer = null
+var _waterPlayer: AudioStreamPlayer = null
+
+## Land: grass torn up. Oceans: rings. A player per sound, made on first use; a few taps may overlap, and each gets a slightly
+## different pitch so quick taps don't sound identical.
+func _play_tap_sound(land: bool) -> void:
+	if not global.SFX_TYPES_PERM["ui"]:
+		return
+	var player: AudioStreamPlayer
+	if land:
+		if _landPlayer == null:
+			_landPlayer = _make_player(LAND_SOUND, LAND_SOUND_DB)
+		player = _landPlayer
+	else:
+		if _waterPlayer == null:
+			_waterPlayer = _make_player(WATER_SOUND, WATER_SOUND_DB)
+		player = _waterPlayer
+	player.pitch_scale = randf_range(0.9, 1.1)
+	player.play()
+
+
+func _make_player(stream: AudioStream, db: float) -> AudioStreamPlayer:
+	var player := AudioStreamPlayer.new()
+	player.stream = stream
+	player.volume_db = db
+	player.max_polyphony = 3
+	add_child(player)
+	return player
 
 
 func _spawn_splash(p: Vector2) -> void:
