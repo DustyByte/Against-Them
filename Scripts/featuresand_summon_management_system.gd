@@ -390,6 +390,7 @@ func implement_option_choice(optionChosen: Option) -> void:
 		# Next queued level-up, once this choice is applied and its screen closed.
 		_show_pending_level_up.call_deferred()
 	AchievementManager.register_option_picked(optionChosen)
+	global.PROGRESSION_CHOICE_SYSTEM.register_pick(optionChosen)
 	match optionChosen.name:
 		"Lightning Strike":
 			if hasNotLightning:

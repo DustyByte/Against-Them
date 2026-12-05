@@ -284,6 +284,24 @@ func _needs_missing_summon(option: Option) -> bool:
 			return not features.has_summon()
 	return false
 
+## Options from a tree Echo has already picked from (Lightning, Wisp, ...) are
+## this many times as likely to be offered as the rest, so a build can grow
+## deeper instead of spreading thin. 1.0 = no preference.
+const PICKED_TREE_WEIGHT: float = 2.5
+## Option name -> the name of the first option of its tree (built in _ready).
+var _treeOf: Dictionary = {}
+## Trees picked from this run (root name -> true).
+var _pickedTrees: Dictionary = {}
+
+
+## Called with every option Echo takes: its tree becomes favoured.
+func register_pick(option: Option) -> void:
+	_pickedTrees[_treeOf.get(option.name, option.name)] = true
+
+
+func _option_weight(option: Option) -> float:
+	return PICKED_TREE_WEIGHT if _pickedTrees.has(_treeOf.get(option.name, option.name)) else 1.0
+
 
 func give_selectable_options(amountOfOptionsToReturn: int) -> Array[Option]:
 	var availableOptions: Array[Option] = []
@@ -292,9 +310,17 @@ func give_selectable_options(amountOfOptionsToReturn: int) -> Array[Option]:
 			availableOptions.append(option)
 	
 	amountOfOptionsToReturn = clamp(amountOfOptionsToReturn, 0, availableOptions.size())
-	availableOptions.shuffle()
-	
-	return availableOptions.slice(0, amountOfOptionsToReturn)
+	# Weighted draw without repeats (Efraimidis-Spirakis): each option gets the
+	# key u^(1 / weight) and the highest keys win, so a weight of 2.5 makes an
+	# option that much likelier to be drawn first.
+	var keyed: Array = []
+	for option in availableOptions:
+		keyed.append([pow(randf(), 1.0 / _option_weight(option)), option])
+	keyed.sort_custom(func(a, b): return a[0] > b[0])
+	var picked: Array[Option] = []
+	for i in amountOfOptionsToReturn:
+		picked.append(keyed[i][1])
+	return picked
 
 
 func _ready() -> void:
@@ -404,5 +430,25 @@ func _ready() -> void:
 		if prop.class_name == optionStringName:
 			var value = get(prop.name)
 			allOptions.append(value)
+	_map_trees()
 	
 	global.PROGRESSION_CHOICE_SYSTEM = self
+
+
+## Fills _treeOf: every option under a tree's first option (one that is no
+## other option's child) maps to that first option's name.
+func _map_trees() -> void:
+	var isChild: Dictionary = {}
+	for option in allOptions:
+		for child in option.children:
+			isChild[child] = true
+	for option in allOptions:
+		if isChild.has(option):
+			continue
+		var stack: Array[Option] = [option]
+		while not stack.is_empty():
+			var o: Option = stack.pop_back()
+			if _treeOf.has(o.name):
+				continue
+			_treeOf[o.name] = option.name
+			stack.append_array(o.children)
