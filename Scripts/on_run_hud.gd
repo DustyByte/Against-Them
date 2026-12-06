@@ -92,6 +92,7 @@ func send_selection_signal(option: Option) -> void:
 
 func _ready() -> void:
 	global.ON_RUN_HUD = self
+	add_child(preload("res://Scripts/utility_tray.gd").new())   # Nova Charges etc., bottom right
 	
 	# Fire stick look (fire_button.gdshader); touches are handled in _input.
 	_fireMat.set_shader_parameter("rect_size", $Control/FireVisual.size)

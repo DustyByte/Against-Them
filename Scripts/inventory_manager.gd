@@ -1,8 +1,10 @@
 extends Node
 ## What the player owns from the Shop: Anchor Shards (plus the daily limit on
-## earning them through rewarded ads) and purchased skins. Saved to user://.
+## earning them through rewarded ads), Nova Charges (bought with Echoes, dropped
+## from the run HUD) and purchased skins. Saved to user://.
 
 signal anchor_shards_changed(total: int)
+signal nova_charges_changed(total: int)
 signal daily_ads_changed(used: int, limit: int)
 signal skins_changed
 signal equipped_skin_changed(skin_id: String)
@@ -17,6 +19,9 @@ const SAVE_VERSION: int = 1
 const DAILY_AD_LIMIT: int = 10
 
 var anchor_shards: int = 0
+var nova_charges: int = 0
+## Echoes for one Nova Charge in the Shop.
+const NOVA_CHARGE_PRICE: int = 50
 var _ads_watched_today: int = 0
 var _ads_date: String = ""   # local date ("YYYY-MM-DD") the counter belongs to
 var _owned_skins: Array[String] = []
@@ -48,6 +53,28 @@ func use_anchor_shard() -> bool:
 	return true
 
 
+# --- Nova Charges ---------------------------------------------------------------
+
+## Buys `amount` Nova Charges with Echoes. False if there aren't enough Echoes.
+func purchase_nova_charges(amount: int) -> bool:
+	if amount <= 0 or not MetaProgression.spend_echoes(NOVA_CHARGE_PRICE * amount):
+		return false
+	nova_charges += amount
+	_save()
+	nova_charges_changed.emit(nova_charges)
+	return true
+
+
+## Uses one Nova Charge (dropped in a run). False if the player has none.
+func use_nova_charge() -> bool:
+	if nova_charges <= 0:
+		return false
+	nova_charges -= 1
+	_save()
+	nova_charges_changed.emit(nova_charges)
+	return true
+
+
 # --- Skins --------------------------------------------------------------------
 
 func owns_skin(skin_id: String) -> bool:
@@ -74,6 +101,8 @@ func get_item_amount(item_id: String) -> int:
 	match item_id:
 		"anchor_shard":
 			return anchor_shards
+		"nova_charge":
+			return nova_charges
 	return 0
 
 
@@ -147,6 +176,7 @@ func _roll_day_if_needed() -> void:
 ## Re-reads the save file (after a cloud save replaced it).
 func reload_from_disk() -> void:
 	anchor_shards = 0
+	nova_charges = 0
 	_ads_watched_today = 0
 	_ads_date = ""
 	_owned_skins.clear()
@@ -154,6 +184,7 @@ func reload_from_disk() -> void:
 	equipped_skin = "default"
 	_load()
 	anchor_shards_changed.emit(anchor_shards)
+	nova_charges_changed.emit(nova_charges)
 	skins_changed.emit()
 	equipped_skin_changed.emit(equipped_skin)
 
@@ -162,11 +193,13 @@ func reload_from_disk() -> void:
 ## counter is kept, so deleting an account doesn't reset the ad limit.
 func reset_progress() -> void:
 	anchor_shards = 0
+	nova_charges = 0
 	_owned_skins.clear()
 	_skin_ads.clear()
 	equipped_skin = "default"
 	_save()
 	anchor_shards_changed.emit(anchor_shards)
+	nova_charges_changed.emit(nova_charges)
 	skins_changed.emit()
 	equipped_skin_changed.emit(equipped_skin)
 
@@ -178,6 +211,7 @@ func _load() -> void:
 	var error: Error = save_file.load(SAVE_PATH)
 	if error == OK:
 		anchor_shards = maxi(int(save_file.get_value(SAVE_SECTION, "anchor_shards", 0)), 0)
+		nova_charges = maxi(int(save_file.get_value(SAVE_SECTION, "nova_charges", 0)), 0)
 		_ads_watched_today = maxi(int(save_file.get_value(SAVE_SECTION, "ads_watched_today", 0)), 0)
 		_ads_date = str(save_file.get_value(SAVE_SECTION, "ads_date", ""))
 		for skin_id in save_file.get_value(SAVE_SECTION, "owned_skins", []):
@@ -198,6 +232,7 @@ func _save() -> void:
 	var save_file := ConfigFile.new()
 	save_file.set_value(SAVE_SECTION, "version", SAVE_VERSION)
 	save_file.set_value(SAVE_SECTION, "anchor_shards", anchor_shards)
+	save_file.set_value(SAVE_SECTION, "nova_charges", nova_charges)
 	save_file.set_value(SAVE_SECTION, "ads_watched_today", _ads_watched_today)
 	save_file.set_value(SAVE_SECTION, "ads_date", _ads_date)
 	save_file.set_value(SAVE_SECTION, "owned_skins", _owned_skins)

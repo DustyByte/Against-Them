@@ -1,8 +1,9 @@
 extends "res://Scripts/tabbed_screen.gd"
 ## Shop screen: skins (bought with Echoes or unlocked by watching ads), and
-## utilities (Anchor Shards from ads).
+## utilities (Anchor Shards from ads, Nova Charges for Echoes).
 
 const ANCHOR_SHARD_CARD: PackedScene = preload("res://Scenes/HUD/anchor_shard_card.tscn")
+const NOVA_CHARGE_CARD: PackedScene = preload("res://Scenes/HUD/nova_charge_card.tscn")
 const SKIN_CARD: PackedScene = preload("res://Scenes/HUD/skin_card.tscn")
 const CONFIRM_SCENE: PackedScene = preload("res://Scenes/HUD/upgrade_confirm.tscn")
 const SkinData = preload("res://Scripts/skin_data.gd")
@@ -44,7 +45,30 @@ func _populate_skins() -> void:
 func _populate_utilities() -> void:
 	var grid: GridContainer = _grids["Utilities"]
 	grid.add_child(ANCHOR_SHARD_CARD.instantiate())
+	var nova := NOVA_CHARGE_CARD.instantiate()
+	grid.add_child(nova)
+	nova.purchase_requested.connect(_open_nova_purchase.bind(nova))
 	_fill_last_row(grid)
+
+
+func _open_nova_purchase(amount: int, card: Control) -> void:
+	if _overlay != null:
+		return
+	_play_ui_sfx()
+	var dialog := CONFIRM_SCENE.instantiate()
+	_show_overlay(dialog)
+	var message: String = tr("Buy a Nova Charge?") if amount == 1 else tr("Buy %d Nova Charges?") % amount
+	dialog.setup_with_message("Nova Charge", message, InventoryManager.NOVA_CHARGE_PRICE * amount, MetaProgression.echoes)
+	dialog.cancelled.connect(func():
+		_play_ui_sfx()
+		_close_overlay()
+	)
+	dialog.confirmed.connect(func():
+		_play_ui_sfx()
+		if InventoryManager.purchase_nova_charges(amount):
+			card.pulse_owned()
+		_close_overlay()
+	)
 
 
 func _refresh_skin_cards() -> void:

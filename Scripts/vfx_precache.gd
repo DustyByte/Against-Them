@@ -69,6 +69,9 @@ const WARM_SHADERS: Array[String] = [
 	"res://Shaders/Skins/skin_ember_warden.gdshader",
 	"res://Shaders/Skins/skin_frostbound.gdshader",
 	"res://Shaders/Skins/skin_voidwalker.gdshader",
+	"res://Shaders/nova_charge.gdshader",   # Nova Charge (nova_charge.gd): ~150 ms to compile on first use
+	"res://Shaders/nova_ground.gdshader",   # its scorched ground
+	"res://Shaders/ammo_charge.gdshader",   # Charged Magazine's card effect (hanger_weapon_card.gd)
 ]
 ## Shaders the game only draws on a MultiMesh, which the Compatibility renderer
 ## compiles separately from sprites: each is drawn on a one-instance MultiMesh.
@@ -180,6 +183,9 @@ func _run() -> void:
 		_set_progress(LOAD_SHARE + (1.0 - LOAD_SHARE) * done / steps)
 
 	await _warm_multimesh_shaders(loaded, center)
+	# The Nova Charge's noise, baked into textures once (a few hundred ms) so
+	# dropping the first one in a run doesn't stall on it.
+	NovaCharge.noise_textures()
 	done += 1
 	_set_progress(1.0)
 	await get_tree().process_frame

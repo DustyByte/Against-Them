@@ -614,3 +614,11 @@ NO WAVES,NO WAVES,ウェーブなし
 The horde grows thicker and stronger the longer you last.,The horde grows thicker and stronger the longer you last.,長く生き延びるほど、群れは数を増し強くなっていく。
 Charged Magazine,Charged Magazine,Charged Magazine
 Lightning strike has a chance to immediately reload 2 ammo into your weapon.,Lightning strike has a chance to immediately reload 2 ammo into your weapon.,落雷が命中するたびに一定の確率で武器に弾を2発即座に装填する。
+NOVA CHARGE,NOVA CHARGE,NOVA CHARGE
+Nova Charge,Nova Charge,Nova Charge
+%d ECHOES,%d ECHOES,%d ECHOES
+BUY 1,BUY 1,1個購入
+BUY 5,BUY 5,5個購入
+Drag it onto the field during a run: a blast that hits everything in a wide area for huge damage.,Drag it onto the field during a run: a blast that hits everything in a wide area for huge damage.,ラン中にフィールドへドラッグすると、広い範囲のすべてに大ダメージを与える爆発を起こす。
+Buy a Nova Charge?,Buy a Nova Charge?,Nova Chargeを購入しますか？
+Buy %d Nova Charges?,Buy %d Nova Charges?,Nova Chargeを%d個購入しますか？

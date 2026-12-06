@@ -16,6 +16,7 @@ const HINTS: Array[String] = [
 	"Check the Satellite on orbit for Anchor Shards.",
 	"Beware of your position during early phase of waves.",
 	"Stop shooting and prioritize escaping when you're surrounded.",
+	"Utilities such as Nova Charge are draggable: drag one onto the field, or tap it to drop it at the center.",
 ]
 ## First two descends always show the core-loop hint; later ones pick randomly.
 const FIRST_RUN_HINT_COUNT: int = 2

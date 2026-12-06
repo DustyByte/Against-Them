@@ -32,14 +32,14 @@ func get_nearest_enemy_or_null_from(globalPosition: Vector2, toExclude: Array[RI
 	return returnableBody
 
 
-func get_all_enemies_from(globalPosition: Vector2, toExclude: Array[RID], range: float = 100.0) -> Array[CharacterBody2D]:
+func get_all_enemies_from(globalPosition: Vector2, toExclude: Array[RID], range: float = 100.0, maxResults: int = MAX_RESULTS) -> Array[CharacterBody2D]:
 	global_position = globalPosition
 	shape.radius = range
 	
 	query.transform = global_transform
 	query.exclude = toExclude
 	
-	var result: Array[Dictionary] = spaceState.intersect_shape(query, MAX_RESULTS)
+	var result: Array[Dictionary] = spaceState.intersect_shape(query, maxResults)
 	var resultSize: int = result.size()
 	var enemies: Array[CharacterBody2D] = []
 	enemies.resize(resultSize)
