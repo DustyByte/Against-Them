@@ -250,22 +250,31 @@ func _place_boulders(circles: Array, blockCenter: Vector2, rng: RandomNumberGene
 		var size: float = lerpf(BOULDER_SIZE_MIN, BOULDER_SIZE_MAX, pow(rng.randf(), BOULDER_SIZE_BIAS))
 		var flip: bool = rng.randf() < 0.5
 		var kind: int = rng.randi() % Boulder.TEXTURES.size()   # which rock
-		var art: Rect2 = Boulder.art_rect_at(at, kind, size, flip)
-		if not inside.encloses(art):
-			continue
-		# Keep Echo's starting spot (the world origin) clear.
-		var nearest: Vector2 = Vector2(clampf(0.0, art.position.x, art.end.x), clampf(0.0, art.position.y, art.end.y))
-		if nearest.length() < SPAWN_CLEAR_RADIUS:
-			continue
-		var spaced: Rect2 = art.grow(BOULDER_GAP)
-		var spacedOut := true
-		for other in placed:
-			if spaced.intersects(other[3]):
-				spacedOut = false
+		# A rock that doesn't fit is tried a little smaller (twice) before the
+		# spot is given up, so the big rocks turn up as often as the small ones.
+		for attempt in 3:
+			var art: Rect2 = Boulder.art_rect_at(at, kind, size, flip)
+			if _boulder_fits(art, inside, placed):
+				placed.append([at, size, flip, art, rng.randi(), kind])
 				break
-		if spacedOut:
-			placed.append([at, size, flip, art, rng.randi(), kind])
+			size = maxf(size * 0.8, BOULDER_SIZE_MIN)
 	return placed
+
+
+## Whether a boulder's art rect can go here: inside the block, clear of Echo's
+## starting spot and of every boulder already placed. Worker thread.
+func _boulder_fits(art: Rect2, inside: Rect2, placed: Array) -> bool:
+	if not inside.encloses(art):
+		return false
+	# Keep Echo's starting spot (the world origin) clear.
+	var nearest: Vector2 = Vector2(clampf(0.0, art.position.x, art.end.x), clampf(0.0, art.position.y, art.end.y))
+	if nearest.length() < SPAWN_CLEAR_RADIUS:
+		return false
+	var spaced: Rect2 = art.grow(BOULDER_GAP)
+	for other in placed:
+		if spaced.intersects(other[3]):
+			return false
+	return true
 
 
 ## True if a grass blade at `point` would be under one of `boulders` (as made

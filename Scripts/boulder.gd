@@ -13,84 +13,90 @@ extends StaticBody2D
 ## - Its origin sits between the footprint's front and back edges, so the
 ##   y-sorted world draws Echo and enemies behind it or in front of it by where
 ##   they stand, and nobody can stand where that would look wrong.
-## - Drawn as one sprite (baked from its SVG in Assets/Source, soft shadow
-##   included, by Tools/bake_boulder.gd) plus a few real grass blades at its
-##   base, swaying with the field's wind shader and drawn in front of it.
+## - Drawn as one sprite (Assets/World Objects/Rock 1-4.png; any shadow is
+##   painted into the art), plus a few real
+##   grass blades at its base, swaying with the field's wind shader and drawn
+##   in front of it.
 ##
 ## The body itself is never scaled (physics bodies dislike it): size and
 ## mirroring go on the sprite and blades, and the collision shape is rebuilt.
 ##
 ## Per kind, everything below is from its footprint centre, unflipped, at
-## size 1, in art units (the texture is baked at 0.8 of the art).
+## size 1, in world px (texture px x its KIND_SCALES).
 
-const TEXTURE_SCALE: float = 1.25              # the texture is baked at 0.8 of the art
 const TEXTURES: Array[Texture2D] = [
-	preload("res://Assets/World Objects/Boulder01.png"),
-	preload("res://Assets/World Objects/Boulder02.png"),
-	preload("res://Assets/World Objects/Boulder04.png"),
+	preload("res://Assets/World Objects/Rock 1.png"),
+	preload("res://Assets/World Objects/Rock 2.png"),
+	preload("res://Assets/World Objects/Rock 3.png"),
+	preload("res://Assets/World Objects/Rock 4.png"),
 ]
-## Where the footprint centre is on each texture, in texture px (printed by
-## the bake as foot px).
-const SPRITE_OFFSETS: Array[Vector2] = [Vector2(-200, -179.4), Vector2(-181, -203), Vector2(-169, -186.6)]
-## Where it stands on the ground: one outline around the rock and the small
-## stones at its foot together, from the front of the base well back under its
-## bulk, so a crowd stands clear of it instead of hugging a flat picture.
-## Only its convex hull is used: dips between the rock and its stones are
-## filled in, so there is no pocket for enemies to wedge into, and pushing out
-## of a convex shape always has one clear way out. (Kind 0's hull at size 1 is
+## Each rock's art is drawn this much bigger than its texture (the small ones
+## are lifted a little so they read as rocks, not pebbles).
+const KIND_SCALES: Array[float] = [1.0, 1.3, 1.4, 1.5]
+## Where the footprint centre is on each texture, in texture px (the sprite's
+## offset: minus that point): mid-way between the front of its base and a
+## point well back under its bulk.
+const SPRITE_OFFSETS: Array[Vector2] = [Vector2(-262, -380), Vector2(-146, -140), Vector2(-91, -107), Vector2(-68, -76)]
+## Where it stands on the ground: an oval around its base, shallow in front,
+## reaching well back under its bulk, so a crowd stands clear of it instead of
+## hugging a flat picture. Only its convex hull is used (these are convex
+## already), so there is no pocket for enemies to wedge into, and pushing out
+## of a convex shape always has one clear way out. (Kind 0's at size 1 is
 ## also saved on the scene's CollisionPolygon2D so it shows in the editor;
 ## setup() replaces it with the sized, mirrored one. Update both if it changes.)
 const FOOT_OUTLINES: Array = [
-	[   # Boulder01: wide dome, pebble on the right
-		Vector2(-240, 0), Vector2(-229, 32), Vector2(-170, 52), Vector2(-97, 66),
-		Vector2(46, 66), Vector2(98, 56), Vector2(190, 72), Vector2(247, 49),
-		Vector2(253, 14), Vector2(222, -43), Vector2(213, -60), Vector2(167, -112),
-		Vector2(98, -143), Vector2(47, -152), Vector2(-11, -153), Vector2(-68, -138),
-		Vector2(-125, -109), Vector2(-177, -72), Vector2(-200, -49),
+	[   # Rock 1: tall crag, crack lines, dark pit
+		Vector2(250, 0), Vector2(231, 21.4), Vector2(176.8, 39.6), Vector2(95.7, 51.7),
+		Vector2(0, 56), Vector2(-95.7, 51.7), Vector2(-176.8, 39.6), Vector2(-231, 21.4),
+		Vector2(-250, 0), Vector2(-231, -57.4), Vector2(-176.8, -106.1), Vector2(-95.7, -138.6),
+		Vector2(0, -150), Vector2(95.7, -138.6), Vector2(176.8, -106.1), Vector2(231, -57.4),
 	],
-	[   # Boulder02: craggy mass and shoulder, two stones on the left
-		Vector2(-216, 52), Vector2(-194, 10), Vector2(-140, -50), Vector2(-80, -120),
-		Vector2(0, -170), Vector2(70, -160), Vector2(130, -120), Vector2(182, -70),
-		Vector2(194, -10), Vector2(180, 40), Vector2(140, 72), Vector2(30, 84),
-		Vector2(-110, 84), Vector2(-200, 78),
+	[   # Rock 2: long low stone lying on its side
+		Vector2(182, 0), Vector2(168.1, 22.4), Vector2(128.7, 41.4), Vector2(69.6, 54),
+		Vector2(0, 58.5), Vector2(-69.6, 54), Vector2(-128.7, 41.4), Vector2(-168.1, 22.4),
+		Vector2(-182, 0), Vector2(-168.1, -47.3), Vector2(-128.7, -87.3), Vector2(-69.6, -114.1),
+		Vector2(0, -123.5), Vector2(69.6, -114.1), Vector2(128.7, -87.3), Vector2(168.1, -47.3),
 	],
-	[   # Boulder04: craggy mass with the nebula glass, shoulder on the left
-		Vector2(-206, 8), Vector2(-192, -28), Vector2(-150, -62), Vector2(-90, -98),
-		Vector2(-30, -152), Vector2(40, -162), Vector2(100, -152), Vector2(160, -112),
-		Vector2(190, -62), Vector2(200, -12), Vector2(186, 28), Vector2(130, 46),
-		Vector2(0, 54), Vector2(-130, 50), Vector2(-190, 36),
+	[   # Rock 3: small mound
+		Vector2(123.2, 0), Vector2(113.8, 12.9), Vector2(87.1, 23.8), Vector2(47.1, 31),
+		Vector2(0, 33.6), Vector2(-47.1, 31), Vector2(-87.1, 23.8), Vector2(-113.8, 12.9),
+		Vector2(-123.2, 0), Vector2(-113.8, -27.9), Vector2(-87.1, -51.5), Vector2(-47.1, -67.3),
+		Vector2(0, -72.8), Vector2(47.1, -67.3), Vector2(87.1, -51.5), Vector2(113.8, -27.9),
+	],
+	[   # Rock 4: small rock with the nebula glass
+		Vector2(99, 0), Vector2(91.5, 11.5), Vector2(70, 21.2), Vector2(37.9, 27.7),
+		Vector2(0, 30), Vector2(-37.9, 27.7), Vector2(-70, 21.2), Vector2(-91.5, 11.5),
+		Vector2(-99, 0), Vector2(-91.5, -24.1), Vector2(-70, -44.5), Vector2(-37.9, -58.2),
+		Vector2(0, -63), Vector2(37.9, -58.2), Vector2(70, -44.5), Vector2(91.5, -24.1),
 	],
 ]
 static var _hulls: Array[PackedVector2Array] = []
-## Where its art (stones and shadow included) reaches: the texture, x1.25,
-## from the anchor (printed by the bake). grass.gd keeps boulders from
-## overlapping and clears grass with it.
-const ART_RECTS: Array[Rect2] = [Rect2(-250, -224, 511, 293), Rect2(-227, -254, 428, 347), Rect2(-212, -234, 423, 294)]
-## Grass blades along its base: offset and blade size.
+## Grass blades along the front of its base: offset and blade size.
 const BLADE_SPOTS: Array = [
 	[
-		Vector3(-214, -4, 1.1), Vector3(-166, 30, 1.35), Vector3(-148, 34, 1.15),
-		Vector3(24, 42, 1.2), Vector3(96, 38, 1.3), Vector3(118, 36, 1.0),
+		Vector3(-212.5, 24.5, 1.1), Vector3(-141.7, 41.1, 1.3), Vector3(-70.8, 48.7, 1.1), Vector3(0, 51, 1.2),
+		Vector3(70.8, 48.7, 1.0), Vector3(141.7, 41.1, 1.2), Vector3(212.5, 24.5, 1.1),
 	],
 	[
-		Vector3(-150, 76, 1.05), Vector3(-134, 58, 1.2), Vector3(-72, 68, 1.35),
-		Vector3(-54, 70, 1.1), Vector3(32, 72, 1.25), Vector3(100, 64, 1.3),
-		Vector3(122, 58, 1.0), Vector3(176, 14, 1.1),
+		Vector3(-154.7, 24.3, 1.0), Vector3(-92.8, 43.8, 1.2), Vector3(-30.9, 51.1, 1.0), Vector3(30.9, 51.1, 1.1),
+		Vector3(92.8, 43.8, 0.9), Vector3(154.7, 24.3, 1.1),
 	],
 	[
-		Vector3(-170, 30, 1.1), Vector3(-110, 38, 1.3), Vector3(-90, 39, 1.1),
-		Vector3(6, 43, 1.25), Vector3(80, 40, 1.3), Vector3(102, 36, 1.0),
-		Vector3(160, 24, 1.15), Vector3(184, 0, 1.0),
+		Vector3(-104.7, 10.7, 1.0), Vector3(-34.9, 25.2, 1.2), Vector3(34.9, 25.2, 1.0), Vector3(104.7, 10.7, 1.1),
+	],
+	[
+		Vector3(-84.2, 8.3, 1.0), Vector3(-28, 21.3, 1.2), Vector3(28, 21.3, 1.0), Vector3(84.2, 8.3, 1.1),
 	],
 ]
 const MAX_BLADES: int = 8
-## Grass is left out of these ovals (its shadow, its body, its stones'
-## shadow), so none pokes through the shadow and the cleared patch follows
-## the rock's shape instead of a square. Centre (position) and radii (size).
+## Grass is left out of these ovals (its base, and a strip just in
+## front), so none pokes through and the cleared patch follows the rock's
+## shape instead of a square. Centre (position) and radii (size).
 const CLEAR_OVALS: Array = [
-	[Rect2(-2, 12, 248, 56), Rect2(8, -98, 216, 126), Rect2(188, 40, 72, 28)],
-	[Rect2(10, 48, 190, 44), Rect2(13, -95, 180, 160), Rect2(-166, 66, 60, 26)],
-	[Rect2(0, 22, 210, 40), Rect2(-2, -99, 196, 136)],
+	[Rect2(0, -47, 270, 113.3), Rect2(0, 56, 275, 14)],
+	[Rect2(0, -32.5, 196.6, 100.1), Rect2(0, 58.5, 200.2, 18.2)],
+	[Rect2(0, -19.6, 133.1, 58.5), Rect2(0, 33.6, 135.5, 19.6)],
+	[Rect2(0, -16.5, 106.9, 51.2), Rect2(0, 30, 108.9, 21)],
 ]
 
 @onready var _sprite: Sprite2D = $Sprite2D
@@ -110,7 +116,7 @@ func setup(at: Vector2, kind: int, size: float, flip: bool, seed: int, grass_mes
 	var mirror: float = -1.0 if flip else 1.0
 	_sprite.texture = TEXTURES[kind]
 	_sprite.offset = SPRITE_OFFSETS[kind]
-	_sprite.scale = Vector2(mirror * TEXTURE_SCALE * size, TEXTURE_SCALE * size)
+	_sprite.scale = Vector2(mirror * KIND_SCALES[kind] * size, KIND_SCALES[kind] * size)
 	_blades.scale = Vector2(mirror * size, size)
 
 	_shape.polygon = footprint(Vector2.ZERO, kind, size, flip)
@@ -173,11 +179,12 @@ static func footprint(at: Vector2, kind: int, size: float, flip: bool) -> Packed
 	return out
 
 
-## Its art rect in the world, for spacing boulders (static: used off the main
-## thread while a block is generated, before any node exists).
+## Its art rect in the world, for spacing boulders and clearing grass: the
+## whole texture (shadows painted into it included), placed as setup() draws
+## it. Static: used off the main thread while a block is generated.
 static func art_rect_at(at: Vector2, kind: int, size: float, flip: bool) -> Rect2:
-	var art: Rect2 = ART_RECTS[kind]
-	var r: Rect2 = Rect2(art.position * size, art.size * size)
+	var k: float = KIND_SCALES[kind] * size
+	var r: Rect2 = Rect2(SPRITE_OFFSETS[kind] * k, Vector2(TEXTURES[kind].get_size()) * k)
 	if flip:
 		r.position.x = -r.end.x
 	r.position += at
