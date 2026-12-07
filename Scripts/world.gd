@@ -103,6 +103,24 @@ func audio_2d_play(AS: AudioStream, enemyGlobalPosition: Vector2, sfxType: Strin
 	nextASP2d = (nextASP2d+1) % ASP2dPoolSize
 
 
+## Like audio_2d_play, but on a player of its own that no other sound can
+## take over (freed when it finishes). For a few long, important sounds (the
+## Nova Charge, the Magnetar): through the shared pool, a crowd dying at once
+## cycles every player and cuts them off.
+func audio_2d_play_owned(AS: AudioStream, at: Vector2, sfxType: String, pitch: float = 0.0, vdb: float = 0.0) -> void:
+	if not global.SFX_TYPES_PERM[sfxType]:
+		return
+	var player := AudioStreamPlayer2D.new()
+	player.process_mode = Node.PROCESS_MODE_ALWAYS
+	player.stream = AS
+	player.pitch_scale = pitch if pitch > 0.0 else 1.0
+	player.volume_db = vdb
+	player.finished.connect(player.queue_free)
+	add_child(player)
+	player.global_position = at
+	player.play()
+
+
 func fill_audio_stream_player_pool(amount: int) -> void:
 	ASPPool.resize(amount)
 	ASPPoolSize = amount

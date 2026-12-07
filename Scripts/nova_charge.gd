@@ -122,7 +122,7 @@ func _ready() -> void:
 	_groundMat = _add_layer(GROUND_SHADER, -2, GROUND_EDGE, blastSeed)
 	set_process(false)
 
-	global.WORLD.audio_2d_play(ARM_SOUND, global_position, "game_world")
+	global.WORLD.audio_2d_play_owned(ARM_SOUND, global_position, "game_world")
 	var tween := create_tween()
 	tween.tween_method(func(v: float):
 		_set_both("arm", v)
@@ -191,10 +191,10 @@ func _detonate() -> void:
 
 	global.WORLD.explosionPool.play(center, true)
 	global.activeCamera.shake(24.0)
-	global.WORLD.audio_2d_play(BLAST_SOUND, center, "game_world")
+	global.WORLD.audio_2d_play_owned(BLAST_SOUND, center, "game_world")
 	# Starts silent and swells in as the blast's fire dies (it's timed for
 	# that inside the file), so starting both together keeps them in sync.
-	global.WORLD.audio_2d_play(AFTERMATH_SOUND, center, "game_world")
+	global.WORLD.audio_2d_play_owned(AFTERMATH_SOUND, center, "game_world")
 	global.vibrate_handheld(220, 0.6)
 
 
