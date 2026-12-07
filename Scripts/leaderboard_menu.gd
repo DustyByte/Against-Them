@@ -1,7 +1,7 @@
 extends Control
 
 ## Leaderboards screen, opened from the button beside the Home profile notch.
-## A full screen like Upgrades and Achievements (title, content, Home button).
+## A full screen like Achievements (title, content, Home button).
 ## One tab per board (see Leaderboards.BOARDS), each listing the top 100 players
 ## with their portrait, name and value. Tapping a player opens their profile card.
 ##
@@ -185,7 +185,7 @@ func _label(text: String, font_size: int, color: Color) -> Label:
 	return label
 
 
-## Dark navy (as the Upgrades cards) tinted towards the accent by `bg_alpha`,
+## Dark navy tinted towards the accent by `bg_alpha`,
 ## nearly opaque so the planet behind doesn't show through the text.
 static func _box(bg_alpha: float, border_alpha: float) -> StyleBoxFlat:
 	var box := StyleBoxFlat.new()

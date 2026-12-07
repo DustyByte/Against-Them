@@ -64,8 +64,6 @@ func get_hit(incomingDamage: float, emitSignal: bool = true) -> float:
 	# (and its EXP drop) again. Positive, as this hit killed nothing.
 	if dead:
 		return 1.0
-	if asBoss:
-		incomingDamage *= UpgradeManager.boss_damage_multiplier() # Boss Bane
 	stats.hp -= incomingDamage
 	AchievementManager.register_enemy_hit(incomingDamage)
 

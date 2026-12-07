@@ -178,7 +178,7 @@ func fade_out_run_music(time: float = 1.5) -> void:
 func _ready() -> void:
 	DescendTransition.finish()   # world is in place; lift the loading veil
 	global.WORLD = self
-	global.TOTAL_ENEMY_KILLS = 0 # per-run count (shown on results, used by Harvest)
+	global.TOTAL_ENEMY_KILLS = 0 # per-run count (shown on results)
 	global.RUN_REVIVES = 0
 	global.runGoalReached = false
 	survivalGoal = global.mode_survival_goal()

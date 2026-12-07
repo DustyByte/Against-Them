@@ -71,7 +71,7 @@ func _add_card(achievement: Dictionary) -> void:
 
 
 func _make_category_header(category: String) -> Control:
-	# Same heading look as the Upgrades screen: spaced Copperplate in cyan.
+	# Heading look: spaced Copperplate in cyan.
 	var font := FontVariation.new()
 	font.base_font = HEADER_FONT
 	font.spacing_glyph = 4

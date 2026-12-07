@@ -29,7 +29,7 @@ func handleBulletConnect(body: Node2D) -> void:
 		body.get_knocked_back(shotDirection, carryingKnockBackIntensity)
 		global.add_damage_text(body.global_position, carryingDamage, global.DAMAGE_TYPES.INFERNO)
 		# Ignition and Lingering Flame only boost Torcher's own burns.
-		global.ON_RUN_FEATURES.burn_inflict(body, 3.0 * UpgradeManager.torcher_burn_damage_multiplier(), UpgradeManager.torcher_burn_duration_multiplier())
+		global.ON_RUN_FEATURES.burn_inflict(body, 3.0)
 		return 
 	
 	collision_mask = 0

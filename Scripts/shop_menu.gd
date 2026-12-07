@@ -5,7 +5,7 @@ extends "res://Scripts/tabbed_screen.gd"
 const ANCHOR_SHARD_CARD: PackedScene = preload("res://Scenes/HUD/anchor_shard_card.tscn")
 const UTILITY_CARD: PackedScene = preload("res://Scenes/HUD/nova_charge_card.tscn")   # any utility bought with Echoes
 const SKIN_CARD: PackedScene = preload("res://Scenes/HUD/skin_card.tscn")
-const CONFIRM_SCENE: PackedScene = preload("res://Scenes/HUD/upgrade_confirm.tscn")
+const CONFIRM_SCENE: PackedScene = preload("res://Scenes/HUD/purchase_confirm.tscn")
 const SkinData = preload("res://Scripts/skin_data.gd")
 
 var _skin_cards: Array = []

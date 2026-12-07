@@ -1,6 +1,6 @@
 extends Control
 
-## Purchase confirmation (an upgrade rank or a shop item): a short message, the cost and
+## Purchase confirmation for the Shop: a short message, the cost and
 ## Cancel / Confirm. Confirm is disabled when the player can't afford it.
 
 signal confirmed
@@ -27,11 +27,7 @@ func _ready() -> void:
 	_dim.gui_input.connect(_on_button_input.bind(_dim, cancelled))
 
 
-func setup(title: String, next_rank: int, max_rank: int, cost: int, echoes_owned: int) -> void:
-	setup_with_message(title, tr("Upgrade to rank %d / %d?") % [next_rank, max_rank], cost, echoes_owned)
-
-
-## Same dialog with any message (used by the Shop for skin purchases).
+## Title, message (e.g. "Buy a Nova Charge?"), the price and what the player has.
 func setup_with_message(title: String, message: String, cost: int, echoes_owned: int) -> void:
 	_title.text = tr(title).to_upper()
 	_message.text = message

@@ -3,7 +3,7 @@ extends Panel
 ## Emitted when the player taps CLAIM on a completed, unclaimed achievement.
 signal claim_requested(achievement_id: String)
 
-# Card border per state, in the same navy/cyan look as the Upgrades and Shop
+# Card border per state, in the same navy/cyan look as the Shop
 # cards: faint cyan while in progress, gold once it can be claimed, brighter
 # cyan once claimed.
 const COLOR_ACCENT_LOCKED := Color(0.62, 0.88, 0.95, 0.2)

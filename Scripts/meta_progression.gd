@@ -187,12 +187,10 @@ func register_run_started() -> int:
 	return runs_started
 
 
-## Includes the Boss Bounty and Harvest upgrade bonuses.
-func award_run_echoes(waves_completed: int, bosses_killed: int, kills: int = 0) -> int:
+func award_run_echoes(waves_completed: int, bosses_killed: int, _kills: int = 0) -> int:
 	var earned: int = (
 		maxi(waves_completed, 0) * ECHOES_PER_WAVE
-		+ maxi(bosses_killed, 0) * (ECHOES_PER_BOSS + UpgradeManager.boss_bounty_per_boss())
-		+ UpgradeManager.harvest_echoes(kills)
+		+ maxi(bosses_killed, 0) * ECHOES_PER_BOSS
 	)
 
 	add_echoes(earned)

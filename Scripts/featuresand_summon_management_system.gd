@@ -30,7 +30,6 @@ var relentlessPulseCount: int = 0
 var hasReapersRebate: int = 0
 var reapersRebateCount: int = 0
 var hasMonsterHunter: bool = false
-var hasSlayersTithe: bool = false
 # Caps for upgrades that used to stack without end.
 const AURA_FARM_MAX_PICKS: int = 3      # aura damage x8 at most
 const LIFE_STEAL_MAX_PICKS: int = 5     # 0.5% of icicle damage at most
@@ -209,19 +208,13 @@ func handle_kill() -> void:
 			player.take_heal(20.0)
 
 
-## Monster Hunter and Slayer's Tithe both pay out when a boss dies.
+## Monster Hunter pays out when a boss dies.
 func _on_boss_killed(source: StringName) -> void:
 	if hasMonsterHunter:
 		# +5% weapon damage and a better Rhythm chance (one more Rhythm stack).
 		for weaponStat in playerCarryingWeaponsStats:
 			weaponStat.damage *= 1.05
 		hasRhythmCount += 1
-	if hasSlayersTithe:
-		# Only the weapon that landed the killing blow, and for all future runs.
-		for weaponStat in playerCarryingWeaponsStats:
-			if weaponStat.get(&"weaponId", "") == String(source):
-				var base: float = global.WEAPON_STATS[String(source).to_upper()].damage
-				weaponStat.damage += UpgradeManager.add_slayers_tithe(String(source), base)
 
 
 func handle_shoot() -> void:
@@ -647,8 +640,11 @@ func implement_option_choice(optionChosen: Option) -> void:
 			for weaponStat in playerCarryingWeaponsStats:
 				weaponStat.maxAmmo += 1
 		
-		"Slayer's Tithe":
-			hasSlayersTithe = true
+		"Overpowered":
+			# +50% damage and +50% knockback on every weapon carried.
+			for weaponStat in playerCarryingWeaponsStats:
+				weaponStat.damage *= 1.5
+				weaponStat.knockBackIntensity *= 1.5
 			optionChosen.deactivate(true)
 		
 		"Monster Hunter":
@@ -919,7 +915,7 @@ func handle_player_level_up() -> void:
 		return
 	
 	isHandlingLevelUp = true
-	var options: Array[Option] = global.PROGRESSION_CHOICE_SYSTEM.give_selectable_options(UpgradeManager.level_up_option_count()) # 4, +1 with Extra Choice
+	var options: Array[Option] = global.PROGRESSION_CHOICE_SYSTEM.give_selectable_options(global.LEVEL_UP_OPTIONS)
 	global.ON_RUN_HUD.show_options(options)
 
 	if global.ON_RUN_HUD.activeOptionDisplay == null:

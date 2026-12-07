@@ -3,39 +3,10 @@ keys,en,ja
 +%d ANCHOR SHARD,+%d ANCHOR SHARD,+%d ANCHOR SHARD
 +%d ANCHOR SHARDS,+%d ANCHOR SHARDS,+%d ANCHOR SHARD
 +%d ECHOES,+%d ECHOES,+%d ECHOES
-+%s Echoes from each boss,+%s Echoes from each boss,ボス1体につきEchoes+%s
-+%s Echoes per 200 kills,+%s Echoes per 200 kills,200撃破につきEchoes+%s
-+%s HP every 3 seconds,+%s HP every 3 seconds,3秒ごとにHP+%s
-+%s Rupture max ammo,+%s Rupture max ammo,Ruptureの最大弾数+%s
-+%s Torcher max ammo,+%s Torcher max ammo,Torcherの最大弾数+%s
-+%s max HP,+%s max HP,最大HP+%s
-+%s max ammo for every weapon,+%s max ammo for every weapon,全武器の最大弾数+%s
-+%s movement speed,+%s movement speed,移動速度+%s
-+%s%% EXP gain,+%s%% EXP gain,獲得EXP+%s%%
-+%s%% Rupture attack speed,+%s%% Rupture attack speed,Ruptureの攻撃速度+%s%%
-+%s%% Rupture damage,+%s%% Rupture damage,Ruptureのダメージ+%s%%
-+%s%% Torcher burn damage,+%s%% Torcher burn damage,Torcherの燃焼ダメージ+%s%%
-+%s%% Torcher damage,+%s%% Torcher damage,Torcherのダメージ+%s%%
-+%s%% Torcher knockback,+%s%% Torcher knockback,Torcherのノックバック+%s%%
-+%s%% bleed damage,+%s%% bleed damage,出血ダメージ+%s%%
-+%s%% burn damage,+%s%% burn damage,燃焼ダメージ+%s%%
-+%s%% burn duration,+%s%% burn duration,燃焼時間+%s%%
-+%s%% damage to bosses,+%s%% damage to bosses,ボスへのダメージ+%s%%
-+%s%% freeze duration,+%s%% freeze duration,凍結時間+%s%%
-+%s%% healing received,+%s%% healing received,受ける回復量+%s%%
-+%s%% knockback,+%s%% knockback,ノックバック+%s%%
-+%s%% lightning damage,+%s%% lightning damage,雷ダメージ+%s%%
-+%s%% pickup radius,+%s%% pickup radius,取得範囲+%s%%
-+%s%% weapon attack speed,+%s%% weapon attack speed,武器の攻撃速度+%s%%
-+%s%% weapon damage,+%s%% weapon damage,武器ダメージ+%s%%
 +1 ANCHOR SHARD,+1 ANCHOR SHARD,+1 ANCHOR SHARD
-+1 option on every level-up,+1 option on every level-up,レベルアップ時の選択肢+1
 +10 ECHOES,+10 ECHOES,+10 ECHOES
 +20 ECHOES,+20 ECHOES,+20 ECHOES
 +20% weapon damage & + 30% knockback.,+20% weapon damage & + 30% knockback.,武器ダメージ+20%、ノックバック+30%。
--%s%% Rupture reload time,-%s%% Rupture reload time,Ruptureのリロード時間-%s%%
--%s%% incoming damage,-%s%% incoming damage,受けるダメージ-%s%%
--%s%% reload time,-%s%% reload time,リロード時間-%s%%
 1 AD,1 AD,広告1本
 "3-16 letters, numbers or _","3-16 letters, numbers or _",英数字または _ で3〜16文字
 A new version of Against Them is on the Play Store.,A new version of Against Them is on the Play Store.,Play ストアに Against Them の新しいバージョンがあります。
@@ -61,8 +32,6 @@ All Summon gains attack speed equivalent to your attack speed,All Summon gains a
 All Summons Attack Speed +10%. summons have 35% chance to Call down a fire field bomb.,All Summons Attack Speed +10%. summons have 35% chance to Call down a fire field bomb.,すべての召喚の攻撃速度+10%。召喚は35%の確率でFiery Fieldの爆弾を呼ぶ。
 All summon attack speed +15%. Summons Have a 33% Chance to Summon a lightning strike on a random enemy.,All summon attack speed +15%. Summons Have a 33% Chance to Summon a lightning strike on a random enemy.,すべての召喚の攻撃速度+15%。召喚は33%の確率でランダムな敵に落雷を呼ぶ。
 "Ammo +1. If the chance to gain damage in Rhythm fails to trigger, then add the chance to next kill. Resets upon weapon damage gain from Rhythm.","Ammo +1. If the chance to gain damage in Rhythm fails to trigger, then add the chance to next kill. Resets upon weapon damage gain from Rhythm.",弾薬+1。Rhythmのダメージ獲得が発動しなかった場合、その確率を次の撃破に加算する。Rhythmで武器ダメージを得るとリセットされる。
-Ammo Belt,Ammo Belt,Ammo Belt
-Ammo Tank,Ammo Tank,Ammo Tank
 Anchor Shard,Anchor Shard,Anchor Shard
 Anomaly,Anomaly,Anomaly
 "Apply burn 1,000 times","Apply burn 1,000 times","燃焼を1,000回付与する"
@@ -77,10 +46,7 @@ Aura range +25%,Aura range +25%,Auraの範囲+25%
 BAIL OUT,BAIL OUT,脱出
 BODY DESTROYED,BODY DESTROYED,機体大破
 BOSSES SLAIN,BOSSES SLAIN,撃破したボス
-Backdraft,Backdraft,Backdraft
 Black holes Event horizon enlargens by 10%,Black holes Event horizon enlargens by 10%,ブラックホールの事象の地平面が10%拡大する
-Boss Bane,Boss Bane,Boss Bane
-Boss Bounty,Boss Bounty,Boss Bounty
 Bosses,Bosses,ボス
 Brittle Veins,Brittle Veins,Brittle Veins
 Broader Field,Broader Field,Broader Field
@@ -96,7 +62,6 @@ CLOSE,CLOSE,閉じる
 COMBAT RECORD,COMBAT RECORD,戦績
 COME BACK TOMORROW,COME BACK TOMORROW,また明日
 CONFIRM,CONFIRM,確認
-Caliber,Caliber,Caliber
 Chain Reaction,Chain Reaction,Chain Reaction
 Chained Lightning strikes now retains +5% damage.,Chained Lightning strikes now retains +5% damage.,連鎖した雷がダメージを+5%多く保つようになる。
 Challenges,Challenges,チャレンジ
@@ -125,7 +90,6 @@ Crushing Weight,Crushing Weight,Crushing Weight
 Cryo Increase,Cryo Increase,Cryo Increase
 Cryolite,Cryolite,Cryolite
 Cryolite II,Cryolite II,Cryolite II
-Cryomancy,Cryomancy,Cryomancy
 DAY %d,DAY %d,%d日目
 DAY %d OF %d,DAY %d OF %d,%d日目 / %d日
 DAY 1 OF 7,DAY 1 OF 7,1日目 / 7日
@@ -158,9 +122,6 @@ Earn 100 Echoes total,Earn 100 Echoes total,Echoesを累計100獲得する
 "Earn 50,000 Echoes total","Earn 50,000 Echoes total","Echoesを累計50,000獲得する"
 Echoes,Echoes,Echoes
 Echoes & Meta Progression,Echoes & Meta Progression,Echoesと永続成長
-Economy,Economy,経済
-Electromancy,Electromancy,Electromancy
-Elemental & Status,Elemental & Status,属性と状態異常
 Eliminate,Eliminate,Eliminate
 Ember Warden,Ember Warden,Ember Warden
 End the run,End the run,ランを終了する
@@ -170,13 +131,9 @@ Enrage The Beast,Enrage The Beast,Enrage The Beast
 Enter your password.,Enter your password.,パスワードを入力してください。
 Enter your username.,Enter your username.,ユーザー名を入力してください。
 Every 250 enemies killed by Aura increases weapon damage by 1,Every 250 enemies killed by Aura increases weapon damage by 1,Auraで敵を250体倒すごとに武器ダメージが1上昇する
-Extended Mag,Extended Mag,Extended Mag
 Extended Singularity,Extended Singularity,Extended Singularity
-Extra Choice,Extra Choice,Extra Choice
 FEEDBACK,FEEDBACK,FEEDBACK
 FOR EACH SHORT AD YOU WATCH,FOR EACH SHORT AD YOU WATCH,短い広告を1本見るごとに
-Fast Hands,Fast Hands,Fast Hands
-Fast Reload,Fast Reload,Fast Reload
 Faster,Faster,Faster
 Faster Orbit,Faster Orbit,Faster Orbit
 Feed the Monster,Feed the Monster,Feed the Monster
@@ -187,7 +144,6 @@ Focus,Focus,Focus
 "For every 20 HP you currently have, increase Icicle damage by 5.","For every 20 HP you currently have, increase Icicle damage by 5.",現在のHP20ごとに、氷柱のダメージが5上昇する。
 For every enemy killed there is a 1% chance to get +1% Weapon damage.,For every enemy killed there is a 1% chance to get +1% Weapon damage.,敵を倒すたびに1%の確率で武器ダメージ+1%を得る。
 Force,Force,Force
-Fortune,Fortune,Fortune
 "Freeze 1,000 enemies","Freeze 1,000 enemies","敵を1,000体凍結させる"
 Freeze 10 enemies at once,Freeze 10 enemies at once,敵を同時に10体凍結させる
 "Freeze 10,000 enemies","Freeze 10,000 enemies","敵を10,000体凍結させる"
@@ -196,7 +152,6 @@ Freeze 25 enemies at once,Freeze 25 enemies at once,敵を同時に25体凍結�
 Freezes enemies on its path.,Freezes enemies on its path.,通り道の敵を凍結させる。
 Frostbound,Frostbound,Frostbound
 "Frozen enemies killed with icicle, explodes into more icicles.","Frozen enemies killed with icicle, explodes into more icicles.",氷柱で倒した凍結中の敵が、さらに氷柱となって弾ける。
-Fuel,Fuel,Fuel
 Fully max out one upgrade branch,Fully max out one upgrade branch,強化ツリーを1つ最大まで上げる
 GATHER ECHOES,GATHER ECHOES,GATHER ECHOES
 GUEST,GUEST,ゲスト
@@ -215,7 +170,6 @@ HIDE,HIDE,隠す
 HIGHEST WAVE,HIGHEST WAVE,最高ウェーブ
 HOME,HOME,ホーム
 Haptic Feedback,Haptic Feedback,振動
-Harvest,Harvest,Harvest
 Harvested Vigor,Harvested Vigor,Harvested Vigor
 Hasten The Beast,Hasten The Beast,Hasten The Beast
 Have 10 summons active at once,Have 10 summons active at once,召喚を同時に10体出す
@@ -224,7 +178,6 @@ Have 3 summons active at once,Have 3 summons active at once,召喚を同時に3�
 Have 5 summons active at once,Have 5 summons active at once,召喚を同時に5体出す
 Heavy Dagger,Heavy Dagger,Heavy Dagger
 Heavy Impact,Heavy Impact,Heavy Impact
-Hemomancy,Hemomancy,Hemomancy
 Hexa Adapt,Hexa Adapt,Hexa Adapt
 Hexa Snail,Hexa Snail,Hexa Snail
 Hexa snails lightnings gains all the effects of your lightning.,Hexa snails lightnings gains all the effects of your lightning.,Hexa Snailの雷が、あなたの雷の効果をすべて得る。
@@ -242,8 +195,6 @@ INVENTORY,INVENTORY,所持品
 ITEM,ITEM,アイテム
 Icicle Explosion,Icicle Explosion,Icicle Explosion
 "If the enemy dies from overload, it explodes dealing 1% of the overload damage to nearby enemies.","If the enemy dies from overload, it explodes dealing 1% of the overload damage to nearby enemies.",Overloadで倒れた敵は爆発し、そのダメージの1%を近くの敵に与える。
-Ignition,Ignition,Ignition
-Impact,Impact,Impact
 Increase Beam Thickness and damage,Increase Beam Thickness and damage,ビームの太さとダメージが上昇する
 Increase freeze duration,Increase freeze duration,凍結時間が延びる
 Interface Sounds,Interface Sounds,操作音
@@ -336,7 +287,6 @@ Killing 100 enemies Regains 20 HP.,Killing 100 enemies Regains 20 HP.,敵を100�
 Killing 70 enemies with Retribution Increases your Max HP by 50.,Killing 70 enemies with Retribution Increases your Max HP by 50.,Retributionで敵を70体倒すと、最大HPが50増加する。
 Killing 70 enemies with Retribution increases Retribution Damage by 20 Exotic.,Killing 70 enemies with Retribution increases Retribution Damage by 20 Exotic.,Retributionで敵を70体倒すと、RetributionのExoticダメージが20上昇する。
 Killing a boss increases weapon damage by +5% & increases chances of Rhythm,Killing a boss increases weapon damage by +5% & increases chances of Rhythm,ボスを倒すと武器ダメージが+5%上昇し、Rhythmの確率も上がる
-"Killing a boss permanently adds 0.5% of the weapon's base damage, for all future descends. Only the weapon that dealt the last blow gains it.","Killing a boss permanently adds 0.5% of the weapon's base damage, for all future descends. Only the weapon that dealt the last blow gains it.",ボスを倒すと、その武器の基礎ダメージの0.5%が今後のすべての降下で永続的に加算される。とどめを刺した武器だけが得る。
 LANGUAGE,LANGUAGE,LANGUAGE
 LATER,LATER,あとで
 LATEST,LATEST,最新
@@ -354,12 +304,9 @@ Lightning Storm,Lightning Storm,Lightning Storm
 Lightning Strike,Lightning Strike,Lightning Strike
 Lightning falls on enemies on the Storms path.,Lightning falls on enemies on the Storms path.,嵐の通り道にいる敵に雷が落ちる。
 Limit reached this run,Limit reached this run,このランの上限に達しました
-Lingering Flame,Lingering Flame,Lingering Flame
 Locks on and Keeps beaming an enemy until it dies. No effect on Boss.,Locks on and Keeps beaming an enemy until it dies. No effect on Boss.,敵をロックオンし、倒すまで照射し続ける。ボスには効果なし。
-MAXED,MAXED,最大
 MISSED DAYS NEVER RESET YOUR TRACK,MISSED DAYS NEVER RESET YOUR TRACK,休んだ日があっても進行はリセットされません
 MOST KILLS IN A RUN,MOST KILLS IN A RUN,1ランの最多撃破
-Magnetism,Magnetism,Magnetism
 Max HP +50,Max HP +50,最大HP+50
 Menu taps and buttons,Menu taps and buttons,メニューのタップとボタン
 Miniature Star,Miniature Star,Miniature Star
@@ -394,14 +341,11 @@ Picking up an exp has 0.5% chance to increases attack speed.,Picking up an exp h
 Picking up an exp has 5% chance to refill 1 ammo of the selected Weapon.,Picking up an exp has 5% chance to refill 1 ammo of the selected Weapon.,EXPを拾うと5%の確率で選択中の武器の弾を1発補充する。
 Pickup Range +50%,Pickup Range +50%,取得範囲+50%
 Please check your internet and try again a few seconds later,Please check your internet and try again a few seconds later,インターネット接続を確認し、数秒後にもう一度お試しください
-Pyromancy,Pyromancy,Pyromancy
 QUIT,QUIT,終了
 Quick Draw,Quick Draw,Quick Draw
-Quickdraw,Quickdraw,Quickdraw
 Quicker Strikes,Quicker Strikes,Quicker Strikes
 Quicker Stroms,Quicker Stroms,Quicker Stroms
 Quicker Wildfire,Quicker Wildfire,Quicker Wildfire
-RANK,RANK,ランク
 RECEIVE,RECEIVE,受け取る
 RECEIVED,RECEIVED,受け取り済み
 RELOAD,RELOAD,リロード
@@ -417,7 +361,6 @@ ROGUE PLANET  ·  UMBRA,ROGUE PLANET  ·  UMBRA,放浪惑星  ·  UMBRA
 RUN,RUN,ラン
 RUN COMPLETE,RUN COMPLETE,ラン完了
 Raise to rank 1 / 10?,Raise to rank 1 / 10?,ランク 1 / 10 に強化しますか？
-Rapid Fire,Rapid Fire,Rapid Fire
 Rapid Ignition,Rapid Ignition,Rapid Ignition
 Rapid Manifestation,Rapid Manifestation,Rapid Manifestation
 Reach level 25 in one run,Reach level 25 in one run,1回のランでレベル25に到達する
@@ -440,7 +383,6 @@ Reach wave 60 with only one weapon,Reach wave 60 with only one weapon,武器1つ
 Reach wave 75,Reach wave 75,ウェーブ75に到達する
 Reaper’s Rebate,Reaper’s Rebate,Reaper’s Rebate
 Recall Dagger,Recall Dagger,Recall Dagger
-Recovery,Recovery,Recovery
 Recycle,Recycle,Recycle
 Redraw  (Watch Ad),Redraw  (Watch Ad),引き直す（広告を見る）
 Reduce Laser CD by 28%.,Reduce Laser CD by 28%.,レーザーのクールダウンを28%短縮する。
@@ -448,16 +390,13 @@ Reduce SilverStorm CD by 24%.,Reduce SilverStorm CD by 24%.,Silver Stormのク�
 Reduce drop CD by 0.8 sec.,Reduce drop CD by 0.8 sec.,投下のクールダウンを0.8秒短縮する。
 Regain 5 HP per 5 seconds,Regain 5 HP per 5 seconds,5秒ごとにHPを5回復する
 Regen,Regen,Regen
-Regeneration,Regeneration,Regeneration
 Relentless Pulse,Relentless Pulse,Relentless Pulse
-Resilience,Resilience,Resilience
 Resonance,Resonance,Resonance
 Retribution,Retribution,Retribution
 Revives Echo once after falling in a run.,Revives Echo once after falling in a run.,ラン中に倒れたEchoを一度だけ復活させる。
 Rhythm,Rhythm,Rhythm
 Rhythm Accumulate,Rhythm Accumulate,Rhythm Accumulate
 Rhythm Increase,Rhythm Increase,Rhythm Increase
-Rupture,Rupture,Rupture
 SETTINGS,SETTINGS,設定
 SHIP SYSTEMS,SHIP SYSTEMS,SHIP SYSTEMS
 SHOP,SHOP,ショップ
@@ -471,12 +410,11 @@ STAT,STAT,項目
 SWITCH ACCOUNT,SWITCH ACCOUNT,アカウント切り替え
 Select,Select,選択
 Severe Judgement,Severe Judgement,Severe Judgement
-Sharpened,Sharpened,Sharpened
 Shop,Shop,ショップ
 Sign in with the username and password of a claimed account. Its saved progress replaces the progress on this device.,Sign in with the username and password of a claimed account. Its saved progress replaces the progress on this device.,登録済みアカウントのユーザー名とパスワードでサインインしてください。そのアカウントの保存データが、この端末の進行状況を置き換えます。
 Silver Storm,Silver Storm,Silver Storm
 Skins,Skins,スキン
-Slayer's Tithe,Slayer's Tithe,Slayer's Tithe
+Overpowered,Overpowered,Overpowered
 Soul Harveste,Soul Harveste,Soul Harveste
 Spread bleed to 10 enemies with one icicle explosion,Spread bleed to 10 enemies with one icicle explosion,1回の氷柱爆発で出血を敵10体に広げる
 Spread bleed to 20 enemies with one icicle explosion,Spread bleed to 20 enemies with one icicle explosion,1回の氷柱爆発で出血を敵20体に広げる
@@ -502,7 +440,6 @@ Survive 10 seconds at 1 HP,Survive 10 seconds at 1 HP,HP1で10秒間生き延び
 Survive 2 hours,Survive 2 hours,2時間生き延びる
 Survive 30 minutes,Survive 30 minutes,30分間生き延びる
 Survive 30 seconds at 1 HP,Survive 30 seconds at 1 HP,HP1で30秒間生き延びる
-Swiftness,Swiftness,Swiftness
 Sync,Sync,Sync
 TAP TO VIEW,TAP TO VIEW,タップで表示
 TIME,TIME,時間
@@ -522,27 +459,21 @@ Update from the Play Store to keep playing.","このバージョンはサポー�
 Play ストアからアップデートしてプレイを続けてください。"
 Throw one additional Icicle.,Throw one additional Icicle.,氷柱を1本多く放つ。
 Throws a gravity bomb to a random place creating a gravity zone.,Throws a gravity bomb to a random place creating a gravity zone.,ランダムな場所にGravity Bombを投げ、重力場を作る。
-Torcher,Torcher,Torcher
 "Type ""%s"" to confirm.","Type ""%s"" to confirm.",確認のため「%s」と入力してください。
 UNPACKING RESOURCES,UNPACKING RESOURCES,リソースを展開中
 UPDATE,UPDATE,アップデート
 UPDATE AVAILABLE,UPDATE AVAILABLE,アップデートがあります
 UPDATE REQUIRED,UPDATE REQUIRED,アップデートが必要です
 UPGRADE,UPGRADE,強化
-UPGRADES,UPGRADES,強化
 USERNAME,USERNAME,ユーザー名
 Unlock this skin for Echo?,Unlock this skin for Echo?,Echoのこのスキンを解放しますか？
 Unlocks,Unlocks,解放
-Upgrade to rank %d / %d?,Upgrade to rank %d / %d?,ランク %d / %d に強化しますか？
-Upgrades,Upgrades,強化
 Use %d to %d characters.,Use %d to %d characters.,%d〜%d文字で入力してください。
 Use a shard (%d owned),Use a shard (%d owned),シャードを使う（所持 %d）
 Use at least %d characters.,Use at least %d characters.,%d文字以上で入力してください。
 Use at most %d characters.,Use at most %d characters.,%d文字以内で入力してください。
 Utilities,Utilities,ユーティリティ
-Utility,Utility,ユーティリティ
 Vibrate on hits and key moments,Vibrate on hits and key moments,被弾や重要な場面で振動
-Vitality,Vitality,Vitality
 Voidwalker,Voidwalker,Voidwalker
 WATCH AD,WATCH AD,広告を見る
 WATCH ADS,WATCH ADS,広告を見る
@@ -628,3 +559,9 @@ Use it during a run: every EXP drop on the field flies to Echo.,Use it during a 
 Buy a Magnetar?,Buy a Magnetar?,Magnetarを購入しますか？
 Buy %d Magnetars?,Buy %d Magnetars?,Magnetarを%d個購入しますか？
 Ranked: your survival time is submitted to the Waveless leaderboard.,Ranked: your survival time is submitted to the Waveless leaderboard.,ランキング対象：生存時間がWavelessランキングに登録される。
+Daily Reward,Daily Reward,デイリー報酬
+Day %d,Day %d,%d日目
+Next reward in %dh %02dm,Next reward in %dh %02dm,次の報酬まで %d時間%02d分
+"Missing a day won't reset your progress.","Missing a day won't reset your progress.",1日逃しても進行はリセットされません。
+Claim,Claim,受け取る
++50% weapon damage and +50% knockback.,+50% weapon damage and +50% knockback.,武器ダメージ+50%、ノックバック+50%。

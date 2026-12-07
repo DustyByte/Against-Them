@@ -271,7 +271,6 @@ func delete_account() -> Dictionary:
 			return {"ok": false, "error": _failure_message(res.code)}
 
 	MetaProgression.reset_progress()
-	UpgradeManager.reset_progress()
 	InventoryManager.reset_progress()
 	AchievementManager.reset_progress()
 

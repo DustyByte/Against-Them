@@ -20,4 +20,4 @@ func shoot_bullet(gunHoldersKnockBackIntensityBuff: float = 0,  gunHoldersDamage
 
 
 func _ready() -> void:
-	setup(UpgradeManager.apply_weapon_upgrades("torcher", global.WEAPON_STATS.TORCHER.duplicate_deep()), torcherAmmoBluePrintPath)
+	setup(global.WEAPON_STATS.TORCHER.duplicate_deep(), torcherAmmoBluePrintPath)

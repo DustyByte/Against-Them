@@ -18,7 +18,7 @@ extends Node
 ##   - and never when nothing changed since the last upload (hash check).
 ## Nothing is downloaded on a normal launch; the device's copy is the current one.
 
-const FILES: Array[String] = ["meta_progression.cfg", "upgrades.cfg", "inventory.cfg", "achievements.cfg"]
+const FILES: Array[String] = ["meta_progression.cfg", "inventory.cfg", "achievements.cfg"]
 const STATE_PATH := "user://cloud_save.cfg"
 const FORMAT := 1
 const UPLOAD_DELAY := 4.0
@@ -41,8 +41,6 @@ func _ready() -> void:
 	add_child(_timer)
 
 	MetaProgression.echoes_changed.connect(_on_progress_changed.unbind(1))
-	UpgradeManager.rank_changed.connect(_on_progress_changed.unbind(2))
-	UpgradeManager.slayers_tithe_changed.connect(_on_progress_changed.unbind(1))
 	InventoryManager.anchor_shards_changed.connect(_on_progress_changed.unbind(1))
 	InventoryManager.skins_changed.connect(_on_progress_changed)
 	InventoryManager.equipped_skin_changed.connect(_on_progress_changed.unbind(1))
@@ -116,7 +114,6 @@ func apply(save: String) -> bool:
 			DirAccess.remove_absolute(path)
 
 	MetaProgression.reload_from_disk()
-	UpgradeManager.reload_from_disk()
 	InventoryManager.reload_from_disk()
 	AchievementManager.reload_from_disk()
 	_timer.stop()

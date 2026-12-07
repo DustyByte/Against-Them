@@ -4,7 +4,6 @@ static var freezeBP: PackedScene = global.FREQUENT_EFFECTS_BLUEPRINTS.FREEZE
 
 ## `source` credits kills for achievements: Lightning Strike / Hexa Snail by default.
 static func lightning_strike(target: CharacterBody2D, damage: float, toChainAmount: int = 0, source: StringName = &"lightning") -> void:
-	damage *= UpgradeManager.lightning_damage_multiplier() # Electromancy
 	var worldAddChild: Callable = global.WORLD.add_child
 	var lightning: Lightning = lightningBP.instantiate()
 	var targetGlobalPosition: Vector2 = target.global_position
@@ -76,12 +75,11 @@ static func lightning_strike(target: CharacterBody2D, damage: float, toChainAmou
 ## `durationMultiplier` lengthens the burn (Torcher's Lingering Flame).
 ## Adds a burn stack to `on` (see burn_system.gd).
 static func burn_inflict(on: CharacterBody2D, damage: float = 3.0, durationMultiplier: float = 1.0) -> void:
-	global.WORLD.burnSystem.inflict(on, damage * UpgradeManager.burn_damage_multiplier(), durationMultiplier) # Pyromancy
+	global.WORLD.burnSystem.inflict(on, damage, durationMultiplier)
 	AchievementManager.register_burn_applied()
 
 
 static func freeze_inflict(on: CharacterBody2D, duration: float = 2.0) -> void:
-	duration *= UpgradeManager.freeze_duration_multiplier() # Cryomancy
 	# A dying enemy can't be frozen: the freeze would swap its material and
 	# hide its death animation.
 	if on.asBoss or on.get("dead") == true or on.get("shrinking") == true:
@@ -100,7 +98,7 @@ static func freeze_inflict(on: CharacterBody2D, duration: float = 2.0) -> void:
 
 ## Adds a bleed stack to `on` (see bleed_system.gd).
 static func bleed_inflict(on: CharacterBody2D, damage: float) -> void:
-	global.WORLD.bleedSystem.inflict(on, damage * UpgradeManager.bleed_damage_multiplier()) # Hemomancy
+	global.WORLD.bleedSystem.inflict(on, damage)
 
 
 static func overload_explode(target: CharacterBody2D, oeDmg: float, targetGlobalPosition: Vector2, whereToAddChild: Node2D, detector: BodyDetect, source: StringName = &"lightning") -> void:

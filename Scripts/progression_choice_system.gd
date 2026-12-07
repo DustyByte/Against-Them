@@ -176,7 +176,7 @@ var kaa := Option.new("Monster Hunter", {}, "Killing a boss increases weapon dam
 
 var kakba := Option.new("Rhythm Accumulate", {}, "Ammo +1. If the chance to gain damage in Rhythm fails to trigger, then add the chance to next kill. Resets upon weapon damage gain from Rhythm.", 'III.II', "res://Assets/HUD Elements/OptionIcons/StrongerWeapon.png")
 
-var kaakakbaa := Option.new("Slayer's Tithe", {}, "Killing a boss permanently adds 0.5% of the weapon's base damage, for all future descends. Only the weapon that dealt the last blow gains it.", 'IV.I', "res://Assets/HUD Elements/OptionIcons/StrongerWeapon.png")
+var kaakakbaa := Option.new("Overpowered", {}, "+50% weapon damage and +50% knockback.", 'IV.I', "res://Assets/HUD Elements/OptionIcons/StrongerWeapon.png")
 
 var l := Option.new("Greed", {
 	pickUpRangeBonus = 0.5   # of the base pickup range; adds up, never multiplies

@@ -36,9 +36,9 @@ const GROWTH_EASE: float = 0.85
 var carryingWeaponsStats: Array[Dictionary]
 # Pickup reach. This Area2D no longer monitors anything: the drops are plain
 # data in global.WORLD.expDrops, checked by distance to this circle's radius.
-# Bonuses all add up on the scene's base radius (never on each other):
-#   radius = base x (1 + Magnetism share + Greed share)
-# e.g. base 150, Magnetism +35%, 5 Greed picks (+50% each): 150 x 3.85 = 578.
+# Greed picks add up on the scene's base radius (never on each other):
+#   radius = base x (1 + Greed share)
+# e.g. base 150, 5 Greed picks (+50% each): 150 x 3.5 = 525.
 var rangeShape: CircleShape2D = null
 var _baseRadius: float = 0.0
 var _greedShare: float = 0.0
@@ -70,7 +70,7 @@ func revaluate_exp_barand_milestone() -> void:
 
 
 func _ready() -> void:
-	# Magnetism. The shape is shared with the saved scene, so change a copy.
+	# Greed changes the reach. The shape is shared with the saved scene, so change a copy.
 	monitoring = false
 	monitorable = false
 	var rangeNode: CollisionShape2D = $Range
@@ -98,8 +98,7 @@ func add_pickup_bonus(share: float) -> void:
 
 
 func _update_reach() -> void:
-	var magnetism: float = UpgradeManager.pickup_radius_multiplier() - 1.0
-	rangeShape.radius = _baseRadius * (1.0 + magnetism + _greedShare)
+	rangeShape.radius = _baseRadius * (1.0 + _greedShare)
 
 
 func _play_pickup_sound() -> void:
@@ -116,7 +115,7 @@ func _process(delta: float) -> void:
 	if not collected.is_empty():
 		_play_pickup_sound()
 	for expAmount in collected:
-		var gainedExp: float = expAmount * UpgradeManager.exp_multiplier() * _modeExpMultiplier # Fortune, Quickplay x2
+		var gainedExp: float = expAmount * _modeExpMultiplier # Quickplay x2
 		var currentExp: float = playerStats.add_exp(gainedExp)
 		expBar.value = currentExp
 		

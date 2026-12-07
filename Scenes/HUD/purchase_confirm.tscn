@@ -1,6 +1,6 @@
 [gd_scene load_steps=10 format=3]
 
-[ext_resource type="Script" path="res://Scripts/upgrade_confirm.gd" id="1_confirm"]
+[ext_resource type="Script" path="res://Scripts/purchase_confirm.gd" id="1_confirm"]
 [ext_resource type="FontFile" uid="uid://djy2kn1f2i5ef" path="res://Resources/Copperplate.otf" id="2_font"]
 [ext_resource type="Texture2D" path="res://Assets/HUD Elements/echoe_icon.svg" id="3_echoe"]
 
