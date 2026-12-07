@@ -1,4 +1,4 @@
-[gd_scene load_steps=12 format=3 uid="uid://b5f6gjucls8oc"]
+[gd_scene load_steps=10 format=3 uid="uid://b5f6gjucls8oc"]
 
 [ext_resource type="Script" uid="uid://dtcjursscp0jc" path="res://Scripts/death_screen.gd" id="1"]
 [ext_resource type="FontFile" uid="uid://djy2kn1f2i5ef" path="res://Resources/Copperplate.otf" id="2_font"]
@@ -7,10 +7,6 @@
 [sub_resource type="FontVariation" id="FontVariation_spaced"]
 base_font = ExtResource("2_font")
 spacing_glyph = 4
-
-[sub_resource type="FontVariation" id="FontVariation_wide"]
-base_font = ExtResource("2_font")
-spacing_glyph = 7
 
 [sub_resource type="Theme" id="Theme_death"]
 Label/colors/font_color = Color(0.8, 0.86, 0.92, 1)
@@ -73,9 +69,6 @@ corner_radius_top_right = 8
 corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_rule"]
-bg_color = Color(0.95, 0.45, 0.5, 0.8)
-
 [node name="CanvasLayer" type="CanvasLayer"]
 process_mode = 3
 layer = 2
@@ -118,14 +111,6 @@ layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 20
 
-[node name="Caption" type="Label" parent="DeathScreen/Center/Dialog/VBox"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.95, 0.45, 0.5, 0.9)
-theme_override_fonts/font = SubResource("FontVariation_wide")
-theme_override_font_sizes/font_size = 16
-text = "SIGNAL LOST"
-horizontal_alignment = 1
-
 [node name="Title" type="Label" parent="DeathScreen/Center/Dialog/VBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.96, 0.97, 1, 1)
@@ -133,13 +118,6 @@ theme_override_fonts/font = SubResource("FontVariation_spaced")
 theme_override_font_sizes/font_size = 44
 text = "BODY DESTROYED"
 horizontal_alignment = 1
-
-[node name="Rule" type="Panel" parent="DeathScreen/Center/Dialog/VBox"]
-custom_minimum_size = Vector2(72, 2)
-layout_mode = 2
-size_flags_horizontal = 4
-mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_rule")
 
 [node name="Stats" type="PanelContainer" parent="DeathScreen/Center/Dialog/VBox"]
 layout_mode = 2

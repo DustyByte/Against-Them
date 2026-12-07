@@ -46,11 +46,9 @@ const DESCEND_HINT_HOLD: float = 2.0
 ## The Descend screen while it is open; faded out with the rest on Descend.
 var _mode_screen: Control = null
 @onready var _column: VBoxContainer = $UI/Menu/Column
-@onready var _footer: Control = $UI/Menu/Footer
 @onready var _descend_btn: Panel = $UI/Menu/Column/Descend
 @onready var _shop_btn: Panel = $UI/Menu/Column/Shop
 @onready var _inventory_btn: Panel = $UI/Menu/Column/Inventory
-@onready var _upgrades_btn: Panel = $UI/Menu/Column/Upgrades
 @onready var _achievements_btn: Panel = $UI/Menu/Column/Achievements
 @onready var _settings_btn: Panel = $UI/Menu/Column/Settings
 @onready var _discord_btn: Panel = $UI/Menu/DiscordButton
@@ -63,7 +61,6 @@ var _mode_screen: Control = null
 # The Echoes counter lives outside the menu so it stays visible on sub screens.
 @onready var _echoes_counter: PanelContainer = $UI/EchoesCounter
 @onready var _echoes_value: Label = $UI/EchoesCounter/HBox/Value
-@onready var _status_light: ColorRect = $UI/Menu/Footer/StatusLight
 @onready var _version: Label = $UI/Menu/Version
 @onready var _fade: ColorRect = $UI/Fade
 @onready var planetSprite: Sprite2D = $Planet
@@ -119,7 +116,6 @@ func _ready() -> void:
 	_connect_button(_descend_btn, _on_descend_pressed)
 	_connect_button(_shop_btn, _on_shop_pressed)
 	_connect_button(_inventory_btn, _on_inventory_pressed)
-	_connect_button(_upgrades_btn, _on_upgrades_pressed)
 	_connect_button(_achievements_btn, _on_achievements_pressed)
 	_connect_button(_settings_btn, _on_settings_pressed)
 	_connect_button(_discord_btn, OS.shell_open.bind(DISCORD_LINK))
@@ -146,7 +142,6 @@ func _ready() -> void:
 
 	_start_ambient()
 	_play_intro()
-	_pulse_status_light()
 	_maybe_prompt_account()
 	_maybe_show_daily_reward()
 
@@ -564,9 +559,6 @@ func _on_inventory_pressed() -> void:
 	_open_sub_screen(preload("res://Scenes/HUD/inventory.tscn").instantiate())
 
 
-func _on_upgrades_pressed() -> void:
-	_open_sub_screen(preload("res://Scenes/HUD/upgrades.tscn").instantiate())
-
 
 func _on_achievements_pressed() -> void:
 	_open_sub_screen(preload("res://Scenes/HUD/achievements.tscn").instantiate())
@@ -596,7 +588,7 @@ func _open_sub_screen(screen: Control, show_echoes: bool = true) -> void:
 
 ## Descend opens the Descend screen (mode choice); the exit animation runs once
 ## a mode is confirmed there. Unlike other sub screens it keeps the top notches
-## (profile, leaderboard, Echoes, Discord): only the menu column and footer hide.
+## (profile, leaderboard, Echoes, Discord): only the menu column hides.
 func _on_descend_pressed() -> void:
 	var screen: Control = preload("res://Scenes/HUD/mode_select.tscn").instantiate()
 	_mode_screen = screen
@@ -618,10 +610,9 @@ func _close_descend_screen() -> void:
 	_mode_screen = null
 
 
-## The menu column and footer; the notches around them stay.
+## The menu column; the notches around it stay.
 func _set_menu_body_visible(on: bool) -> void:
 	_column.visible = on
-	_footer.visible = on
 
 
 func _dim_orbits(alpha: float) -> void:
@@ -690,10 +681,3 @@ func _play_intro() -> void:
 	for orbit in [_orbit_back, _orbit_front]:
 		orbit.modulate.a = 0.0
 		create_tween().tween_property(orbit, "modulate:a", 1.0, 1.2).set_delay(0.3)
-
-
-## The footer's status light blinks softly like a ship console indicator.
-func _pulse_status_light() -> void:
-	var tween := create_tween().set_loops()
-	tween.tween_property(_status_light, "modulate:a", 0.25, 1.1).set_trans(Tween.TRANS_SINE)
-	tween.tween_property(_status_light, "modulate:a", 1.0, 1.1).set_trans(Tween.TRANS_SINE)

@@ -1,4 +1,4 @@
-[gd_scene load_steps=16 format=3]
+[gd_scene load_steps=15 format=3]
 
 [ext_resource type="Script" path="res://Scripts/account_setup.gd" id="1_setup"]
 [ext_resource type="FontFile" uid="uid://djy2kn1f2i5ef" path="res://Resources/Copperplate.otf" id="2_font"]
@@ -81,9 +81,6 @@ content_margin_bottom = 34.0
 shadow_color = Color(0, 0, 0, 0.45)
 shadow_size = 24
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_rule"]
-bg_color = Color(0.62, 0.88, 0.95, 0.8)
-
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_show"]
 bg_color = Color(0.62, 0.88, 0.95, 0.06)
 border_width_left = 1
@@ -145,17 +142,6 @@ theme_override_styles/panel = SubResource("StyleBoxFlat_dialog")
 layout_mode = 2
 theme_override_constants/separation = 0
 
-[node name="Caption" type="Label" parent="Dialog/VBox"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.62, 0.88, 0.95, 0.75)
-theme_override_font_sizes/font_size = 14
-text = "ACCOUNT"
-
-[node name="CaptionGap" type="Control" parent="Dialog/VBox"]
-custom_minimum_size = Vector2(0, 16)
-layout_mode = 2
-mouse_filter = 2
-
 [node name="Title" type="Label" parent="Dialog/VBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.96, 0.98, 1, 1)
@@ -165,17 +151,6 @@ text = "CLAIM YOUR NAME"
 
 [node name="TitleGap" type="Control" parent="Dialog/VBox"]
 custom_minimum_size = Vector2(0, 16)
-layout_mode = 2
-mouse_filter = 2
-
-[node name="Rule" type="Panel" parent="Dialog/VBox"]
-custom_minimum_size = Vector2(56, 3)
-layout_mode = 2
-size_flags_horizontal = 0
-theme_override_styles/panel = SubResource("StyleBoxFlat_rule")
-
-[node name="RuleGap" type="Control" parent="Dialog/VBox"]
-custom_minimum_size = Vector2(0, 22)
 layout_mode = 2
 mouse_filter = 2
 

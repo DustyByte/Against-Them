@@ -1,4 +1,4 @@
-[gd_scene load_steps=36 format=3 uid="uid://bq10h1ud80djv"]
+[gd_scene load_steps=38 format=3 uid="uid://bq10h1ud80djv"]
 
 [ext_resource type="Script" uid="uid://bgxp1ve1bjgxc" path="res://Scripts/home.gd" id="1_1ey7h"]
 [ext_resource type="FontFile" uid="uid://djy2kn1f2i5ef" path="res://Resources/Copperplate.otf" id="2_ibywg"]
@@ -45,12 +45,35 @@ spacing_glyph = 4
 [sub_resource type="LabelSettings" id="LabelSettings_title"]
 font = SubResource("FontVariation_wide")
 font_size = 58
-font_color = Color(0.9, 0.95, 1, 1)
+font_color = Color(0.66, 0.93, 1, 1)
 
-[sub_resource type="LabelSettings" id="LabelSettings_subtitle"]
-font = SubResource("FontVariation_spaced")
-font_size = 15
-font_color = Color(0.55, 0.78, 0.86, 0.85)
+[sub_resource type="LabelSettings" id="LabelSettings_title_glow1"]
+font = SubResource("FontVariation_wide")
+font_size = 58
+font_color = Color(0.4, 0.86, 1, 0)
+outline_size = 6
+outline_color = Color(0.3, 0.82, 1, 0.42)
+
+[sub_resource type="LabelSettings" id="LabelSettings_title_glow2"]
+font = SubResource("FontVariation_wide")
+font_size = 58
+font_color = Color(0.4, 0.86, 1, 0)
+outline_size = 14
+outline_color = Color(0.3, 0.82, 1, 0.18)
+
+[sub_resource type="LabelSettings" id="LabelSettings_title_glow3"]
+font = SubResource("FontVariation_wide")
+font_size = 58
+font_color = Color(0.4, 0.86, 1, 0)
+outline_size = 26
+outline_color = Color(0.3, 0.82, 1, 0.08)
+
+[sub_resource type="LabelSettings" id="LabelSettings_title_glow4"]
+font = SubResource("FontVariation_wide")
+font_size = 58
+font_color = Color(0.4, 0.86, 1, 0)
+outline_size = 42
+outline_color = Color(0.3, 0.82, 1, 0.035)
 
 [sub_resource type="LabelSettings" id="LabelSettings_primary"]
 font = SubResource("FontVariation_wide")
@@ -66,11 +89,6 @@ font_color = Color(0.78, 0.84, 0.9, 1)
 font = SubResource("FontVariation_spaced")
 font_size = 13
 font_color = Color(0.45, 0.62, 0.7, 0.8)
-
-[sub_resource type="LabelSettings" id="LabelSettings_value"]
-font = SubResource("FontVariation_spaced")
-font_size = 22
-font_color = Color(0.62, 0.88, 0.95, 1)
 
 [sub_resource type="LabelSettings" id="LabelSettings_footer"]
 font = SubResource("FontVariation_spaced")
@@ -214,27 +232,49 @@ layout_mode = 2
 text = "AGAINST THEM"
 label_settings = SubResource("LabelSettings_title")
 
-[node name="RuleGap" type="Control" parent="UI/Menu/Column"]
-custom_minimum_size = Vector2(0, 14)
-layout_mode = 2
-mouse_filter = 2
+[node name="Glow4" type="Label" parent="UI/Menu/Column/Title"]
+show_behind_parent = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+text = "AGAINST THEM"
+label_settings = SubResource("LabelSettings_title_glow4")
 
-[node name="Rule" type="ColorRect" parent="UI/Menu/Column"]
-custom_minimum_size = Vector2(72, 2)
-layout_mode = 2
-size_flags_horizontal = 0
-mouse_filter = 2
-color = Color(0.62, 0.88, 0.95, 0.9)
+[node name="Glow3" type="Label" parent="UI/Menu/Column/Title"]
+show_behind_parent = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+text = "AGAINST THEM"
+label_settings = SubResource("LabelSettings_title_glow3")
 
-[node name="SubtitleGap" type="Control" parent="UI/Menu/Column"]
-custom_minimum_size = Vector2(0, 20)
-layout_mode = 2
-mouse_filter = 2
+[node name="Glow2" type="Label" parent="UI/Menu/Column/Title"]
+show_behind_parent = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+text = "AGAINST THEM"
+label_settings = SubResource("LabelSettings_title_glow2")
 
-[node name="Subtitle" type="Label" parent="UI/Menu/Column"]
-layout_mode = 2
-text = "ECHO  ·  IN ORBIT  ·  AWAITING DESCENT"
-label_settings = SubResource("LabelSettings_subtitle")
+[node name="Glow1" type="Label" parent="UI/Menu/Column/Title"]
+show_behind_parent = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+text = "AGAINST THEM"
+label_settings = SubResource("LabelSettings_title_glow1")
 
 [node name="MenuGap" type="Control" parent="UI/Menu/Column"]
 custom_minimum_size = Vector2(0, 52)
@@ -376,50 +416,6 @@ vertical_alignment = 1
 layout_mode = 2
 size_flags_horizontal = 3
 text = "INVENTORY"
-label_settings = SubResource("LabelSettings_item")
-vertical_alignment = 1
-
-[node name="Upgrades" type="Panel" parent="UI/Menu/Column"]
-custom_minimum_size = Vector2(0, 64)
-layout_mode = 2
-
-[node name="Highlight" type="ColorRect" parent="UI/Menu/Column/Upgrades"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-color = Color(0.62, 0.88, 0.95, 0)
-
-[node name="Margin" type="MarginContainer" parent="UI/Menu/Column/Upgrades"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-theme_override_constants/margin_left = 27
-theme_override_constants/margin_right = 24
-
-[node name="HBox" type="HBoxContainer" parent="UI/Menu/Column/Upgrades/Margin"]
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/separation = 18
-
-[node name="Index" type="Label" parent="UI/Menu/Column/Upgrades/Margin/HBox"]
-custom_minimum_size = Vector2(30, 0)
-layout_mode = 2
-text = "--"
-label_settings = SubResource("LabelSettings_index")
-vertical_alignment = 1
-
-[node name="Label" type="Label" parent="UI/Menu/Column/Upgrades/Margin/HBox"]
-layout_mode = 2
-size_flags_horizontal = 3
-text = "UPGRADES"
 label_settings = SubResource("LabelSettings_item")
 vertical_alignment = 1
 
@@ -682,33 +678,6 @@ mouse_filter = 2
 texture = ExtResource("11_discord")
 expand_mode = 1
 stretch_mode = 5
-
-[node name="Footer" type="HBoxContainer" parent="UI/Menu"]
-layout_mode = 1
-anchors_preset = -1
-anchor_left = 0.07
-anchor_top = 1.0
-anchor_right = 0.07
-anchor_bottom = 1.0
-offset_top = -64.0
-offset_right = 600.0
-offset_bottom = -40.0
-grow_vertical = 0
-mouse_filter = 2
-theme_override_constants/separation = 12
-
-[node name="StatusLight" type="ColorRect" parent="UI/Menu/Footer"]
-custom_minimum_size = Vector2(6, 6)
-layout_mode = 2
-size_flags_vertical = 4
-mouse_filter = 2
-color = Color(0.62, 0.88, 0.95, 1)
-
-[node name="StatusText" type="Label" parent="UI/Menu/Footer"]
-layout_mode = 2
-text = "ROGUE PLANET  ·  UMBRA"
-label_settings = SubResource("LabelSettings_footer")
-vertical_alignment = 1
 
 [node name="Version" type="Label" parent="UI/Menu"]
 layout_mode = 1

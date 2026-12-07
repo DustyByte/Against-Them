@@ -1,6 +1,6 @@
 extends Control
 
-## Descend screen: a full screen opened from Home (like Shop or Upgrades), with
+## Descend screen: a full screen opened from Home (like Shop), with
 ## the planet still in view on the right. Tabs across the top pick the mode;
 ## below them the mode's rules. Home owns the descend animation; this screen only reports the choice
 ## (modeSelected) or that the player backed out (returnPressed).
@@ -21,7 +21,6 @@ var _modes: Dictionary = {
 			"All EXP gained is doubled.",
 			"Results are not ranked on the leaderboard.",
 		],
-		"status": "QUICKPLAY  ·  7 MINUTES  ·  DOUBLE EXP  ·  NOT RANKED",
 	},
 	global.GAME_MODE.STANDARD: {
 		"color": Color(0.87, 0.73, 0.4),
@@ -31,7 +30,6 @@ var _modes: Dictionary = {
 			"The full experience at a steady pace.",
 			"Results are not ranked on the leaderboard.",
 		],
-		"status": "STANDARD  ·  15 MINUTES  ·  NOT RANKED",
 	},
 	global.GAME_MODE.ENDLESS: {
 		"color": Color(0.95, 0.42, 0.4),
@@ -41,7 +39,6 @@ var _modes: Dictionary = {
 			"Push for more kills, more waves and longer survival.",
 			"Ranked: your descend is submitted to the leaderboard.",
 		],
-		"status": "ENDLESS  ·  RANKED ON THE LEADERBOARD",
 	},
 	global.GAME_MODE.WAVELESS: {
 		"color": Color(0.62, 0.04, 0.07),
@@ -51,7 +48,6 @@ var _modes: Dictionary = {
 			"The horde grows thicker and stronger the longer you last.",
 			"Ranked: your survival time is submitted to the Waveless leaderboard.",
 		],
-		"status": "WAVELESS  ·  NONSTOP  ·  RANKED BY SURVIVAL TIME",
 	},
 }
 
@@ -68,8 +64,6 @@ var _modes: Dictionary = {
 @onready var _bullets: VBoxContainer = $Column/Info/Bullets
 @onready var _back: Panel = $Column/Actions/Back
 @onready var _confirm: Panel = $Column/Actions/Confirm
-@onready var _status_light: ColorRect = $Footer/StatusLight
-@onready var _status_text: Label = $Footer/StatusText
 
 var _selected: int = -1
 var _chosen: bool = false
@@ -140,8 +134,6 @@ func _select(mode: int, with_sound: bool = true) -> void:
 
 	_confirm_style.bg_color = Color(c, 0.1)
 	_confirm_style.border_color = Color(c, 0.5)
-	_status_light.color = c
-	_status_text.text = data["status"]
 
 	if with_sound:
 		_info.modulate.a = 0.0

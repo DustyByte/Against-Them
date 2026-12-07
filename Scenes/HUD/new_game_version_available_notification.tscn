@@ -1,4 +1,4 @@
-[gd_scene load_steps=11 format=3 uid="uid://bchj4gvsru11w"]
+[gd_scene load_steps=9 format=3 uid="uid://bchj4gvsru11w"]
 
 [ext_resource type="Script" uid="uid://w320fov2ya3y" path="res://Scripts/update_notification.gd" id="1_7tsn2"]
 [ext_resource type="FontFile" uid="uid://djy2kn1f2i5ef" path="res://Resources/Copperplate.otf" id="1_lku0q"]
@@ -6,10 +6,6 @@
 [sub_resource type="FontVariation" id="FontVariation_spaced"]
 base_font = ExtResource("1_lku0q")
 spacing_glyph = 4
-
-[sub_resource type="FontVariation" id="FontVariation_wide"]
-base_font = ExtResource("1_lku0q")
-spacing_glyph = 7
 
 [sub_resource type="Theme" id="Theme_update"]
 Label/colors/font_color = Color(0.8, 0.86, 0.92, 1)
@@ -72,9 +68,6 @@ corner_radius_top_right = 8
 corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_rule"]
-bg_color = Color(0.62, 0.88, 0.95, 0.8)
-
 [node name="UpdateNotification" type="Control"]
 z_index = 3
 layout_mode = 3
@@ -114,14 +107,6 @@ layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 20
 
-[node name="Caption" type="Label" parent="Center/Dialog/VBox"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.62, 0.88, 0.95, 0.85)
-theme_override_fonts/font = SubResource("FontVariation_wide")
-theme_override_font_sizes/font_size = 16
-text = "INCOMING TRANSMISSION"
-horizontal_alignment = 1
-
 [node name="Title" type="Label" parent="Center/Dialog/VBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.96, 0.97, 1, 1)
@@ -129,13 +114,6 @@ theme_override_fonts/font = SubResource("FontVariation_spaced")
 theme_override_font_sizes/font_size = 40
 text = "UPDATE AVAILABLE"
 horizontal_alignment = 1
-
-[node name="Rule" type="Panel" parent="Center/Dialog/VBox"]
-custom_minimum_size = Vector2(72, 2)
-layout_mode = 2
-size_flags_horizontal = 4
-mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_rule")
 
 [node name="Message" type="Label" parent="Center/Dialog/VBox"]
 layout_mode = 2

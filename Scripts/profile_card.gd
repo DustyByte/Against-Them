@@ -21,7 +21,6 @@ const STATS: Array[Dictionary] = [
 ## Set before adding the card to show another player: {"id", "name", "avatar"}.
 var other: Dictionary = {}
 
-@onready var _caption: Label = $Center/Dialog/VBox/Caption
 @onready var _dim: ColorRect = $Dim
 @onready var _dialog: PanelContainer = $Center/Dialog
 @onready var _avatar_holder: Control = $Center/Dialog/VBox/Identity/AvatarHolder
@@ -85,7 +84,6 @@ func _show_identity() -> void:
 ## Another player: what the leaderboard already knows shows at once, their
 ## stats once the server answers.
 func _show_other() -> void:
-	_caption.text = "PLAYER PROFILE"
 	_username.text = str(other.get("name", ""))
 	_player_id.text = tr("PLAYER ID") + "  ·  " + str(other.get("id", ""))
 	_avatar.avatar = int(other.get("avatar", 0))

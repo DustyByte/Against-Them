@@ -1,4 +1,4 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://Scripts/leaderboard_menu.gd" id="1_lb"]
 [ext_resource type="FontFile" uid="uid://djy2kn1f2i5ef" path="res://Resources/Copperplate.otf" id="2_font"]
@@ -6,10 +6,6 @@
 [sub_resource type="FontVariation" id="FontVariation_spaced"]
 base_font = ExtResource("2_font")
 spacing_glyph = 4
-
-[sub_resource type="FontVariation" id="FontVariation_wide"]
-base_font = ExtResource("2_font")
-spacing_glyph = 7
 
 [sub_resource type="Theme" id="Theme_lb"]
 Label/colors/font_color = Color(0.8, 0.86, 0.92, 1)
@@ -85,13 +81,6 @@ theme_override_constants/margin_right = 160
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 14
-
-[node name="Caption" type="Label" parent="MarginContainer/VBoxContainer/ContentMargin/VBox"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.62, 0.88, 0.95, 0.85)
-theme_override_fonts/font = SubResource("FontVariation_wide")
-theme_override_font_sizes/font_size = 16
-text = "TOP 100"
 
 [node name="Tabs" type="HBoxContainer" parent="MarginContainer/VBoxContainer/ContentMargin/VBox"]
 custom_minimum_size = Vector2(0, 58)

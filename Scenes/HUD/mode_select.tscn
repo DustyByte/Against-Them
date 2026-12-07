@@ -1,4 +1,4 @@
-[gd_scene load_steps=18 format=3 uid="uid://crcdpywmbmtcd"]
+[gd_scene load_steps=16 format=3 uid="uid://crcdpywmbmtcd"]
 
 [ext_resource type="Script" uid="uid://caqw4wekmdran" path="res://Scripts/mode_select.gd" id="1_script"]
 [ext_resource type="FontFile" uid="uid://djy2kn1f2i5ef" path="res://Resources/Copperplate.otf" id="2_font"]
@@ -15,11 +15,6 @@ height = 4
 [sub_resource type="FontVariation" id="FontVariation_spaced"]
 base_font = ExtResource("2_font")
 spacing_glyph = 4
-
-[sub_resource type="LabelSettings" id="LabelSettings_caption"]
-font = SubResource("FontVariation_spaced")
-font_size = 15
-font_color = Color(0.55, 0.78, 0.86, 0.85)
 
 [sub_resource type="FontVariation" id="FontVariation_wide"]
 base_font = ExtResource("2_font")
@@ -81,11 +76,6 @@ font = SubResource("FontVariation_wide")
 font_size = 28
 font_color = Color(0.9, 0.97, 1, 1)
 
-[sub_resource type="LabelSettings" id="LabelSettings_footer"]
-font = SubResource("FontVariation_spaced")
-font_size = 13
-font_color = Color(0.45, 0.58, 0.66, 0.75)
-
 [node name="ModeSelect" type="Control"]
 layout_mode = 3
 anchors_preset = 15
@@ -115,12 +105,6 @@ grow_vertical = 2
 mouse_filter = 2
 theme_override_constants/separation = 0
 alignment = 1
-
-[node name="Caption" type="Label" parent="Column"]
-layout_mode = 2
-auto_translate_mode = 2
-text = "ROGUE PLANET UMBRA  ·  DESCENT BRIEFING"
-label_settings = SubResource("LabelSettings_caption")
 
 [node name="TitleGap" type="Control" parent="Column"]
 custom_minimum_size = Vector2(0, 16)
@@ -449,29 +433,3 @@ text = ">"
 label_settings = SubResource("LabelSettings_primary")
 vertical_alignment = 1
 
-[node name="Footer" type="HBoxContainer" parent="."]
-layout_mode = 1
-anchors_preset = -1
-anchor_left = 0.07
-anchor_top = 1.0
-anchor_right = 0.53
-anchor_bottom = 1.0
-offset_top = -64.0
-offset_bottom = -40.0
-grow_vertical = 0
-mouse_filter = 2
-theme_override_constants/separation = 12
-
-[node name="StatusLight" type="ColorRect" parent="Footer"]
-custom_minimum_size = Vector2(6, 6)
-layout_mode = 2
-size_flags_vertical = 4
-mouse_filter = 2
-color = Color(0.62, 0.88, 0.95, 1)
-
-[node name="StatusText" type="Label" parent="Footer"]
-layout_mode = 2
-auto_translate_mode = 2
-text = "RANKED"
-label_settings = SubResource("LabelSettings_footer")
-vertical_alignment = 1

@@ -1,4 +1,4 @@
-[gd_scene load_steps=13 format=3 uid="uid://fhcx27jk15h3"]
+[gd_scene load_steps=12 format=3 uid="uid://fhcx27jk15h3"]
 
 [ext_resource type="Script" path="res://Scripts/rating_card.gd" id="1_card"]
 [ext_resource type="FontFile" uid="uid://djy2kn1f2i5ef" path="res://Resources/Copperplate.otf" id="2_font"]
@@ -50,9 +50,6 @@ corner_radius_bottom_left = 8
 [sub_resource type="FontVariation" id="FontVariation_wide"]
 base_font = ExtResource("2_font")
 spacing_glyph = 7
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_rule"]
-bg_color = Color(0.62, 0.88, 0.95, 0.8)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_divider"]
 bg_color = Color(0.62, 0.88, 0.95, 0.14)
@@ -118,17 +115,6 @@ theme_override_styles/panel = SubResource("StyleBoxFlat_dialog")
 layout_mode = 2
 theme_override_constants/separation = 0
 
-[node name="Caption" type="Label" parent="Center/Dialog/VBox"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.62, 0.88, 0.95, 0.75)
-theme_override_font_sizes/font_size = 14
-text = "A MOMENT OF YOUR TIME"
-
-[node name="CaptionGap" type="Control" parent="Center/Dialog/VBox"]
-custom_minimum_size = Vector2(0, 22)
-layout_mode = 2
-mouse_filter = 2
-
 [node name="Offer" type="HBoxContainer" parent="Center/Dialog/VBox"]
 layout_mode = 2
 theme_override_constants/separation = 28
@@ -158,12 +144,6 @@ theme_override_colors/font_color = Color(0.96, 0.98, 1, 1)
 theme_override_fonts/font = SubResource("FontVariation_wide")
 theme_override_font_sizes/font_size = 30
 text = "ENJOYING THE GAME?"
-
-[node name="Rule" type="Panel" parent="Center/Dialog/VBox/Offer/Info"]
-custom_minimum_size = Vector2(56, 3)
-layout_mode = 2
-size_flags_horizontal = 0
-theme_override_styles/panel = SubResource("StyleBoxFlat_rule")
 
 [node name="Hint" type="Label" parent="Center/Dialog/VBox/Offer/Info"]
 layout_mode = 2

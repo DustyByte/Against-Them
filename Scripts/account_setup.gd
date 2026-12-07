@@ -19,7 +19,6 @@ var mode: Mode = Mode.CLAIM
 
 @onready var _dim: ColorRect = $Dim
 @onready var _dialog: PanelContainer = $Dialog
-@onready var _caption: Label = $Dialog/VBox/Caption
 @onready var _title: Label = $Dialog/VBox/Title
 @onready var _hint: Label = $Dialog/VBox/Hint
 @onready var _form: VBoxContainer = $Dialog/VBox/Form
@@ -66,7 +65,6 @@ func _setup_claim() -> void:
 
 
 func _setup_login() -> void:
-	_caption.text = "SWITCH ACCOUNT"
 	_title.text = "SIGN IN"
 	_hint.text = "Sign in with the username and password of a claimed account. Its saved progress replaces the progress on this device."
 	if PlayerProfile.signed_out:
@@ -81,8 +79,6 @@ func _setup_login() -> void:
 
 
 func _setup_delete() -> void:
-	_caption.text = "ACCOUNT"
-	_caption.add_theme_color_override("font_color", Color(DANGER, 0.85))
 	_title.text = "DELETE ACCOUNT"
 	_hint.text = tr("This permanently deletes %s (ID %s) and erases all progress on this device: Echoes, upgrades, skins and achievements. It can't be undone.") \
 		% [PlayerProfile.username, PlayerProfile.player_id]

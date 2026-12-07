@@ -1,4 +1,4 @@
-[gd_scene load_steps=20 format=3]
+[gd_scene load_steps=19 format=3]
 
 [ext_resource type="Script" path="res://Scripts/profile_card.gd" id="1_card"]
 [ext_resource type="FontFile" uid="uid://djy2kn1f2i5ef" path="res://Resources/Copperplate.otf" id="2_font"]
@@ -53,9 +53,6 @@ content_margin_right = 26.0
 content_margin_bottom = 24.0
 shadow_color = Color(0, 0, 0, 0.5)
 shadow_size = 18
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_rule"]
-bg_color = Color(0.62, 0.88, 0.95, 0.8)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_divider"]
 bg_color = Color(0.62, 0.88, 0.95, 0.14)
@@ -151,17 +148,6 @@ theme_override_styles/panel = SubResource("StyleBoxFlat_dialog")
 layout_mode = 2
 theme_override_constants/separation = 0
 
-[node name="Caption" type="Label" parent="Center/Dialog/VBox"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.62, 0.88, 0.95, 0.75)
-theme_override_font_sizes/font_size = 14
-text = "ACCOUNT PROFILE"
-
-[node name="CaptionGap" type="Control" parent="Center/Dialog/VBox"]
-custom_minimum_size = Vector2(0, 22)
-layout_mode = 2
-mouse_filter = 2
-
 [node name="Identity" type="HBoxContainer" parent="Center/Dialog/VBox"]
 layout_mode = 2
 theme_override_constants/separation = 32
@@ -223,12 +209,6 @@ theme_override_fonts/font = SubResource("FontVariation_wide")
 theme_override_font_sizes/font_size = 36
 text = "Wanderer"
 text_overrun_behavior = 3
-
-[node name="Rule" type="Panel" parent="Center/Dialog/VBox/Identity/Info"]
-custom_minimum_size = Vector2(56, 3)
-layout_mode = 2
-size_flags_horizontal = 0
-theme_override_styles/panel = SubResource("StyleBoxFlat_rule")
 
 [node name="PlayerId" type="Label" parent="Center/Dialog/VBox/Identity/Info"]
 layout_mode = 2

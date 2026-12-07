@@ -1,4 +1,4 @@
-[gd_scene load_steps=16 format=3 uid="uid://7hb4g0gax2to"]
+[gd_scene load_steps=15 format=3 uid="uid://7hb4g0gax2to"]
 
 [ext_resource type="Script" uid="uid://csqy5xcmirdmg" path="res://Scripts/settings_menu.gd" id="1"]
 [ext_resource type="FontFile" uid="uid://djy2kn1f2i5ef" path="res://Resources/Copperplate.otf" id="2_gsc5x"]
@@ -34,9 +34,6 @@ content_margin_right = 48.0
 content_margin_bottom = 36.0
 shadow_color = Color(0, 0, 0, 0.45)
 shadow_size = 24
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_rule"]
-bg_color = Color(0.62, 0.88, 0.95, 0.8)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_divider"]
 bg_color = Color(0.62, 0.88, 0.95, 0.14)
@@ -183,14 +180,6 @@ layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 18
 
-[node name="Caption" type="Label" parent="Center/Dialog/VBox"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.62, 0.88, 0.95, 0.85)
-theme_override_fonts/font = SubResource("FontVariation_wide")
-theme_override_font_sizes/font_size = 16
-text = "SHIP SYSTEMS"
-horizontal_alignment = 1
-
 [node name="Title" type="Label" parent="Center/Dialog/VBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.96, 0.97, 1, 1)
@@ -198,13 +187,6 @@ theme_override_fonts/font = SubResource("FontVariation_spaced")
 theme_override_font_sizes/font_size = 44
 text = "SETTINGS"
 horizontal_alignment = 1
-
-[node name="Rule" type="Panel" parent="Center/Dialog/VBox"]
-custom_minimum_size = Vector2(72, 2)
-layout_mode = 2
-size_flags_horizontal = 4
-mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_rule")
 
 [node name="Gap" type="Control" parent="Center/Dialog/VBox"]
 custom_minimum_size = Vector2(0, 6)
