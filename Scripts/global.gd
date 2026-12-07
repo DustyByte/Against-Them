@@ -137,10 +137,11 @@ var WAVE_MANAGER: Node = null
 var TOTAL_ENEMY_KILLS: int = 0
 
 ## Descend mode, chosen on the Descend screen before the run starts.
-## Endless: no finish line, the only mode submitted to the leaderboards.
+## Endless: no finish line, submitted to the leaderboards (kills, wave, time).
 ## Standard: survive STANDARD_SECONDS to finish the descend.
 ## Quickplay: survive QUICKPLAY_SECONDS, with doubled EXP gain.
-## Waveless: no waves, enemies keep pouring in; no finish line, not ranked.
+## Waveless: no waves, enemies keep pouring in; no finish line, ranked on its
+## own leaderboard by survival time.
 ## (New modes go at the end, so the existing values never change.)
 enum GAME_MODE { ENDLESS, STANDARD, QUICKPLAY, WAVELESS }
 var gameMode: int = GAME_MODE.ENDLESS
@@ -159,9 +160,10 @@ func is_quickplay_mode() -> bool:
 func is_waveless_mode() -> bool:
 	return gameMode == GAME_MODE.WAVELESS
 
-## Only Endless descends are submitted to the leaderboards.
+## Endless and Waveless descends are submitted to the leaderboards (Waveless
+## to its own board only).
 func is_ranked_mode() -> bool:
-	return gameMode == GAME_MODE.ENDLESS
+	return gameMode == GAME_MODE.ENDLESS or gameMode == GAME_MODE.WAVELESS
 
 ## Seconds to survive to finish the run; 0 means no time limit (Endless, Waveless).
 func mode_survival_goal() -> float:

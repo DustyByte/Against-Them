@@ -49,9 +49,9 @@ var _modes: Dictionary = {
 		"bullets": [
 			"No waves, no breaks. They never stop coming.",
 			"The horde grows thicker and stronger the longer you last.",
-			"Results are not ranked on the leaderboard.",
+			"Ranked: your survival time is submitted to the Waveless leaderboard.",
 		],
-		"status": "WAVELESS  ·  NONSTOP  ·  NOT RANKED",
+		"status": "WAVELESS  ·  NONSTOP  ·  RANKED BY SURVIVAL TIME",
 	},
 }
 

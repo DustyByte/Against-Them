@@ -44,8 +44,12 @@ func set_stats(kills: int, wave: int, elapsed_seconds: float, goal_reached: bool
 		_count_up_echoes(earned)
 		_echoes_awarded = true
 		AchievementManager.register_run_completed()
-		# Only Endless descends enter the leaderboards; the other modes never do.
-		if global.is_ranked_mode():
+		# Endless descends enter the leaderboards, Waveless ones its own board
+		# (survival time); the other modes never do.
+		if global.is_waveless_mode():
+			var summary: Dictionary = AchievementManager.get_run_summary()
+			Leaderboards.submit_waveless_run({"seconds": summary.seconds, "kills": summary.kills})
+		elif global.is_ranked_mode():
 			Leaderboards.submit_run(AchievementManager.get_run_summary())
 
 

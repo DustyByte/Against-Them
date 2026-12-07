@@ -15,6 +15,7 @@ const BOARDS: Array[Dictionary] = [
 	{"id": "kills", "title": "ENEMIES SLAIN"},
 	{"id": "wave", "title": "HIGHEST WAVE"},
 	{"id": "time", "title": "LONGEST SURVIVAL", "time": true},
+	{"id": "waveless", "title": "WAVELESS", "time": true},   # Waveless runs' survival time
 ]
 
 const BOARDS_MAX_AGE_MSEC := 30_000
@@ -29,11 +30,21 @@ var _profiles: Dictionary = {}     # player id -> {"data": Dictionary, "at": mse
 signal _boards_finished
 
 
-## Sends a finished run: {"seconds", "wave", "kills", "bossKills"}.
+## Sends a finished Endless run: {"seconds", "wave", "kills", "bossKills"}.
 func submit_run(run: Dictionary) -> void:
+	_submit("/players/me/runs", run)
+
+
+## Sends a finished Waveless run: {"seconds", "kills"}. It only counts toward
+## the Waveless board (its survival time).
+func submit_waveless_run(run: Dictionary) -> void:
+	_submit("/players/me/waveless-runs", run)
+
+
+func _submit(path: String, run: Dictionary) -> void:
 	if not PlayerProfile.can_sync():
 		return
-	var res: Dictionary = await PlayerProfile.api(HTTPClient.METHOD_POST, "/players/me/runs", run)
+	var res: Dictionary = await PlayerProfile.api(HTTPClient.METHOD_POST, path, run)
 	if res.code == 200:
 		_boards_at = -BOARDS_MAX_AGE_MSEC     # the boards may have changed
 		_profiles.erase(PlayerProfile.player_id)
@@ -43,7 +54,7 @@ func submit_run(run: Dictionary) -> void:
 		push_warning("The server rejected this run: %s" % run)
 
 
-## All three boards: {"kills": [...], "wave": [...], "time": [...]}, best
+## Every board: {"kills": [...], "wave": [...], "time": [...], "waveless": [...]}, best
 ## first, each entry {"id", "name", "avatar", "value"}. Empty if unreachable.
 func get_boards() -> Dictionary:
 	if _boards_request_running:
