@@ -1,10 +1,15 @@
 extends PanelContainer
-## Shop card for Nova Charges: how many the player owns, the price in Echoes,
-## and Buy 1 / Buy 5. The Shop asks for confirmation (purchase_requested).
+## Shop card for a utility bought with Echoes (Nova Charge, Magnetar): how
+## many the player owns, the price, and Buy 1 / Buy 5. The Shop asks for
+## confirmation (purchase_requested). Set item_id before adding it to the
+## tree; its name, icon and description come from item_data.gd.
 
 signal purchase_requested(amount: int)
 
 const TAP_MAX_DRAG: float = 24.0
+const ItemData = preload("res://Scripts/item_data.gd")
+
+var item_id: String = "nova_charge"
 
 @onready var _owned_value: Label = $VBox/Top/Info/OwnedPill/HBox/Value
 @onready var _price_value: Label = $VBox/PriceRow/Value
@@ -15,20 +20,30 @@ var _press_position: Vector2
 
 
 func _ready() -> void:
-	_price_value.text = tr("%d ECHOES") % InventoryManager.NOVA_CHARGE_PRICE
+	var item: Dictionary = ItemData.get_item(item_id)
+	$VBox/Top/Info/NameLabel.text = String(item["name"]).to_upper()
+	$VBox/Description.text = item["description"]
+	$VBox/Top/IconFrame/Icon.texture = load(item["icon"])
+	_price_value.text = tr("%d ECHOES") % _price()
 	_wire(_buy1, 1)
 	_wire(_buy5, 5)
-	InventoryManager.nova_charges_changed.connect(func(_total: int): _refresh())
+	InventoryManager.utility_changed.connect(func(id: String, _total: int):
+		if id == item_id:
+			_refresh())
 	MetaProgression.echoes_changed.connect(func(_total: int): _refresh())
 	_refresh()
 
 
 func _refresh() -> void:
-	_owned_value.text = str(InventoryManager.nova_charges)
+	_owned_value.text = str(InventoryManager.get_item_amount(item_id))
 	# Dim what the player can't afford (tapping still opens the dialog, which
 	# says how many Echoes are missing).
-	_buy1.modulate.a = 1.0 if MetaProgression.echoes >= InventoryManager.NOVA_CHARGE_PRICE else 0.45
-	_buy5.modulate.a = 1.0 if MetaProgression.echoes >= InventoryManager.NOVA_CHARGE_PRICE * 5 else 0.45
+	_buy1.modulate.a = 1.0 if MetaProgression.echoes >= _price() else 0.45
+	_buy5.modulate.a = 1.0 if MetaProgression.echoes >= _price() * 5 else 0.45
+
+
+func _price() -> int:
+	return InventoryManager.utility_price(item_id)
 
 
 ## Taps only (a drag scrolls the grid).

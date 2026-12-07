@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 100 100">
+  <title>Magnetar</title>
+  <defs>
+    <radialGradient id="halo" cx="50" cy="50" r="48" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#B8FFE0" stop-opacity="0.55"/>
+      <stop offset="0.45" stop-color="#3FD6A0" stop-opacity="0.2"/>
+      <stop offset="1" stop-color="#1A8F7A" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="core" cx="47" cy="46" r="13" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="0.4" stop-color="#E6FFF4"/>
+      <stop offset="0.8" stop-color="#7DF2C2"/>
+      <stop offset="1" stop-color="#2BB58A"/>
+    </radialGradient>
+    <linearGradient id="beam" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#E6FFF4" stop-opacity="0"/>
+      <stop offset="1" stop-color="#E6FFF4" stop-opacity="0.9"/>
+    </linearGradient>
+  </defs>
+  <!-- glow -->
+  <circle cx="50" cy="50" r="48" fill="url(#halo)"/>
+  <!-- polar beams, tilted like the star's axis -->
+  <g transform="rotate(-22 50 50)">
+    <polygon points="50,3 53.5,38 46.5,38" fill="url(#beam)"/>
+    <polygon points="46.5,62 53.5,62 50,97" fill="#E6FFF4" fill-opacity="0.45"/>
+    <!-- field loops: dipole lines leaving one pole, closing at the other -->
+    <g fill="none" stroke-linecap="round">
+      <path d="M50 37 C18 22 18 78 50 63" stroke="#7DF2C2" stroke-width="2.4" stroke-opacity="0.9"/>
+      <path d="M50 37 C82 22 82 78 50 63" stroke="#7DF2C2" stroke-width="2.4" stroke-opacity="0.9"/>
+      <path d="M50 37 C5 10 5 90 50 63" stroke="#4FE0B0" stroke-width="1.8" stroke-opacity="0.6"/>
+      <path d="M50 37 C95 10 95 90 50 63" stroke="#4FE0B0" stroke-width="1.8" stroke-opacity="0.6"/>
+      <path d="M50 37 C32 30 32 70 50 63" stroke="#C9FFE9" stroke-width="1.4" stroke-opacity="0.75"/>
+      <path d="M50 37 C68 30 68 70 50 63" stroke="#C9FFE9" stroke-width="1.4" stroke-opacity="0.75"/>
+    </g>
+  </g>
+  <!-- EXP drops being pulled in -->
+  <g fill="#8FBC8F">
+    <rect x="13" y="58" width="6" height="6" transform="rotate(45 16 61)"/>
+    <rect x="80" y="30" width="6" height="6" transform="rotate(45 83 33)"/>
+  </g>
+  <rect x="76" y="70" width="6.5" height="6.5" fill="#8099FF" transform="rotate(45 79.25 73.25)"/>
+  <g stroke="#B8FFE0" stroke-width="1.6" stroke-linecap="round" stroke-opacity="0.7">
+    <line x1="20.5" y1="58.5" x2="29" y2="56"/>
+    <line x1="78.5" y1="35.5" x2="71" y2="39.5"/>
+    <line x1="75" y1="69" x2="68" y2="64"/>
+  </g>
+  <!-- the star -->
+  <circle cx="50" cy="50" r="14.5" fill="#05110D"/>
+  <circle cx="50" cy="50" r="13" fill="url(#core)"/>
+  <circle cx="50" cy="50" r="13" fill="none" stroke="#C9FFE9" stroke-opacity="0.9" stroke-width="1.2"/>
+  <circle cx="45.5" cy="45.5" r="3" fill="#FFFFFF"/>
+</svg>

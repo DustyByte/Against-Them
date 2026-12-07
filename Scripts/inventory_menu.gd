@@ -31,7 +31,7 @@ func _populate() -> void:
 	_build_items()
 	_build_skins()
 	InventoryManager.anchor_shards_changed.connect(func(_total: int): _build_items())
-	InventoryManager.nova_charges_changed.connect(func(_total: int): _build_items())
+	InventoryManager.utility_changed.connect(func(_id: String, _total: int): _build_items())
 	InventoryManager.skins_changed.connect(_build_skins)
 	InventoryManager.equipped_skin_changed.connect(func(_id: String): _refresh_skins())
 

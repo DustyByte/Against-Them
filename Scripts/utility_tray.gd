@@ -31,6 +31,8 @@ const FONT: FontFile = preload("res://Resources/Copperplate.otf")
 ## `radius` (world px) is drawn under the finger while dragging.
 var _all: Array[Dictionary] = [
 	{ "id": "nova_charge", "icon": preload("res://Assets/HUD Elements/nova_charge_icon.svg"), "radius": NovaCharge.RADIUS, "color": Color(1.0, 0.45, 0.32) },
+	# Pulls to Echo wherever it's dropped: no area to show.
+	{ "id": "magnetar", "icon": preload("res://Assets/HUD Elements/magnetar_icon.svg"), "radius": 0.0, "color": Magnetar.COLOR },
 ]
 ## The ones shown: those the player has at least one of (_refresh()).
 var _utilities: Array[Dictionary] = []
@@ -65,7 +67,7 @@ func _ready() -> void:
 	_slotBox = StyleBoxFlat.new()
 	_slotBox.set_border_width_all(1)
 	_slotBox.set_corner_radius_all(10)
-	InventoryManager.nova_charges_changed.connect(func(_total: int): _refresh())
+	InventoryManager.utility_changed.connect(func(_id: String, _total: int): _refresh())
 	_refresh()
 
 
@@ -213,9 +215,10 @@ func _draw_ghost(g: Control, u: Dictionary) -> void:
 	var r: float = u.radius * zoom
 	var c: Color = u.color
 	var a: float = 0.25 if over_tray else 1.0
-	g.draw_circle(p, r, Color(c, 0.07 * a))
-	g.draw_arc(p, r, 0.0, TAU, 96, Color(c, 0.75 * a), 2.5, true)
-	g.draw_arc(p, r - 7.0, 0.0, TAU, 96, Color(c, 0.2 * a), 1.5, true)
+	if r > 0.0:
+		g.draw_circle(p, r, Color(c, 0.07 * a))
+		g.draw_arc(p, r, 0.0, TAU, 96, Color(c, 0.75 * a), 2.5, true)
+		g.draw_arc(p, r - 7.0, 0.0, TAU, 96, Color(c, 0.2 * a), 1.5, true)
 	g.draw_circle(p, 5.0, Color(c, 0.9 * a))
 	var icon_size := Vector2(72.0, 72.0)
 	g.draw_texture_rect(u.icon, Rect2(p - Vector2(icon_size.x * 0.5, icon_size.y + 34.0), icon_size), false, Color(1, 1, 1, 0.95 * a))
@@ -231,6 +234,10 @@ func _drop(slot: int, screen_pos: Vector2) -> void:
 			var charge := NovaCharge.new()
 			charge.global_position = world_pos
 			global.WORLD.add_child(charge)
+		"magnetar":
+			if not InventoryManager.use_utility("magnetar"):
+				return
+			global.WORLD.add_child(Magnetar.new())
 	var id: String = u.id
 	_pulse[id] = 1.0
 	var tween := create_tween()

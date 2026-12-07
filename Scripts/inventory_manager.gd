@@ -1,10 +1,13 @@
 extends Node
 ## What the player owns from the Shop: Anchor Shards (plus the daily limit on
-## earning them through rewarded ads), Nova Charges (bought with Echoes, dropped
-## from the run HUD) and purchased skins. Saved to user://.
+## earning them through rewarded ads), utilities bought with Echoes and used
+## from the run HUD (Nova Charges, Magnetars) and purchased skins. Saved to
+## user://.
 
 signal anchor_shards_changed(total: int)
 signal nova_charges_changed(total: int)
+## Any utility's count changed (nova_charge, magnetar).
+signal utility_changed(item_id: String, total: int)
 signal daily_ads_changed(used: int, limit: int)
 signal skins_changed
 signal equipped_skin_changed(skin_id: String)
@@ -22,6 +25,9 @@ var anchor_shards: int = 0
 var nova_charges: int = 0
 ## Echoes for one Nova Charge in the Shop.
 const NOVA_CHARGE_PRICE: int = 50
+var magnetars: int = 0
+## Echoes for one Magnetar.
+const MAGNETAR_PRICE: int = 40
 var _ads_watched_today: int = 0
 var _ads_date: String = ""   # local date ("YYYY-MM-DD") the counter belongs to
 var _owned_skins: Array[String] = []
@@ -57,22 +63,59 @@ func use_anchor_shard() -> bool:
 
 ## Buys `amount` Nova Charges with Echoes. False if there aren't enough Echoes.
 func purchase_nova_charges(amount: int) -> bool:
-	if amount <= 0 or not MetaProgression.spend_echoes(NOVA_CHARGE_PRICE * amount):
-		return false
-	nova_charges += amount
-	_save()
-	nova_charges_changed.emit(nova_charges)
-	return true
+	return purchase_utility("nova_charge", amount)
 
 
 ## Uses one Nova Charge (dropped in a run). False if the player has none.
 func use_nova_charge() -> bool:
-	if nova_charges <= 0:
+	return use_utility("nova_charge")
+
+
+# --- Utilities (bought with Echoes, used in a run) ----------------------------
+
+## Echoes for one of a utility.
+func utility_price(item_id: String) -> int:
+	match item_id:
+		"nova_charge":
+			return NOVA_CHARGE_PRICE
+		"magnetar":
+			return MAGNETAR_PRICE
+	return 0
+
+
+## Buys `amount` of a utility with Echoes. False if there aren't enough.
+func purchase_utility(item_id: String, amount: int) -> bool:
+	var price: int = utility_price(item_id)
+	if amount <= 0 or price <= 0 or not MetaProgression.spend_echoes(price * amount):
 		return false
-	nova_charges -= 1
-	_save()
-	nova_charges_changed.emit(nova_charges)
+	_set_utility(item_id, get_item_amount(item_id) + amount)
 	return true
+
+
+## Uses one of a utility. False if the player has none.
+func use_utility(item_id: String) -> bool:
+	var have: int = get_item_amount(item_id)
+	if have <= 0 or utility_price(item_id) <= 0:
+		return false
+	_set_utility(item_id, have - 1)
+	return true
+
+
+func _set_utility(item_id: String, total: int) -> void:
+	match item_id:
+		"nova_charge":
+			nova_charges = total
+		"magnetar":
+			magnetars = total
+	_save()
+	_emit_utility(item_id)
+
+
+func _emit_utility(item_id: String) -> void:
+	var total: int = get_item_amount(item_id)
+	if item_id == "nova_charge":
+		nova_charges_changed.emit(total)
+	utility_changed.emit(item_id, total)
 
 
 # --- Skins --------------------------------------------------------------------
@@ -103,6 +146,8 @@ func get_item_amount(item_id: String) -> int:
 			return anchor_shards
 		"nova_charge":
 			return nova_charges
+		"magnetar":
+			return magnetars
 	return 0
 
 
@@ -177,6 +222,7 @@ func _roll_day_if_needed() -> void:
 func reload_from_disk() -> void:
 	anchor_shards = 0
 	nova_charges = 0
+	magnetars = 0
 	_ads_watched_today = 0
 	_ads_date = ""
 	_owned_skins.clear()
@@ -184,7 +230,8 @@ func reload_from_disk() -> void:
 	equipped_skin = "default"
 	_load()
 	anchor_shards_changed.emit(anchor_shards)
-	nova_charges_changed.emit(nova_charges)
+	_emit_utility("nova_charge")
+	_emit_utility("magnetar")
 	skins_changed.emit()
 	equipped_skin_changed.emit(equipped_skin)
 
@@ -194,12 +241,14 @@ func reload_from_disk() -> void:
 func reset_progress() -> void:
 	anchor_shards = 0
 	nova_charges = 0
+	magnetars = 0
 	_owned_skins.clear()
 	_skin_ads.clear()
 	equipped_skin = "default"
 	_save()
 	anchor_shards_changed.emit(anchor_shards)
-	nova_charges_changed.emit(nova_charges)
+	_emit_utility("nova_charge")
+	_emit_utility("magnetar")
 	skins_changed.emit()
 	equipped_skin_changed.emit(equipped_skin)
 
@@ -212,6 +261,7 @@ func _load() -> void:
 	if error == OK:
 		anchor_shards = maxi(int(save_file.get_value(SAVE_SECTION, "anchor_shards", 0)), 0)
 		nova_charges = maxi(int(save_file.get_value(SAVE_SECTION, "nova_charges", 0)), 0)
+		magnetars = maxi(int(save_file.get_value(SAVE_SECTION, "magnetars", 0)), 0)
 		_ads_watched_today = maxi(int(save_file.get_value(SAVE_SECTION, "ads_watched_today", 0)), 0)
 		_ads_date = str(save_file.get_value(SAVE_SECTION, "ads_date", ""))
 		for skin_id in save_file.get_value(SAVE_SECTION, "owned_skins", []):
@@ -233,6 +283,7 @@ func _save() -> void:
 	save_file.set_value(SAVE_SECTION, "version", SAVE_VERSION)
 	save_file.set_value(SAVE_SECTION, "anchor_shards", anchor_shards)
 	save_file.set_value(SAVE_SECTION, "nova_charges", nova_charges)
+	save_file.set_value(SAVE_SECTION, "magnetars", magnetars)
 	save_file.set_value(SAVE_SECTION, "ads_watched_today", _ads_watched_today)
 	save_file.set_value(SAVE_SECTION, "ads_date", _ads_date)
 	save_file.set_value(SAVE_SECTION, "owned_skins", _owned_skins)

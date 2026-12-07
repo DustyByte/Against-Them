@@ -1,9 +1,9 @@
 extends "res://Scripts/tabbed_screen.gd"
 ## Shop screen: skins (bought with Echoes or unlocked by watching ads), and
-## utilities (Anchor Shards from ads, Nova Charges for Echoes).
+## utilities (Anchor Shards from ads; Nova Charges and Magnetars for Echoes).
 
 const ANCHOR_SHARD_CARD: PackedScene = preload("res://Scenes/HUD/anchor_shard_card.tscn")
-const NOVA_CHARGE_CARD: PackedScene = preload("res://Scenes/HUD/nova_charge_card.tscn")
+const UTILITY_CARD: PackedScene = preload("res://Scenes/HUD/nova_charge_card.tscn")   # any utility bought with Echoes
 const SKIN_CARD: PackedScene = preload("res://Scenes/HUD/skin_card.tscn")
 const CONFIRM_SCENE: PackedScene = preload("res://Scenes/HUD/upgrade_confirm.tscn")
 const SkinData = preload("res://Scripts/skin_data.gd")
@@ -45,27 +45,37 @@ func _populate_skins() -> void:
 func _populate_utilities() -> void:
 	var grid: GridContainer = _grids["Utilities"]
 	grid.add_child(ANCHOR_SHARD_CARD.instantiate())
-	var nova := NOVA_CHARGE_CARD.instantiate()
-	grid.add_child(nova)
-	nova.purchase_requested.connect(_open_nova_purchase.bind(nova))
+	for id in ["nova_charge", "magnetar"]:
+		var card := UTILITY_CARD.instantiate()
+		card.item_id = id
+		grid.add_child(card)
+		card.purchase_requested.connect(_open_utility_purchase.bind(id, card))
 	_fill_last_row(grid)
 
 
-func _open_nova_purchase(amount: int, card: Control) -> void:
+## "Buy a X?" / "Buy %d Xs?" for each utility (keys in strings.csv).
+const PURCHASE_MESSAGES: Dictionary = {
+	"nova_charge": ["Nova Charge", "Buy a Nova Charge?", "Buy %d Nova Charges?"],
+	"magnetar": ["Magnetar", "Buy a Magnetar?", "Buy %d Magnetars?"],
+}
+
+
+func _open_utility_purchase(amount: int, id: String, card: Control) -> void:
 	if _overlay != null:
 		return
 	_play_ui_sfx()
 	var dialog := CONFIRM_SCENE.instantiate()
 	_show_overlay(dialog)
-	var message: String = tr("Buy a Nova Charge?") if amount == 1 else tr("Buy %d Nova Charges?") % amount
-	dialog.setup_with_message("Nova Charge", message, InventoryManager.NOVA_CHARGE_PRICE * amount, MetaProgression.echoes)
+	var texts: Array = PURCHASE_MESSAGES[id]
+	var message: String = tr(texts[1]) if amount == 1 else tr(texts[2]) % amount
+	dialog.setup_with_message(texts[0], message, InventoryManager.utility_price(id) * amount, MetaProgression.echoes)
 	dialog.cancelled.connect(func():
 		_play_ui_sfx()
 		_close_overlay()
 	)
 	dialog.confirmed.connect(func():
 		_play_ui_sfx()
-		if InventoryManager.purchase_nova_charges(amount):
+		if InventoryManager.purchase_utility(id, amount):
 			card.pulse_owned()
 		_close_overlay()
 	)

@@ -36,6 +36,12 @@ var _color: PackedColorArray = []
 var _cells: Dictionary = {}             # Vector2i -> Array of resting slots
 var _flying: PackedInt32Array = []      # slots being pulled towards the player
 var _flyAge: PackedFloat32Array = []    # seconds each slot has been flying (grows its tail)
+## Drops pulled by a Magnetar (magnetar.gd) come from anywhere on the field,
+## so they don't crawl in at the pickup speed: they accelerate at
+## MAGNET_ACCEL up to MAGNET_MAX_SPEED (a drop 4,000 px out arrives in ~2 s).
+var _magnet: PackedByteArray = []
+const MAGNET_ACCEL: float = 2600.0
+const MAGNET_MAX_SPEED: float = 3600.0
 var _trails: MultiMeshInstance2D = null
 var _trailRid: RID
 const TRAIL_LENGTH: float = 40.0        # px, once fully grown (was 30)
@@ -71,6 +77,7 @@ func _ready() -> void:
 	_amount.resize(_capacity)
 	_color.resize(_capacity)
 	_flyAge.resize(_capacity)
+	_magnet.resize(_capacity)
 	multimesh.instance_count = _capacity
 
 	# Initialise every slot through the same per-instance API used at runtime.
@@ -209,10 +216,13 @@ func update_pickup(target: Vector2, reach: float, speed: float, delta: float) ->
 			_flying.remove_at(i)
 		else:
 			var dir: Vector2 = p.direction_to(target)
-			p += dir * step
-			_pos[slot] = p
 			var age: float = _flyAge[slot] + delta
 			_flyAge[slot] = age
+			if _magnet[slot]:
+				p = p.move_toward(target, clampf(MAGNET_ACCEL * age, speed, MAGNET_MAX_SPEED) * delta)
+			else:
+				p = p.move_toward(target, step)
+			_pos[slot] = p
 			var grown: float = minf(age / TRAIL_GROW_TIME, 1.0)
 			var size: float = lerpf(1.0, FLYING_DROP_SCALE, grown)
 			RenderingServer.multimesh_instance_set_transform_2d(_rid, slot, Transform2D(DROP_ROTATION, Vector2(size, size), 0.0, p))
@@ -244,7 +254,43 @@ func _start_pulling(center: Vector2, radius: float) -> void:
 				_cells.erase(key)
 
 
+## A Magnetar's wave: every resting drop within `radius` of `center` starts
+## flying to the player, accelerating (see MAGNET_ACCEL). Looks at the
+## occupied cells only, so a field-wide radius costs no more than the drops.
+## Returns how many it caught.
+func pull_magnet(center: Vector2, radius: float) -> int:
+	var caught: int = 0
+	var radiusSq: float = radius * radius
+	var reachSq: float = (radius + CELL * 1.5) * (radius + CELL * 1.5)
+	for key: Vector2i in _cells.keys():
+		if (Vector2(key) * CELL + Vector2(CELL, CELL) * 0.5).distance_squared_to(center) > reachSq:
+			continue
+		var cell: Array = _cells[key]
+		for k in range(cell.size() - 1, -1, -1):
+			var slot: int = cell[k]
+			if _pos[slot].distance_squared_to(center) <= radiusSq:
+				_flying.append(slot)
+				_flyAge[slot] = 0.0
+				_magnet[slot] = 1
+				RenderingServer.multimesh_instance_set_color(_trailRid, slot, _color[slot])
+				cell.remove_at(k)
+				caught += 1
+		if cell.is_empty():
+			_cells.erase(key)
+	return caught
+
+
+## How far from `center` the farthest resting drop lies (0 if none).
+func farthest_resting(center: Vector2) -> float:
+	var far: float = 0.0
+	for key: Vector2i in _cells:
+		for slot: int in _cells[key]:
+			far = maxf(far, _pos[slot].distance_to(center))
+	return far
+
+
 func _release(slot: int) -> void:
+	_magnet[slot] = 0
 	RenderingServer.multimesh_instance_set_transform_2d(_rid, slot, HIDDEN)
 	RenderingServer.multimesh_instance_set_transform_2d(_trailRid, slot, HIDDEN)
 	_free.append(slot)
