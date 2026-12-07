@@ -1,69 +1,46 @@
-[gd_scene load_steps=12 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://Scripts/daily_reward_card.gd" id="1_card"]
 [ext_resource type="FontFile" uid="uid://djy2kn1f2i5ef" path="res://Resources/Copperplate.otf" id="2_font"]
 [ext_resource type="Script" path="res://Scripts/daily_reward_track.gd" id="3_track"]
 
-[sub_resource type="FontVariation" id="FontVariation_spaced"]
-base_font = ExtResource("2_font")
-spacing_glyph = 4
-
-[sub_resource type="FontVariation" id="FontVariation_wide"]
-base_font = ExtResource("2_font")
-spacing_glyph = 7
-
 [sub_resource type="Theme" id="Theme_card"]
-Label/colors/font_color = Color(0.8, 0.86, 0.92, 1)
+Label/colors/font_color = Color(0.86, 0.89, 0.93, 1)
 Label/font_sizes/font_size = 18
-Label/fonts/font = SubResource("FontVariation_spaced")
+Label/fonts/font = ExtResource("2_font")
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_dialog"]
-bg_color = Color(0.03, 0.04, 0.065, 0.95)
+bg_color = Color(0.055, 0.065, 0.09, 0.98)
 border_width_left = 1
-border_width_top = 3
+border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
-border_color = Color(0.62, 0.88, 0.95, 0.7)
-corner_radius_top_left = 12
-corner_radius_top_right = 12
-corner_radius_bottom_right = 12
-corner_radius_bottom_left = 12
-content_margin_left = 44.0
-content_margin_top = 32.0
-content_margin_right = 44.0
-content_margin_bottom = 34.0
-shadow_color = Color(0, 0, 0, 0.45)
-shadow_size = 24
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_rule"]
-bg_color = Color(0.62, 0.88, 0.95, 0.8)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_divider"]
-bg_color = Color(0.62, 0.88, 0.95, 0.14)
+border_color = Color(1, 1, 1, 0.08)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+content_margin_left = 34.0
+content_margin_top = 22.0
+content_margin_right = 34.0
+content_margin_bottom = 30.0
+shadow_color = Color(0, 0, 0, 0.5)
+shadow_size = 28
+shadow_offset = Vector2(0, 8)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_claim"]
-bg_color = Color(0.62, 0.88, 0.95, 0.16)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.62, 0.88, 0.95, 0.8)
-corner_radius_top_left = 8
-corner_radius_top_right = 8
-corner_radius_bottom_right = 8
-corner_radius_bottom_left = 8
+bg_color = Color(0.87, 0.73, 0.4, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_close"]
-bg_color = Color(0.62, 0.88, 0.95, 0.04)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.62, 0.88, 0.95, 0.3)
-corner_radius_top_left = 8
-corner_radius_top_right = 8
-corner_radius_bottom_right = 8
-corner_radius_bottom_left = 8
+bg_color = Color(1, 1, 1, 0.05)
+corner_radius_top_left = 22
+corner_radius_top_right = 22
+corner_radius_bottom_right = 22
+corner_radius_bottom_left = 22
 
 [node name="DailyRewardCard" type="Control"]
 layout_mode = 3
@@ -82,7 +59,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0, 0.01, 0.02, 0.6)
+color = Color(0, 0.01, 0.02, 0.65)
 
 [node name="Center" type="CenterContainer" parent="."]
 layout_mode = 1
@@ -94,7 +71,7 @@ grow_vertical = 2
 mouse_filter = 2
 
 [node name="Dialog" type="PanelContainer" parent="Center"]
-custom_minimum_size = Vector2(780, 0)
+custom_minimum_size = Vector2(900, 0)
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_dialog")
 
@@ -102,137 +79,79 @@ theme_override_styles/panel = SubResource("StyleBoxFlat_dialog")
 layout_mode = 2
 theme_override_constants/separation = 0
 
-[node name="Caption" type="Label" parent="Center/Dialog/VBox"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.62, 0.88, 0.95, 0.75)
-theme_override_font_sizes/font_size = 14
-text = "TRANSMISSION FROM EARTH"
-
-[node name="CaptionGap" type="Control" parent="Center/Dialog/VBox"]
-custom_minimum_size = Vector2(0, 20)
+[node name="Header" type="Control" parent="Center/Dialog/VBox"]
+custom_minimum_size = Vector2(0, 56)
 layout_mode = 2
 mouse_filter = 2
 
-[node name="Reward" type="Label" parent="Center/Dialog/VBox"]
-layout_mode = 2
-size_flags_horizontal = 0
-theme_override_colors/font_color = Color(0.96, 0.98, 1, 1)
-theme_override_fonts/font = SubResource("FontVariation_wide")
-theme_override_font_sizes/font_size = 36
-text = "+20 ECHOES"
+[node name="Title" type="Label" parent="Center/Dialog/VBox/Header"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(0.97, 0.97, 0.98, 1)
+theme_override_font_sizes/font_size = 38
+text = "Daily Reward"
+horizontal_alignment = 1
+vertical_alignment = 1
 
-[node name="ShardsGap" type="Control" parent="Center/Dialog/VBox"]
-custom_minimum_size = Vector2(0, 16)
-layout_mode = 2
-mouse_filter = 2
-
-[node name="Shards" type="Label" parent="Center/Dialog/VBox"]
-layout_mode = 2
-size_flags_horizontal = 0
-theme_override_colors/font_color = Color(0.8, 0.62, 1, 1)
-theme_override_fonts/font = SubResource("FontVariation_wide")
-theme_override_font_sizes/font_size = 22
-text = "+1 ANCHOR SHARD"
-
-[node name="RuleGap" type="Control" parent="Center/Dialog/VBox"]
-custom_minimum_size = Vector2(0, 10)
-layout_mode = 2
-mouse_filter = 2
-
-[node name="Rule" type="Panel" parent="Center/Dialog/VBox"]
-custom_minimum_size = Vector2(56, 3)
-layout_mode = 2
-size_flags_horizontal = 0
-theme_override_styles/panel = SubResource("StyleBoxFlat_rule")
-
-[node name="HintGap" type="Control" parent="Center/Dialog/VBox"]
-custom_minimum_size = Vector2(0, 10)
-layout_mode = 2
-mouse_filter = 2
-
-[node name="Hint" type="Label" parent="Center/Dialog/VBox"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.55, 0.7, 0.78, 0.95)
-theme_override_font_sizes/font_size = 15
-text = "DAY 1 OF 7"
+[node name="CloseButton" type="Panel" parent="Center/Dialog/VBox/Header"]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -44.0
+offset_top = 6.0
+offset_right = 4.0
+offset_bottom = 54.0
+grow_horizontal = 0
+theme_override_styles/panel = SubResource("StyleBoxFlat_close")
 
 [node name="TrackGap" type="Control" parent="Center/Dialog/VBox"]
-custom_minimum_size = Vector2(0, 26)
+custom_minimum_size = Vector2(0, 22)
 layout_mode = 2
 mouse_filter = 2
 
 [node name="Track" type="Control" parent="Center/Dialog/VBox"]
-custom_minimum_size = Vector2(0, 132)
+custom_minimum_size = Vector2(0, 186)
 layout_mode = 2
 mouse_filter = 2
 script = ExtResource("3_track")
 
-[node name="DividerGap" type="Control" parent="Center/Dialog/VBox"]
-custom_minimum_size = Vector2(0, 16)
+[node name="NoteGap" type="Control" parent="Center/Dialog/VBox"]
+custom_minimum_size = Vector2(0, 18)
 layout_mode = 2
 mouse_filter = 2
 
-[node name="Divider" type="Panel" parent="Center/Dialog/VBox"]
-custom_minimum_size = Vector2(0, 1)
+[node name="Note" type="Label" parent="Center/Dialog/VBox"]
 layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_divider")
-
-[node name="StatusGap" type="Control" parent="Center/Dialog/VBox"]
-custom_minimum_size = Vector2(0, 14)
-layout_mode = 2
-mouse_filter = 2
-
-[node name="Status" type="Label" parent="Center/Dialog/VBox"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.55, 0.7, 0.78, 0.8)
-theme_override_font_sizes/font_size = 13
-text = "MISSED DAYS NEVER RESET YOUR TRACK"
+theme_override_colors/font_color = Color(0.62, 0.67, 0.73, 1)
+theme_override_font_sizes/font_size = 16
+text = "Missing a day won't reset your progress."
 horizontal_alignment = 1
 
-[node name="ButtonsGap" type="Control" parent="Center/Dialog/VBox"]
-custom_minimum_size = Vector2(0, 26)
+[node name="ClaimGap" type="Control" parent="Center/Dialog/VBox"]
+custom_minimum_size = Vector2(0, 20)
 layout_mode = 2
 mouse_filter = 2
 
-[node name="Buttons" type="HBoxContainer" parent="Center/Dialog/VBox"]
+[node name="ClaimButton" type="Panel" parent="Center/Dialog/VBox"]
+custom_minimum_size = Vector2(380, 64)
 layout_mode = 2
-theme_override_constants/separation = 14
-
-[node name="CloseButton" type="Panel" parent="Center/Dialog/VBox/Buttons"]
-custom_minimum_size = Vector2(0, 62)
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_styles/panel = SubResource("StyleBoxFlat_close")
-
-[node name="Label" type="Label" parent="Center/Dialog/VBox/Buttons/CloseButton"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-theme_override_colors/font_color = Color(0.7, 0.8, 0.86, 1)
-theme_override_font_sizes/font_size = 20
-text = "CLOSE"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="ClaimButton" type="Panel" parent="Center/Dialog/VBox/Buttons"]
-custom_minimum_size = Vector2(0, 62)
-layout_mode = 2
-size_flags_horizontal = 3
-size_flags_stretch_ratio = 1.8
+size_flags_horizontal = 4
 theme_override_styles/panel = SubResource("StyleBoxFlat_claim")
 
-[node name="Label" type="Label" parent="Center/Dialog/VBox/Buttons/ClaimButton"]
+[node name="Label" type="Label" parent="Center/Dialog/VBox/ClaimButton"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_colors/font_color = Color(0.96, 0.97, 1, 1)
-theme_override_font_sizes/font_size = 22
-text = "RECEIVE"
+theme_override_colors/font_color = Color(0.1, 0.08, 0.04, 1)
+theme_override_font_sizes/font_size = 26
+text = "Claim"
 horizontal_alignment = 1
 vertical_alignment = 1
