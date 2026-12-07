@@ -38,9 +38,12 @@ const MAX_HITS_PER_FRAME: int = 30
 
 const SHADER: Shader = preload("res://Shaders/nova_charge.gdshader")
 const GROUND_SHADER: Shader = preload("res://Shaders/nova_ground.gdshader")
-const ARM_SOUND: AudioStream = preload("res://Assets/SFX/QuckZap.wav")
-const BLAST_SOUND: AudioStream = preload("res://Assets/SFX/GravityBombImpact.wav")
-const BLAST_SOUND_2: AudioStream = preload("res://Assets/SFX/GranularExplosion.wav")
+# Synthesised for it: the fuse (light swelling, wind
+# sucked in; exactly ARM_TIME long), the blast (ground breaking apart, reality
+# cracking) and the aftermath (crackling, burning away; started with the blast).
+const ARM_SOUND: AudioStream = preload("res://Assets/SFX/NovaFuse.wav")
+const BLAST_SOUND: AudioStream = preload("res://Assets/SFX/NovaBlast.wav")
+const AFTERMATH_SOUND: AudioStream = preload("res://Assets/SFX/NovaAftermath.wav")
 
 const NOISE_SIZE: int = 512
 static var _noise: Array[Texture2D] = []
@@ -119,7 +122,7 @@ func _ready() -> void:
 	_groundMat = _add_layer(GROUND_SHADER, -2, GROUND_EDGE, blastSeed)
 	set_process(false)
 
-	global.WORLD.audio_2d_play(ARM_SOUND, global_position, "game_world", 0.8)
+	global.WORLD.audio_2d_play(ARM_SOUND, global_position, "game_world")
 	var tween := create_tween()
 	tween.tween_method(func(v: float):
 		_set_both("arm", v)
@@ -188,8 +191,10 @@ func _detonate() -> void:
 
 	global.WORLD.explosionPool.play(center, true)
 	global.activeCamera.shake(24.0)
-	global.WORLD.audio_2d_play(BLAST_SOUND, center, "game_world", 0.7)
-	global.WORLD.audio_2d_play(BLAST_SOUND_2, center, "game_world", 0.85)
+	global.WORLD.audio_2d_play(BLAST_SOUND, center, "game_world")
+	# Starts silent and swells in as the blast's fire dies (it's timed for
+	# that inside the file), so starting both together keeps them in sync.
+	global.WORLD.audio_2d_play(AFTERMATH_SOUND, center, "game_world")
 	global.vibrate_handheld(220, 0.6)
 
 
