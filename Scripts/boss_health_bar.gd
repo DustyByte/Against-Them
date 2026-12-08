@@ -9,7 +9,8 @@ extends Node2D
 
 const WIDTH: float = 160.0
 const HEIGHT: float = 14.0
-## Local Y above each enemy's origin, where its artwork tops out.
+## Y above each enemy's origin where its artwork tops out, at full size
+## (scaled by global.ENEMY_SIZE).
 const Y_OFFSETS: Dictionary = {
 	1: -78.0,    # enemy_1: tentacles + head
 	4: -125.0,   # enemy_4: head sits higher
@@ -46,7 +47,7 @@ static func attach(target: CharacterBody2D) -> void:
 	var bar := BossHealthBar.new()
 	bar.enemy = target
 	bar.max_hp = maxf(target.stats.hp, 1.0)
-	bar.y_offset = float(Y_OFFSETS.get(target.ENEMY_TYPE, DEFAULT_Y_OFFSET))
+	bar.y_offset = float(Y_OFFSETS.get(target.ENEMY_TYPE, DEFAULT_Y_OFFSET)) * global.ENEMY_SIZE
 	bar.position = target.global_position + Vector2(0.0, bar.y_offset)
 	bar.z_index = 50
 	bar.process_mode = Node.PROCESS_MODE_ALWAYS

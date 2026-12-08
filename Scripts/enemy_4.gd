@@ -35,7 +35,7 @@ var bossWave: int = 0
 var followSpeed : float = 100.0 * global.ENEMY_SPEED_MULTIPLIER
 ## Size EnemyCrowd keeps around this enemy (its collision circle). 0 once it
 ## stops taking up room (dying, shrinking into a black hole).
-var crowdRadius: float = 34.0
+var crowdRadius: float = 34.0 * global.ENEMY_SIZE
 ## Set by EnemyCrowd when a boulder is in its way: the corner to head for, how
 ## much to turn that way (0 = straight at Echo) and which way round it goes.
 var avoidCorner: Vector2 = Vector2.ZERO
@@ -221,6 +221,7 @@ func _physics_process(delta: float) -> void:
 
 
 func _ready() -> void:
+	scale = Vector2.ONE * global.ENEMY_SIZE
 	# Start the body bob (enemy.gdshader) in step with this enemy's hops, which
 	# start now (time = 0).
 	avatarWrapper.modulate.r = fposmod(-global.WORLD.enemyAnimTime / HOP_TIME, 1.0)

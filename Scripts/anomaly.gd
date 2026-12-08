@@ -44,7 +44,7 @@ func on_hit_connect(body: Node2D) -> void:
 	body.set_process(false)
 	var shrinkTween: Tween = get_tree().create_tween()
 	var method: Callable = func(value: float):
-		body.scale = Vector2.ONE * curve.sample(value)
+		body.scale = Vector2.ONE * global.ENEMY_SIZE * curve.sample(value)
 		body.global_position = body.global_position.move_toward(global_position, 10.0)
 	shrinkTween.tween_method(method,
 		0.0, 0.75, 0.15

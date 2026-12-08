@@ -177,7 +177,7 @@ func _spawn_drop(at: Vector2, velocity: Vector2) -> void:
 		_live -= 1
 	_live += 1
 	_spawn_time[slot] = _now
-	var offset := Vector2.from_angle(randf() * TAU) * DROP_SPREAD * sqrt(randf())
+	var offset := Vector2.from_angle(randf() * TAU) * DROP_SPREAD * global.ENEMY_SIZE * sqrt(randf())
 	RenderingServer.multimesh_instance_set_transform_2d(_rid, slot, Transform2D(0.0, at + offset))
 	RenderingServer.multimesh_instance_set_color(_rid, slot, DROP_COLOR)
 	RenderingServer.multimesh_instance_set_custom_data(_rid, slot,

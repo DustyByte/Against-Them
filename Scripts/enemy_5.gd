@@ -48,7 +48,7 @@ var asBoss: bool = false
 var bossWave: int = 0
 var followSpeed: float = 112.0 * global.ENEMY_SPEED_MULTIPLIER
 ## Size EnemyCrowd keeps around this enemy. 0 once it stops taking up room.
-var crowdRadius: float = 34.0
+var crowdRadius: float = 34.0 * global.ENEMY_SIZE
 ## Set by EnemyCrowd when a boulder is in its way (it flies over them).
 var avoidCorner: Vector2 = Vector2.ZERO
 var avoidWeight: float = 0.0
@@ -240,6 +240,7 @@ func _throw() -> void:
 
 
 func _ready() -> void:
+	scale = Vector2.ONE * global.ENEMY_SIZE
 	_bodyRest = body.position
 	_wingFrontRestY = wingFront.position.y
 	_wingBackRestY = wingBack.position.y

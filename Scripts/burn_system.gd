@@ -183,7 +183,7 @@ func _spawn_flame(at: Vector2) -> void:
 		_live -= 1
 	_live += 1
 	_spawn_time[slot] = _now
-	var offset := Vector2.from_angle(randf() * TAU) * FLAME_SPREAD * sqrt(randf())
+	var offset := Vector2.from_angle(randf() * TAU) * FLAME_SPREAD * global.ENEMY_SIZE * sqrt(randf())
 	RenderingServer.multimesh_instance_set_transform_2d(_rid, slot, Transform2D(0.0, at + offset))
 	RenderingServer.multimesh_instance_set_custom_data(_rid, slot, Color(randf(), _flame_clock,
 		randf_range(FLAME_SIZE_MIN, FLAME_SIZE_MAX), randf_range(FLAME_ANGLE_MIN, FLAME_ANGLE_MAX)))

@@ -8,7 +8,7 @@ var asBoss: bool = false
 var followSpeed: float = 180.0 * global.ENEMY_SPEED_MULTIPLIER
 ## Size EnemyCrowd keeps around this enemy (its collision circle). 0 once it
 ## stops taking up room (exploded, shrinking into a black hole).
-var crowdRadius: float = 35.0
+var crowdRadius: float = 35.0 * global.ENEMY_SIZE
 ## Set by EnemyCrowd when a boulder is in its way: the corner to head for, how
 ## much to turn that way (0 = straight at Echo) and which way round it goes.
 var avoidCorner: Vector2 = Vector2.ZERO
@@ -93,7 +93,11 @@ func explodeand_die(body: CharacterBody2D = null) -> void: # body here is always
 	global.WORLD.audio_2d_play(global.ENEMY_DEATH_STREAM_03, global_position, "game_world", randf_range(1.55, 1.8))
 	
 	await get_tree().create_timer(0.1).timeout
-	
+	# The area only lists enemies after physics has run with its new mask;
+	# on a slow frame the timer can end before that.
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+
 	if body:
 		body.get_knocked_back(global_position.direction_to(body.global_position), 100.0)
 		body.get_hit(stats.damage)
@@ -102,7 +106,8 @@ func explodeand_die(body: CharacterBody2D = null) -> void: # body here is always
 	AchievementManager.begin_explosion()
 	for attackable in attackables:
 		attackable.get_knocked_back(global_position.direction_to(attackable.global_position), 100.0)
-		attackable.get_hit(stats.damage)
+		# Kills any enemy caught in it, bosses too: it takes all its health.
+		attackable.get_hit(maxf(attackable.stats.hp, stats.damage))
 	AchievementManager.end_explosion()
 	
 	drop_exp()
@@ -136,7 +141,9 @@ func _physics_process(delta: float) -> void:
 
 
 func _ready() -> void:
+	scale = Vector2.ONE * global.ENEMY_SIZE
 	# This enemy's place in its walk cycle (enemy.gdshader animates the legs).
 	avatarWrapper.modulate.r = randf()
+	rangeArea.scale = Vector2.ONE / global.ENEMY_SIZE   # the blast keeps its full reach
 	rangeArea.body_entered.connect(explodeand_die)
 	global.WORLD.enemyCrowd.add(self)

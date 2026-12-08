@@ -182,11 +182,14 @@ func mode_exp_multiplier() -> float:
 var RUN_REVIVES: int = 0
 const MAX_REVIVES_PER_RUN: int = 2
 ## Scales every enemy's chase speed (their speeds relative to each other stay
-## the same). At 2.08, enemy 1 runs about 312 px/s: barely faster than Echo's
-## 300, so it creeps up on a fleeing player.
-const ENEMY_SPEED_MULTIPLIER: float = 1.5
+## the same). At 1.2, enemy 1 runs 180 px/s.
+const ENEMY_SPEED_MULTIPLIER: float = 1.2
 
-const DAMAGE_TEXT_OFFSET: Vector2 = Vector2(40.0, -40.0)
+## Every enemy's size: each sets its root scale to this in _ready, and
+## anything that sets an enemy's scale outright multiplies by it.
+const ENEMY_SIZE: float = 0.7
+
+const DAMAGE_TEXT_OFFSET: Vector2 = Vector2(40.0, -40.0) * ENEMY_SIZE
 func add_damage_text(globalPosEnemy: Vector2, damage: float, damageType: int, isCrit: bool = false) -> void:
 	WORLD.damageNumbers.add(globalPosEnemy + DAMAGE_TEXT_OFFSET, damage, damageType, isCrit)
 

@@ -11,7 +11,7 @@ var bossWave: int = 0
 var followSpeed: float = 150.0 * global.ENEMY_SPEED_MULTIPLIER
 ## Size EnemyCrowd keeps around this enemy (its collision circle). 0 once it
 ## stops taking up room (dying, shrinking into a black hole).
-var crowdRadius: float = 45.0
+var crowdRadius: float = 45.0 * global.ENEMY_SIZE
 ## Set by EnemyCrowd when a boulder is in its way: the corner to head for, how
 ## much to turn that way (0 = straight at Echo) and which way round it goes.
 var avoidCorner: Vector2 = Vector2.ZERO
@@ -41,7 +41,7 @@ func twitch() -> void:
 
 	twitchTween = create_tween()
 	var method: Callable = func(val: float):
-		scale = Vector2.ONE * twitchCurve.sample_baked(val)
+		scale = Vector2.ONE * global.ENEMY_SIZE * twitchCurve.sample_baked(val)
 	twitchTween.tween_method(method, 0.0, 0.32, 0.075)
 
 
@@ -123,7 +123,7 @@ func shrinkand_die(anomaly: Node2D) -> void:
 	var shrinkTween: Tween = create_tween()
 
 	shrinkTween.tween_method(func(value: float):
-		scale = Vector2.ONE * curve.sample(value)
+		scale = Vector2.ONE * global.ENEMY_SIZE * curve.sample(value)
 		global_position = global_position.move_toward(anomaly.global_position, 10),
 		0.0, 0.75, 0.15
 	)
@@ -159,6 +159,7 @@ func _physics_process(delta: float) -> void:
 
 
 func _ready() -> void:
+	scale = Vector2.ONE * global.ENEMY_SIZE
 	# This enemy's place in the body bob cycle (enemy.gdshader).
 	avatarWrapper.modulate.r = randf()
 	if asBoss:
