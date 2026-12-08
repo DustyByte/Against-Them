@@ -31,7 +31,7 @@ const INTRO_STAGGER: float = 0.06
 
 ## Claimed Echoes: an Echoes icon pops up where the amount was shown, speeds
 ## into the counter, and the counter counts up when it lands (collect_echoes).
-const ECHO_ICON: Texture2D = preload("res://Assets/HUD Elements/echoe_icon.svg")
+const ECHO_ICON: Texture2D = preload("res://Assets/HUD Elements/echoe_icon.png")
 const FLY_ICON_SIZE: float = 60.0
 const FLY_POP_TIME: float = 0.22
 const FLY_HOLD_TIME: float = 0.12

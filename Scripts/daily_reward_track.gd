@@ -10,7 +10,7 @@ const GOLD := Color(0.87, 0.73, 0.4)          # the Echoes icon's gold
 const SHARD := Color(0.8, 0.64, 1.0)
 const TEXT := Color(0.95, 0.96, 0.98)
 const MUTED := Color(0.6, 0.65, 0.71)
-const ECHO_ICON: Texture2D = preload("res://Assets/HUD Elements/echoe_icon.svg")
+const ECHO_ICON: Texture2D = preload("res://Assets/HUD Elements/echoe_icon.png")
 const SHARD_ICON: Texture2D = preload("res://Assets/HUD Elements/anchor_shard_icon.svg")
 const GAP: float = 10.0
 const BIG_WIDTH: float = 1.7                  # day 7's width, in ordinary tiles
@@ -82,7 +82,9 @@ func _draw() -> void:
 		# The Echoes: icon and amount.
 		var icon: float = 58.0 if big else 44.0
 		var icon_c := Vector2(c.x, r.position.y + 72.0)
-		draw_texture_rect(ECHO_ICON, Rect2(icon_c - Vector2.ONE * icon * 0.5, Vector2.ONE * icon), false, Color(1, 1, 1, fade))
+		var t: Vector2 = ECHO_ICON.get_size()
+		var icon_box: Vector2 = t * (icon / maxf(t.x, t.y))   # fits the square, keeps its shape
+		draw_texture_rect(ECHO_ICON, Rect2(icon_c - icon_box * 0.5, icon_box), false, Color(1, 1, 1, fade))
 		var amount: String = str(MetaProgression.DAILY_REWARDS[i])
 		_text(font, amount, Vector2(c.x, icon_c.y + icon * 0.5 + 28.0), 26 if big else 22, Color(TEXT, fade))
 

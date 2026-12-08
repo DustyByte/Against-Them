@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://Scripts/skin_card.gd" id="1_card"]
 [ext_resource type="FontFile" uid="uid://djy2kn1f2i5ef" path="res://Resources/Copperplate.otf" id="2_font"]
-[ext_resource type="Texture2D" path="res://Assets/HUD Elements/echoe_icon.svg" id="3_echoe"]
+[ext_resource type="Texture2D" path="res://Assets/HUD Elements/echoe_icon.png" id="3_echoe"]
 
 [sub_resource type="FontVariation" id="FontVariation_spaced"]
 base_font = ExtResource("2_font")

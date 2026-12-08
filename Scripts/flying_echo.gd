@@ -35,6 +35,14 @@ func _draw() -> void:
 	for i in n:   # oldest (faintest) first
 		var s: float = _trail_scale[i] * icon_size
 		var alpha: float = TRAIL_ALPHA * float(i + 1) / float(n + 1)
-		draw_texture_rect(texture, Rect2(_trail[i] - Vector2.ONE * s * 0.5, Vector2.ONE * s), false, Color(1, 1, 1, alpha))
+		var tb: Vector2 = _fit(s)
+		draw_texture_rect(texture, Rect2(_trail[i] - tb * 0.5, tb), false, Color(1, 1, 1, alpha))
 	var size: float = icon_scale * icon_size
-	draw_texture_rect(texture, Rect2(centre - Vector2.ONE * size * 0.5, Vector2.ONE * size), false)
+	var box: Vector2 = _fit(size)
+	draw_texture_rect(texture, Rect2(centre - box * 0.5, box), false)
+
+
+## The texture's size scaled to fit a square of side s (keeping its shape).
+func _fit(s: float) -> Vector2:
+	var t: Vector2 = texture.get_size()
+	return t * (s / maxf(t.x, t.y))

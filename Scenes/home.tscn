@@ -8,7 +8,7 @@
 [ext_resource type="Shader" path="res://Shaders/space_backdrop.gdshader" id="7_bg"]
 [ext_resource type="Shader" path="res://Shaders/planet_shade.gdshader" id="8_planet"]
 [ext_resource type="Script" path="res://Scripts/home_orbit.gd" id="9_orbit"]
-[ext_resource type="Texture2D" path="res://Assets/HUD Elements/echoe_icon.svg" id="10_echoe"]
+[ext_resource type="Texture2D" path="res://Assets/HUD Elements/echoe_icon.png" id="10_echoe"]
 [ext_resource type="Texture2D" path="res://Assets/HUD Elements/discord_icon.svg" id="11_discord"]
 [ext_resource type="Script" path="res://Scripts/avatar_portrait.gd" id="12_avatar"]
 [ext_resource type="Texture2D" path="res://Assets/HUD Elements/leaderboard_icon.svg" id="13_leaderboard"]
