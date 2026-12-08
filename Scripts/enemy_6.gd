@@ -106,8 +106,12 @@ func explodeand_die(body: CharacterBody2D = null) -> void: # body here is always
 	AchievementManager.begin_explosion()
 	for attackable in attackables:
 		attackable.get_knocked_back(global_position.direction_to(attackable.global_position), 100.0)
-		# Kills any enemy caught in it, bosses too: it takes all its health.
-		attackable.get_hit(maxf(attackable.stats.hp, stats.damage))
+		# Kills any ordinary enemy caught in it (takes all its health); a boss
+		# only takes what Echo would.
+		if attackable.get("asBoss") == true:
+			attackable.get_hit(stats.damage)
+		else:
+			attackable.get_hit(maxf(attackable.stats.hp, stats.damage))
 	AchievementManager.end_explosion()
 	
 	drop_exp()
