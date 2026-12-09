@@ -85,10 +85,10 @@ const DROP_TYPES_RATE: Dictionary = {
 ## comes in that mode ("waveless_from", seconds into the run).
 const ENEMY_TYPES: Array[Dictionary] = [
 	{ "scene": preload("res://Scenes/Enemies/enemy_1.tscn"), "from_wave": 1, "waveless_from": 0.0, "weight": 100.0 },
-	{ "scene": preload("res://Scenes/Enemies/enemy_3.tscn"), "from_wave": 6, "waveless_from": 150.0, "weight": 60.0 },   # worm
-	{ "scene": preload("res://Scenes/Enemies/enemy_4.tscn"), "from_wave": 8, "waveless_from": 240.0, "weight": 60.0 },
-	{ "scene": preload("res://Scenes/Enemies/enemy_7.tscn"), "from_wave": 14, "waveless_from": 420.0, "weight": 30.0 },
-	{ "scene": preload("res://Scenes/Enemies/enemy_5.tscn"), "from_wave": 20, "waveless_from": 720.0, "weight": 30.0 },   # bat flyer
+	{ "scene": preload("res://Scenes/Enemies/enemy_3.tscn"), "from_wave": 8, "waveless_from": 180.0, "weight": 60.0 },   # worm
+	{ "scene": preload("res://Scenes/Enemies/enemy_4.tscn"), "from_wave": 13, "waveless_from": 300.0, "weight": 60.0 },
+	{ "scene": preload("res://Scenes/Enemies/enemy_7.tscn"), "from_wave": 18, "waveless_from": 510.0, "weight": 30.0 },
+	{ "scene": preload("res://Scenes/Enemies/enemy_5.tscn"), "from_wave": 23, "waveless_from": 780.0, "weight": 30.0 },   # bat flyer
 	{ "scene": preload("res://Scenes/Enemies/enemy_6.tscn"), "from_wave": 4, "waveless_from": 90.0, "share": 0.2 },   # explodes, hurting other enemies too
 ]
 const ENEMY_TYPE_RAMP_WAVES: int = 8
