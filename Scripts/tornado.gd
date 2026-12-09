@@ -30,6 +30,7 @@ func respawn() -> void:
 	time = 0.0
 	global_position = playerGlobalPosition
 	visible = true
+	set_deferred(&"monitoring", true)
 	particles.lifetime = 1.9
 	particles.emitting = true
 	
@@ -41,7 +42,10 @@ func respawn() -> void:
 	set_process(true)
 
 
+## Between passes the storm is gone: hidden, still, and its hit area off, so
+## nothing walking through the spot where it vanished gets hit.
 func deactivate() -> void:
+	set_deferred(&"monitoring", false)
 	visible = false
 	particles.emitting = false
 	particles.lifetime = 0.01

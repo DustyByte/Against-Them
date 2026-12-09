@@ -47,7 +47,9 @@ grow_vertical = 2
 mouse_filter = 2
 
 [node name="Hint" type="Label" parent="Veil/HintCenter"]
+custom_minimum_size = Vector2(1120, 0)
 layout_mode = 2
 text = "Collect exp drops to level up."
 label_settings = SubResource("LabelSettings_hint")
 horizontal_alignment = 1
+autowrap_mode = 3

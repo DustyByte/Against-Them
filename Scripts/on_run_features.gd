@@ -1,11 +1,8 @@
-static var lightningBP: PackedScene = global.FREQUENT_EFFECTS_BLUEPRINTS.LIGHTNING_BLUEPRINT
 static var freezeBP: PackedScene = global.FREQUENT_EFFECTS_BLUEPRINTS.FREEZE
 
 
 ## `source` credits kills for achievements: Lightning Strike / Hexa Snail by default.
 static func lightning_strike(target: CharacterBody2D, damage: float, toChainAmount: int = 0, source: StringName = &"lightning") -> void:
-	var worldAddChild: Callable = global.WORLD.add_child
-	var lightning: Lightning = lightningBP.instantiate()
 	var targetGlobalPosition: Vector2 = target.global_position
 	var playerActiveModifiers: Dictionary = global.PLAYER.stats.activeModifiers
 	var playerHasOverload: bool = playerActiveModifiers.has('overload')
@@ -16,8 +13,7 @@ static func lightning_strike(target: CharacterBody2D, damage: float, toChainAmou
 	if playerHasOverload:
 		overloadDamageMultiplier = playerActiveModifiers.overloadMultiplier
 	
-	lightning.global_position = targetGlobalPosition
-	worldAddChild.call_deferred(lightning)
+	Lightning.strike(targetGlobalPosition)
 	
 	AchievementManager.hit(target, damage, source)
 	global.add_damage_text(targetGlobalPosition, damage, 1)
@@ -46,10 +42,7 @@ static func lightning_strike(target: CharacterBody2D, damage: float, toChainAmou
 			
 			damage *= playerActiveModifiers.lightningStats.chainDamageRetention
 			var nextEnemyGlobalPosition: Vector2 = nextEnemy.global_position
-			lightning = lightningBP.instantiate()
-			lightning.setup_as_chain(prevEnemyGlobalPosition, i)
-			lightning.global_position = nextEnemyGlobalPosition
-			worldAddChild.call_deferred(lightning)
+			Lightning.chain(prevEnemyGlobalPosition, nextEnemyGlobalPosition, i)
 			
 			AchievementManager.hit(nextEnemy, damage, source)
 			global.add_damage_text(nextEnemyGlobalPosition, damage, 1)

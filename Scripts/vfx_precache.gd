@@ -36,7 +36,6 @@ const WARM_SCENES: Array[String] = [
 	"res://Scenes/Effects/explosion_particles.tscn",
 	"res://Scenes/Effects/freeze.tscn",
 	"res://Scenes/Effects/lightning.tscn",
-	"res://Scenes/Effects/lightning_particles.tscn",
 	"res://Scenes/Effects/particles_throw.tscn",
 	"res://Scenes/Weapons/rupture_ammo.tscn",
 	"res://Scenes/Weapons/torcher_ammo.tscn",
@@ -78,6 +77,7 @@ const WARM_SHADERS: Array[String] = [
 ## compiles separately from sprites: each is drawn on a one-instance MultiMesh.
 const WARM_MULTIMESH_SHADERS: Array[String] = [
 	"res://Shaders/ice_dust.gdshader",   # frozen-shatter dust (frozen_shatter.gd)
+	"res://Shaders/lightning_sparks.gdshader",   # lightning sparks (lightning_sparks.gd)
 ]
 const NEXT_SCENE: String = "res://Scenes/home.tscn"
 

@@ -23,6 +23,9 @@ var enemyCrowd: EnemyCrowd = null
 var bleedSystem: BleedSystem = null
 ## Every burn and its flames (on_run_features.burn_inflict).
 var burnSystem: BurnSystem = null
+## Every lightning spark (lightning_effect.gd flashes), and the idle bolts.
+var lightningSparks: LightningSparks = null
+var lightningPool: Array[Lightning] = []
 ## Explosion bursts (and enemy 6's glow), reused instead of made per blast.
 var explosionPool: ExplosionPool = null
 ## elapsedTime from which the next enemy 4 may leap. One leap at a time across
@@ -52,6 +55,9 @@ func _init() -> void:
 	burnSystem = BurnSystem.new()
 	burnSystem.name = "BurnSystem"
 	add_child(burnSystem)
+	lightningSparks = LightningSparks.new()
+	lightningSparks.name = "LightningSparks"
+	add_child(lightningSparks)
 	explosionPool = ExplosionPool.new()
 	explosionPool.name = "ExplosionPool"
 	add_child(explosionPool)
