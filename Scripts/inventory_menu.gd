@@ -15,7 +15,7 @@ const VIOLET := Color(0.78, 0.64, 0.98)
 
 
 func _tab_names() -> Array[String]:
-	return ["Items", "Skins", "Weapons"]
+	return ["Weapons", "Skins", "Items"]   # the first opens with the screen
 
 func _translate_tab_names() -> bool:
 	return false   # ITEMS, SKINS and WEAPONS stay English in every language
