@@ -11,8 +11,8 @@ const ITEMS: Array[Dictionary] = [
 	{
 		"id": "nova_charge",
 		"name": "Nova Charge",
-		"description": "Drag it onto the field during a run: a blast that hits everything in a wide area for huge damage.",
-		"icon": "res://Assets/HUD Elements/nova_charge_icon.svg",
+		"description": "Wipes out everything inside a wide area.",
+		"icon": "res://Assets/Weapons/Nova Charge/HighRes.png",
 	},
 	{
 		"id": "magnetar",

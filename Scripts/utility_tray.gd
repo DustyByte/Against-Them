@@ -30,7 +30,7 @@ const FONT: FontFile = preload("res://Resources/Copperplate.otf")
 ## Every utility, in tray order. Counts come from InventoryManager by id;
 ## `radius` (world px) is drawn under the finger while dragging.
 var _all: Array[Dictionary] = [
-	{ "id": "nova_charge", "icon": preload("res://Assets/HUD Elements/nova_charge_icon.svg"), "radius": NovaCharge.RADIUS, "color": Color(1.0, 0.45, 0.32) },
+	{ "id": "nova_charge", "icon": preload("res://Assets/Weapons/Nova Charge/HighRes.png"), "radius": NovaCharge.RADIUS, "color": Color(1.0, 0.45, 0.32) },
 	# Pulls to Echo wherever it's dropped: no area to show.
 	{ "id": "magnetar", "icon": preload("res://Assets/HUD Elements/magnetar_icon.svg"), "radius": 0.0, "color": Magnetar.COLOR },
 ]
@@ -218,6 +218,7 @@ func _draw_ghost(g: Control, u: Dictionary) -> void:
 		g.draw_arc(p, r - 7.0, 0.0, TAU, 96, Color(c, 0.2 * a), 1.5, true)
 	g.draw_circle(p, 5.0, Color(c, 0.9 * a))
 	var icon_size := Vector2(72.0, 72.0)
+	icon_size = _fit(u.icon, icon_size.x)
 	g.draw_texture_rect(u.icon, Rect2(p - Vector2(icon_size.x * 0.5, icon_size.y + 34.0), icon_size), false, Color(1, 1, 1, 0.95 * a))
 
 
@@ -260,7 +261,9 @@ func _draw() -> void:
 		var dim: float = 1.0 if count > 0 else 0.3
 		if lifted:
 			dim *= 0.35
-		var icon_r: Rect2 = r.grow(-10.0 + 4.0 * pop)
+		var icon_box: Rect2 = r.grow(-10.0 + 4.0 * pop)
+		var icon_fit: Vector2 = _fit(u.icon, icon_box.size.x)
+		var icon_r := Rect2(icon_box.get_center() - icon_fit * 0.5, icon_fit)
 		draw_texture_rect(u.icon, icon_r, false, Color(1, 1, 1, dim))
 		# Count, bottom right of the slot.
 		var text: String = "x%d" % count
@@ -269,3 +272,9 @@ func _draw() -> void:
 		var tp := Vector2(r.end.x - tw - 8.0, r.end.y - 8.0)
 		draw_string_outline(FONT, tp, text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, 6, Color(0.03, 0.06, 0.1, 0.6))
 		draw_string(FONT, tp, text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Color(0.93, 0.96, 1.0, dim if count > 0 else 0.5))
+
+
+## The texture's size scaled to fit a square of side `side`, keeping its shape.
+func _fit(tex: Texture2D, side: float) -> Vector2:
+	var t: Vector2 = tex.get_size()
+	return t * (side / maxf(t.x, t.y))

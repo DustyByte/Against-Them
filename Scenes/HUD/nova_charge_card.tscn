@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://Scripts/nova_charge_card.gd" id="1_card"]
 [ext_resource type="FontFile" uid="uid://djy2kn1f2i5ef" path="res://Resources/Copperplate.otf" id="2_font"]
-[ext_resource type="Texture2D" path="res://Assets/HUD Elements/nova_charge_icon.svg" id="3_icon"]
+[ext_resource type="Texture2D" path="res://Assets/Weapons/Nova Charge/HighRes.png" id="3_icon"]
 
 [sub_resource type="FontVariation" id="FontVariation_spaced"]
 base_font = ExtResource("2_font")
@@ -171,7 +171,7 @@ custom_minimum_size = Vector2(0, 52)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.72, 0.8, 0.88, 0.85)
 theme_override_font_sizes/font_size = 16
-text = "Drag it onto the field during a run: a blast that hits everything in a wide area for huge damage."
+text = "Wipes out everything inside a wide area."
 autowrap_mode = 3
 
 [node name="Spacer" type="Control" parent="VBox"]
