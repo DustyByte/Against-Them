@@ -1,29 +1,36 @@
 extends "res://Scripts/tabbed_screen.gd"
-## Shop screen: skins (bought with Echoes or unlocked by watching ads), and
-## utilities (Anchor Shards from ads; Nova Charges and Magnetars for Echoes).
+## Shop screen: skins (bought with Echoes or unlocked by watching ads),
+## weapons (bought with Echoes) and utilities (Anchor Shards from ads; Nova Charges and Magnetars for Echoes).
 
 const ANCHOR_SHARD_CARD: PackedScene = preload("res://Scenes/HUD/anchor_shard_card.tscn")
 const UTILITY_CARD: PackedScene = preload("res://Scenes/HUD/nova_charge_card.tscn")   # any utility bought with Echoes
 const SKIN_CARD: PackedScene = preload("res://Scenes/HUD/skin_card.tscn")
 const CONFIRM_SCENE: PackedScene = preload("res://Scenes/HUD/purchase_confirm.tscn")
+const WEAPON_CARD: PackedScene = preload("res://Scenes/HUD/weapon_card.tscn")
 const SkinData = preload("res://Scripts/skin_data.gd")
+const WeaponData = preload("res://Scripts/weapon_data.gd")
 
 var _skin_cards: Array = []
+var _weapon_cards: Array = []
 
 
 ## Add a name here to get a new tab and page.
 func _tab_names() -> Array[String]:
-	return ["Skins", "Utilities"]   # the first opens with the shop
+	return ["Skins", "Weapons", "Utilities"]   # the first opens with the shop
 
 func _translate_tab_names() -> bool:
-	return false   # SKINS and UTILITIES stay English in every language
+	return false   # SKINS, WEAPONS and UTILITIES stay English in every language
 
 
 func _populate() -> void:
 	_populate_skins()
+	_populate_weapons()
 	_populate_utilities()
-	MetaProgression.echoes_changed.connect(func(_total: int): _refresh_skin_cards())
+	MetaProgression.echoes_changed.connect(func(_total: int):
+		_refresh_skin_cards()
+		_refresh_weapon_cards())
 	InventoryManager.skins_changed.connect(_refresh_skin_cards)
+	InventoryManager.weapons_changed.connect(_refresh_weapon_cards)
 
 
 func _populate_skins() -> void:
@@ -40,6 +47,44 @@ func _populate_skins() -> void:
 				card.watch_ad())
 		_skin_cards.append(card)
 	_fill_last_row(grid)
+
+
+func _populate_weapons() -> void:
+	var grid: GridContainer = _grids["Weapons"]
+	for weapon: Dictionary in WeaponData.WEAPONS:
+		var card := WEAPON_CARD.instantiate()
+		grid.add_child(card)
+		card.setup(weapon)
+		card.purchase_tapped.connect(_open_weapon_purchase)
+		_weapon_cards.append(card)
+	_fill_last_row(grid)
+
+
+func _refresh_weapon_cards() -> void:
+	for card in _weapon_cards:
+		card.refresh()
+
+
+func _open_weapon_purchase(weapon_id: String) -> void:
+	if _overlay != null or InventoryManager.owns_weapon(weapon_id):
+		return
+	_play_ui_sfx()
+	var weapon: Dictionary = WeaponData.get_weapon(weapon_id)
+	var dialog := CONFIRM_SCENE.instantiate()
+	_show_overlay(dialog)
+	dialog.setup_with_message(weapon["name"], "Unlock this weapon for Echo?", weapon["price"], MetaProgression.echoes)
+	dialog.cancelled.connect(func():
+		_play_ui_sfx()
+		_close_overlay()
+	)
+	dialog.confirmed.connect(func():
+		_play_ui_sfx()
+		if InventoryManager.purchase_weapon(weapon_id):
+			for card in _weapon_cards:
+				if card.weapon_id == weapon_id:
+					card.pulse_owned()
+		_close_overlay()
+	)
 
 
 func _populate_utilities() -> void:

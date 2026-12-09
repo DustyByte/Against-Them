@@ -1,8 +1,8 @@
 extends Node
 ## What the player owns from the Shop: Anchor Shards (plus the daily limit on
 ## earning them through rewarded ads), utilities bought with Echoes and used
-## from the run HUD (Nova Charges, Magnetars) and purchased skins. Saved to
-## user://.
+## from the run HUD (Nova Charges, Magnetars), purchased skins and weapons,
+## and the equipped skin and weapon. Saved to user://.
 
 signal anchor_shards_changed(total: int)
 signal nova_charges_changed(total: int)
@@ -12,6 +12,10 @@ signal daily_ads_changed(used: int, limit: int)
 signal skins_changed
 signal equipped_skin_changed(skin_id: String)
 signal skin_ads_changed(skin_id: String, watched: int)
+signal weapons_changed
+signal equipped_weapon_changed(weapon_id: String)
+
+const WeaponData = preload("res://Scripts/weapon_data.gd")
 
 const SAVE_PATH: String = "user://inventory.cfg"
 const SAVE_SECTION: String = "inventory"
@@ -33,10 +37,14 @@ var _ads_date: String = ""   # local date ("YYYY-MM-DD") the counter belongs to
 var _owned_skins: Array[String] = []
 var _skin_ads: Dictionary = {}   # skin id -> rewarded ads watched toward unlocking it
 var equipped_skin: String = "default"
+var _owned_weapons: Array[String] = []   # bought ones; starters are always owned
+## The weapon carried into a run.
+var equipped_weapon: String = WeaponData.DEFAULT_WEAPON
 
 
 func _ready() -> void:
 	_load()
+	AchievementManager.register_weapons_bought(_owned_weapons.size())
 
 
 # --- Anchor Shards ------------------------------------------------------------
@@ -137,6 +145,44 @@ func equip_skin(skin_id: String) -> void:
 	equipped_skin_changed.emit(skin_id)
 
 
+# --- Weapons ------------------------------------------------------------------
+
+func owns_weapon(weapon_id: String) -> bool:
+	return WeaponData.is_starter(weapon_id) or weapon_id in _owned_weapons
+
+
+## Every weapon the player owns (starters included), in Shop order.
+func owned_weapons() -> Array[String]:
+	var ids: Array[String] = []
+	for weapon: Dictionary in WeaponData.WEAPONS:
+		if owns_weapon(weapon["id"]):
+			ids.append(weapon["id"])
+	return ids
+
+
+## Spends Echoes and unlocks the weapon. False if already owned, unknown or
+## the player can't afford it.
+func purchase_weapon(weapon_id: String) -> bool:
+	var weapon: Dictionary = WeaponData.get_weapon(weapon_id)
+	if weapon.is_empty() or owns_weapon(weapon_id):
+		return false
+	if not MetaProgression.spend_echoes(int(weapon["price"])):
+		return false
+	_owned_weapons.append(weapon_id)
+	_save()
+	weapons_changed.emit()
+	AchievementManager.register_weapons_bought(_owned_weapons.size())
+	return true
+
+
+func equip_weapon(weapon_id: String) -> void:
+	if not owns_weapon(weapon_id) or weapon_id == equipped_weapon:
+		return
+	equipped_weapon = weapon_id
+	_save()
+	equipped_weapon_changed.emit(weapon_id)
+
+
 # --- Items --------------------------------------------------------------------
 
 ## How many of an item (see item_data.gd) the player has.
@@ -228,12 +274,17 @@ func reload_from_disk() -> void:
 	_owned_skins.clear()
 	_skin_ads.clear()
 	equipped_skin = "default"
+	_owned_weapons.clear()
+	equipped_weapon = WeaponData.DEFAULT_WEAPON
 	_load()
+	AchievementManager.register_weapons_bought(_owned_weapons.size())
 	anchor_shards_changed.emit(anchor_shards)
 	_emit_utility("nova_charge")
 	_emit_utility("magnetar")
 	skins_changed.emit()
 	equipped_skin_changed.emit(equipped_skin)
+	weapons_changed.emit()
+	equipped_weapon_changed.emit(equipped_weapon)
 
 
 ## Empties the inventory (used when the account is deleted). The daily ad
@@ -245,12 +296,16 @@ func reset_progress() -> void:
 	_owned_skins.clear()
 	_skin_ads.clear()
 	equipped_skin = "default"
+	_owned_weapons.clear()
+	equipped_weapon = WeaponData.DEFAULT_WEAPON
 	_save()
 	anchor_shards_changed.emit(anchor_shards)
 	_emit_utility("nova_charge")
 	_emit_utility("magnetar")
 	skins_changed.emit()
 	equipped_skin_changed.emit(equipped_skin)
+	weapons_changed.emit()
+	equipped_weapon_changed.emit(equipped_weapon)
 
 
 # --- Saving -------------------------------------------------------------------
@@ -273,6 +328,12 @@ func _load() -> void:
 		equipped_skin = str(save_file.get_value(SAVE_SECTION, "equipped_skin", "default"))
 		if not owns_skin(equipped_skin):
 			equipped_skin = "default"
+		for weapon_id in save_file.get_value(SAVE_SECTION, "owned_weapons", []):
+			if not WeaponData.get_weapon(str(weapon_id)).is_empty():
+				_owned_weapons.append(str(weapon_id))
+		equipped_weapon = str(save_file.get_value(SAVE_SECTION, "equipped_weapon", WeaponData.DEFAULT_WEAPON))
+		if not owns_weapon(equipped_weapon):
+			equipped_weapon = WeaponData.DEFAULT_WEAPON
 	elif error != ERR_FILE_NOT_FOUND:
 		push_warning("Could not load inventory save: %s" % error_string(error))
 	_roll_day_if_needed()
@@ -289,6 +350,8 @@ func _save() -> void:
 	save_file.set_value(SAVE_SECTION, "owned_skins", _owned_skins)
 	save_file.set_value(SAVE_SECTION, "equipped_skin", equipped_skin)
 	save_file.set_value(SAVE_SECTION, "skin_ads", _skin_ads)
+	save_file.set_value(SAVE_SECTION, "owned_weapons", _owned_weapons)
+	save_file.set_value(SAVE_SECTION, "equipped_weapon", equipped_weapon)
 	var error: Error = save_file.save(SAVE_PATH)
 	if error != OK:
 		push_error("Could not save inventory: %s" % error_string(error))

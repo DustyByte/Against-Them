@@ -2,7 +2,8 @@ extends Control
 
 ## Descend screen: a full screen opened from Home (like Shop), with
 ## the planet still in view on the right. Tabs across the top pick the mode;
-## below them the mode's rules. Home owns the descend animation; this screen only reports the choice
+## below them the mode's rules, and a reminder that the weapon carried is the
+## one equipped in the Inventory. Home owns the descend animation; this screen only reports the choice
 ## (modeSelected) or that the player backed out (returnPressed).
 
 signal returnPressed

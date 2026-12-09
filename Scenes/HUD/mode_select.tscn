@@ -1,4 +1,4 @@
-[gd_scene load_steps=16 format=3 uid="uid://crcdpywmbmtcd"]
+[gd_scene load_steps=17 format=3 uid="uid://crcdpywmbmtcd"]
 
 [ext_resource type="Script" uid="uid://caqw4wekmdran" path="res://Scripts/mode_select.gd" id="1_script"]
 [ext_resource type="FontFile" uid="uid://djy2kn1f2i5ef" path="res://Resources/Copperplate.otf" id="2_font"]
@@ -45,6 +45,12 @@ line_spacing = 1.3
 font = SubResource("FontVariation_spaced")
 font_size = 17
 font_color = Color(0.72, 0.8, 0.88, 1)
+
+[sub_resource type="LabelSettings" id="LabelSettings_note"]
+line_spacing = 1.3
+font = SubResource("FontVariation_spaced")
+font_size = 15
+font_color = Color(0.62, 0.72, 0.8, 0.75)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_back"]
 bg_color = Color(0, 0, 0, 0)
@@ -244,7 +250,7 @@ layout_mode = 2
 mouse_filter = 2
 
 [node name="Info" type="VBoxContainer" parent="Column"]
-custom_minimum_size = Vector2(0, 224)
+custom_minimum_size = Vector2(0, 206)
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 20
@@ -348,8 +354,14 @@ text = "Info"
 label_settings = SubResource("LabelSettings_body")
 autowrap_mode = 3
 
+[node name="Note" type="Label" parent="Column"]
+layout_mode = 2
+text = "Equip your desired weapon from inventory before descending."
+label_settings = SubResource("LabelSettings_note")
+autowrap_mode = 3
+
 [node name="ActionsGap" type="Control" parent="Column"]
-custom_minimum_size = Vector2(0, 44)
+custom_minimum_size = Vector2(0, 30)
 layout_mode = 2
 mouse_filter = 2
 

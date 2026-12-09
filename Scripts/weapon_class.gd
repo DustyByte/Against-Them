@@ -9,12 +9,10 @@ var isReloading: bool = false
 var reloadedTime: float = 0.0
 var ammoRemaining: int = -1
 var cdRemainig: float = 0.0
-var isCurrentlySelected: bool = false
 var reloadProgressBar: ProgressBarCustom = null
 var ammoBP: PackedScene = null
 var barrel: Node2D = null
 var gunHolder: CharacterBody2D = null
-var selfRefHangerCard: HangerWeaponCard = null
 ## Auto reload: a weapon that hasn't fired for AUTO_RELOAD_IDLE seconds (and
 ## isn't full) starts its normal reload - also while it's holstered after a
 ## swap. It doesn't count as emptying the magazine, so it doesn't set off
@@ -35,12 +33,6 @@ func setup(weaponStats: Dictionary, ammoScenePath: String) -> void:
 	ammoBP = load(ammoScenePath)
 	barrel = $Barrel
 	gunHolder = $"../../.."
-	
-	selfRefHangerCard = load("res://Scenes/HUD/hanger_weapon_card.tscn").instantiate()
-	global.ON_RUN_WEAPON_HANGER.add_child(selfRefHangerCard)
-	selfRefHangerCard.set_weapon_ref(self)
-	selfRefHangerCard.set_avatar(load(get_meta('hanger_use_avatar_path')))
-	selfRefHangerCard.set_ammo_count(ammoRemaining)
 
 
 func shoot_bullet_only(gunHoldersKnockBackIntensityBuff: float = 0,  gunHoldersDamageBuff: float = 0, towards: Vector2 = currentlyPointingTowards) -> int:
@@ -49,7 +41,6 @@ func shoot_bullet_only(gunHoldersKnockBackIntensityBuff: float = 0,  gunHoldersD
 	global.WORLD.add_child.call_deferred(ammo)
 	
 	ammoRemaining -= 1
-	selfRefHangerCard.set_ammo_count(ammoRemaining)
 	_sinceShot = 0.0
 	
 	cdRemainig = stats.cd
@@ -57,14 +48,22 @@ func shoot_bullet_only(gunHoldersKnockBackIntensityBuff: float = 0,  gunHoldersD
 	return ammoRemaining
 
 
-func get_selected() -> void:
-	isCurrentlySelected = true
-	selfRefHangerCard.switch_state_selected()
+const FALLBACK_ACCENT := Color(0.62, 0.88, 0.95)
 
 
-func get_deselected() -> void:
-	isCurrentlySelected = false
-	selfRefHangerCard.switch_state_deselected()
+## The weapon's color for the fire button: the pastel circle behind its
+## hanger picture, made more saturated so the glow reads. Read once a run.
+func accent() -> Color:
+	var tex: Texture2D = load(get_meta(&"hanger_use_avatar_path", "")) if has_meta(&"hanger_use_avatar_path") else null
+	var img: Image = tex.get_image() if tex else null
+	if img == null:
+		return FALLBACK_ACCENT
+	if img.is_compressed():
+		img.decompress()
+	var c: Color = img.get_pixel(int(img.get_width() * 0.5), int(img.get_height() * 0.12))
+	if c.a < 0.5:
+		return FALLBACK_ACCENT
+	return Color.from_hsv(c.h, clampf(c.s * 2.2, 0.35, 0.75), clampf(c.v * 1.05, 0.8, 1.0))
 
 
 func update_direction(aimDirection: Vector2) -> void:
@@ -92,14 +91,11 @@ func add_ammo(amount: int) -> int:
 	ammoRemaining += added
 	if isReloading:
 		cancel_reload()
-	else:
-		selfRefHangerCard.set_ammo_count(ammoRemaining)
 	return added
 
 
 func reload() -> void:
 	isReloading = true
-	selfRefHangerCard.switch_state_reload()
 
 
 ## Stops a reload partway (the player fired with bullets still in the mag):
@@ -107,8 +103,6 @@ func reload() -> void:
 func cancel_reload() -> void:
 	isReloading = false
 	reloadedTime = 0.0
-	selfRefHangerCard.switch_state_ammo()
-	selfRefHangerCard.set_ammo_count(ammoRemaining)
 
 
 func project_self_to_reload_bar() -> void:
@@ -124,17 +118,14 @@ func _process(delta: float) -> void:
 			global.PLAYERS_WEAPON_SYSTEM.update_weapon_state_indicator()
 	if isReloading:
 		reloadedTime += delta
-		selfRefHangerCard.set_reload_bar_values(reloadedTime, stats.reloadTime)
 		
 		if reloadedTime >= stats.reloadTime:
 			ammoRemaining = stats.maxAmmo
 			isReloading = false
-			selfRefHangerCard.switch_state_ammo()
-			selfRefHangerCard.set_ammo_count(ammoRemaining)
 			reloadedTime = 0.0
 			global.PLAYERS_WEAPON_SYSTEM.update_weapon_state_indicator()
 		
-		elif isCurrentlySelected:
+		else:
 			project_self_to_reload_bar()
 	
 	cdRemainig = cdRemainig-delta if cdRemainig > 0 else 0.0

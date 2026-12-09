@@ -59,6 +59,10 @@ func _ready() -> void:
 	
 	wrapper.material = global.FREEZE_SHADER_MATERIAL
 	actualSpeed = parent.followSpeed
+	# Stunned (Surge): its own speed is held by the stun, which ends here.
+	if parent.marks.has("stun"):
+		actualSpeed = parent.marks.stun.speed
+		global.WORLD.stunSystem.release(parent, false)
 	parent.followSpeed = 0.0
 	
 	m = parent.marks

@@ -251,7 +251,6 @@ Kill 100 enemies with Silver Storm,Kill 100 enemies with Silver Storm,Silver Sto
 Kill 100 enemies with Torcher,Kill 100 enemies with Torcher,Torcherで敵を100体倒す
 Kill 100 enemies with Wisp,Kill 100 enemies with Wisp,Wispで敵を100体倒す
 Kill 100 enemies with bleed,Kill 100 enemies with bleed,出血で敵を100体倒す
-Kill 100 enemies with both weapons in one run,Kill 100 enemies with both weapons in one run,1回のランで両方の武器でそれぞれ敵を100体倒す
 "Kill 100,000 enemies","Kill 100,000 enemies","敵を100,000体倒す"
 "Kill 100,000 enemies with Rupture","Kill 100,000 enemies with Rupture","Ruptureで敵を100,000体倒す"
 "Kill 100,000 enemies with Torcher","Kill 100,000 enemies with Torcher","Torcherで敵を100,000体倒す"
@@ -278,7 +277,6 @@ Kill 50 enemies within 1 second,Kill 50 enemies within 1 second,1秒以内に敵
 Kill 500 bosses,Kill 500 bosses,ボスを500体倒す
 Kill 500 enemies in one run,Kill 500 enemies in one run,1回のランで敵を500体倒す
 Kill 500 enemies with Retribution,Kill 500 enemies with Retribution,Retributionで敵を500体倒す
-Kill 500 enemies with both weapons in one run,Kill 500 enemies with both weapons in one run,1回のランで両方の武器でそれぞれ敵を500体倒す
 Kill a boss with a summon,Kill a boss with a summon,召喚でボスを倒す
 Kill a boss within 10 seconds of it spawning,Kill a boss within 10 seconds of it spawning,出現から10秒以内にボスを倒す
 Kill a boss without taking damage,Kill a boss without taking damage,ダメージを受けずにボスを倒す
@@ -374,12 +372,10 @@ Reach wave 150 without using a revive,Reach wave 150 without using a revive,復�
 Reach wave 20 without picking any summon,Reach wave 20 without picking any summon,召喚を選ばずにウェーブ20に到達する
 Reach wave 25,Reach wave 25,ウェーブ25に到達する
 Reach wave 25 without picking Life or Regen,Reach wave 25 without picking Life or Regen,LifeもRegenも選ばずにウェーブ25に到達する
-Reach wave 30 with only one weapon,Reach wave 30 with only one weapon,武器1つだけでウェーブ30に到達する
 Reach wave 40 without picking any summon,Reach wave 40 without picking any summon,召喚を選ばずにウェーブ40に到達する
 Reach wave 5,Reach wave 5,ウェーブ5に到達する
 Reach wave 50,Reach wave 50,ウェーブ50に到達する
 Reach wave 50 without picking Life or Regen,Reach wave 50 without picking Life or Regen,LifeもRegenも選ばずにウェーブ50に到達する
-Reach wave 60 with only one weapon,Reach wave 60 with only one weapon,武器1つだけでウェーブ60に到達する
 Reach wave 75,Reach wave 75,ウェーブ75に到達する
 Reaper’s Rebate,Reaper’s Rebate,Reaper’s Rebate
 Recall Dagger,Recall Dagger,Recall Dagger
@@ -566,3 +562,18 @@ Next reward in %dh %02dm,Next reward in %dh %02dm,次の報酬まで %d時間%02
 Claim,Claim,受け取る
 +50% weapon damage and +50% knockback.,+50% weapon damage and +50% knockback.,武器ダメージ+50%、ノックバック+50%。
 Gather Echoes,Gather Echoes,Echoesを集める
+Unlock this weapon for Echo?,Unlock this weapon for Echo?,Echoのこの武器を解放しますか？
+"Fires fast, hard-hitting rounds.","Fires fast, hard-hitting rounds.",速く重い弾を撃ち出す。
+Sprays fire that burns and pushes enemies back.,Sprays fire that burns and pushes enemies back.,炎を放ち、敵を燃やして押し返す。
+"Shoots a shockwave that stuns, damages and pushes enemies back.","Shoots a shockwave that stuns, damages and pushes enemies back.",衝撃波を放ち、敵をスタンさせ、ダメージを与えて押し返す。
+Equip your desired weapon from inventory before descending.,Equip your desired weapon from inventory before descending.,降下する前に、所持品から使いたい武器を装備しましょう。
+Buy 1 weapon,Buy 1 weapon,武器を1つ購入する
+Kill 100 enemies with Surge,Kill 100 enemies with Surge,Surgeで敵を100体倒す
+"Kill 1,000 enemies with Surge","Kill 1,000 enemies with Surge","Surgeで敵を1,000体倒す"
+"Kill 10,000 enemies with Surge","Kill 10,000 enemies with Surge","Surgeで敵を10,000体倒す"
+"Kill 100,000 enemies with Surge","Kill 100,000 enemies with Surge","Surgeで敵を100,000体倒す"
+Stun 15 enemies with a single shockwave,Stun 15 enemies with a single shockwave,1発の衝撃波で敵を15体スタンさせる
+"Stun 1,000 enemies","Stun 1,000 enemies","敵を1,000体スタンさせる"
+"Stun 10,000 enemies","Stun 10,000 enemies","敵を10,000体スタンさせる"
+Kill 100 stunned enemies in one run,Kill 100 stunned enemies in one run,1回の降下でスタン中の敵を100体倒す
+Reach wave 15 with Surge without being touched by an enemy,Reach wave 15 with Surge without being touched by an enemy,Surgeで敵に一度も触れられずにウェーブ15に到達する

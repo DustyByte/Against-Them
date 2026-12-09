@@ -71,13 +71,14 @@ const WARM_SHADERS: Array[String] = [
 	"res://Shaders/Skins/skin_voidwalker.gdshader",
 	"res://Shaders/nova_charge.gdshader",   # Nova Charge (nova_charge.gd): ~150 ms to compile on first use
 	"res://Shaders/nova_ground.gdshader",   # its scorched ground
-	"res://Shaders/ammo_charge.gdshader",   # Charged Magazine's card effect (hanger_weapon_card.gd)
+	"res://Shaders/surge_wave.gdshader",    # Surge's shockwave (surge_wave.gd builds its material in code)
 ]
 ## Shaders the game only draws on a MultiMesh, which the Compatibility renderer
 ## compiles separately from sprites: each is drawn on a one-instance MultiMesh.
 const WARM_MULTIMESH_SHADERS: Array[String] = [
 	"res://Shaders/ice_dust.gdshader",   # frozen-shatter dust (frozen_shatter.gd)
 	"res://Shaders/lightning_sparks.gdshader",   # lightning sparks (lightning_sparks.gd)
+	"res://Shaders/stun_sparks.gdshader",   # Surge's stun sparks (stun_system.gd)
 ]
 const NEXT_SCENE: String = "res://Scenes/home.tscn"
 

@@ -107,7 +107,7 @@ func _ready() -> void:
 	)
 
 
-## Tints the fire button with the selected weapon's accent.
+## Tints the fire button with the weapon's accent.
 func set_fire_accent(color: Color) -> void:
 	_fireMat.set_shader_parameter("accent", color)
 

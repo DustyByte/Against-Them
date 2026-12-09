@@ -238,6 +238,8 @@ func _contact_hit(incomingDamage: float, hitFrom: Vector2) -> void:
 	if is_invincible():
 		return   # the contact timer keeps running: it hits once this wears off
 	_contactDamageTimer = CONTACT_DAMAGE_INTERVAL
+	if incomingDamage > 0.0:
+		AchievementManager.register_contact_damage()
 	if get_hit(incomingDamage, hitFrom) <= 0:
 		handle_death()
 

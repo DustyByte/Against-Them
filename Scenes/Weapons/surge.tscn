@@ -1,0 +1,24 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://Scripts/surge.gd" id="1_surge"]
+[ext_resource type="Texture2D" path="res://Assets/Weapons/Surge/OnRunUse.png" id="2_surge"]
+[ext_resource type="AudioStream" path="res://Assets/SFX/GravityBombImpact.wav" id="3_surge"]
+
+[node name="Weapon" type="Node2D"]
+script = ExtResource("1_surge")
+metadata/avatar_path = "res://Assets/Weapons/Surge/HomeUse.png"
+metadata/theme_color = Color(0.6, 0.86, 0.8, 1)
+metadata/hanger_use_avatar_path = "res://Assets/Weapons/Surge/OnHangerUse.png"
+
+[node name="OnRunUse" type="Sprite2D" parent="."]
+position = Vector2(40, 0)
+scale = Vector2(1.3, 1.3)
+texture = ExtResource("2_surge")
+flip_h = true
+
+[node name="Barrel" type="Node2D" parent="."]
+position = Vector2(88, -2)
+
+[node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("3_surge")
+volume_db = -4.0

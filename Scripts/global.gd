@@ -117,6 +117,14 @@ var WEAPON_STATS: Dictionary = {
 		reloadTime = 2.0,
 		maxAmmo = 11,
 		damageType = DAMAGE_TYPES.INFERNO
+	},
+	SURGE = {   # prototype: a stunning shockwave cone (surge_wave.gd)
+		damage = 12.0,
+		knockBackIntensity = 200.0,   # Torcher's is 120
+		cd = 1.0,
+		reloadTime = 2.5,
+		maxAmmo = 5,
+		damageType = DAMAGE_TYPES.PHYSICAL
 	}
 }
 var SFX_TYPES_PERM: Dictionary = {
@@ -132,7 +140,6 @@ const ENEMY_DEATH_STREAM_01: AudioStream = preload("res://Assets/SFX/EnemyDying0
 const ENEMY_DEATH_STREAM_02: AudioStream = preload("res://Assets/SFX/EnemyDying02.wav")
 const ENEMY_DEATH_STREAM_03: AudioStream = preload("res://Assets/SFX/GranularExplosion.wav")
 
-var ON_RUN_WEAPON_HANGER: VBoxContainer = null
 var FEATURE_AND_SUMMON_MANAGEMENT_SYSTEM: Node = null
 var PLAYER: Player = null
 var PLAYERS_WEAPON_SYSTEM: Node2D = null
