@@ -23,6 +23,8 @@ var enemyCrowd: EnemyCrowd = null
 var bleedSystem: BleedSystem = null
 ## Every burn and its flames (on_run_features.burn_inflict).
 var burnSystem: BurnSystem = null
+## Every stun (Surge) and its sparks.
+var stunSystem: StunSystem = null
 ## Explosion bursts (and enemy 6's glow), reused instead of made per blast.
 var explosionPool: ExplosionPool = null
 ## elapsedTime from which the next enemy 4 may leap. One leap at a time across
@@ -52,6 +54,9 @@ func _init() -> void:
 	burnSystem = BurnSystem.new()
 	burnSystem.name = "BurnSystem"
 	add_child(burnSystem)
+	stunSystem = StunSystem.new()
+	stunSystem.name = "StunSystem"
+	add_child(stunSystem)
 	explosionPool = ExplosionPool.new()
 	explosionPool.name = "ExplosionPool"
 	add_child(explosionPool)

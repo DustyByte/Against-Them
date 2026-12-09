@@ -117,7 +117,7 @@ text = "DESCEND"
 label_settings = SubResource("LabelSettings_title")
 
 [node name="TabsGap" type="Control" parent="Column"]
-custom_minimum_size = Vector2(0, 48)
+custom_minimum_size = Vector2(0, 34)
 layout_mode = 2
 mouse_filter = 2
 
@@ -239,12 +239,12 @@ horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="InfoGap" type="Control" parent="Column"]
-custom_minimum_size = Vector2(0, 40)
+custom_minimum_size = Vector2(0, 30)
 layout_mode = 2
 mouse_filter = 2
 
 [node name="Info" type="VBoxContainer" parent="Column"]
-custom_minimum_size = Vector2(0, 224)
+custom_minimum_size = Vector2(0, 200)
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 20
@@ -348,8 +348,41 @@ text = "Info"
 label_settings = SubResource("LabelSettings_body")
 autowrap_mode = 3
 
+[node name="LoadoutGap" type="Control" parent="Column"]
+custom_minimum_size = Vector2(0, 18)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Loadout" type="VBoxContainer" parent="Column"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="Head" type="HBoxContainer" parent="Column/Loadout"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Name" type="Label" parent="Column/Loadout/Head"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "WEAPONS"
+label_settings = SubResource("LabelSettings_tab")
+vertical_alignment = 1
+
+[node name="Pick" type="Label" parent="Column/Loadout/Head"]
+layout_mode = 2
+text = "PICK 2"
+label_settings = SubResource("LabelSettings_tab")
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="Row" type="HBoxContainer" parent="Column/Loadout"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+
 [node name="ActionsGap" type="Control" parent="Column"]
-custom_minimum_size = Vector2(0, 44)
+custom_minimum_size = Vector2(0, 30)
 layout_mode = 2
 mouse_filter = 2
 

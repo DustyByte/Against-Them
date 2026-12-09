@@ -3,6 +3,8 @@ extends Node2D
 
 signal magEmptied
 
+const WEAPON_DATA = preload("res://Scripts/weapon_data.gd")
+
 @onready var player: CharacterBody2D = $"../.."
 @onready var playerSpriteAnimationPlayer: AnimationPlayer = $"../SpriteandPlayerAnimations/AnimationPlayer"
 @onready var weaponUpdateTimer: Timer = $Timer
@@ -201,12 +203,18 @@ func _input(_event: InputEvent) -> void:
 
 
 func _ready() -> void:
-	var rupture: Weapon = load("res://Scenes/Weapons/rupture.tscn").instantiate()
-	var torcher: Weapon = load("res://Scenes/Weapons/torcher.tscn").instantiate()
-	add_child(rupture)
-	add_child(torcher)
-	carryingWeapons.append(rupture)
-	carryingWeapons.append(torcher)
+	# The two weapons picked on the Descend screen, in hanger order.
+	for weaponId in InventoryManager.equipped_weapons:
+		var data: Dictionary = WEAPON_DATA.get_weapon(weaponId)
+		if data.is_empty():
+			continue
+		var w: Weapon = load(data["scene"]).instantiate()
+		add_child(w)
+		carryingWeapons.append(w)
+	if carryingWeapons.is_empty():   # never without a weapon
+		var fallback: Weapon = load("res://Scenes/Weapons/rupture.tscn").instantiate()
+		add_child(fallback)
+		carryingWeapons.append(fallback)
 	
 	weaponIndex = 0
 	select_weapon_by_index(weaponIndex)

@@ -566,3 +566,10 @@ Next reward in %dh %02dm,Next reward in %dh %02dm,次の報酬まで %d時間%02
 Claim,Claim,受け取る
 +50% weapon damage and +50% knockback.,+50% weapon damage and +50% knockback.,武器ダメージ+50%、ノックバック+50%。
 Gather Echoes,Gather Echoes,Echoesを集める
+WEAPONS,WEAPONS,武器
+PICK 2,PICK 2,2つ選択
+Unlock this weapon for Echo?,Unlock this weapon for Echo?,Echoのこの武器を解放しますか？
+EQUIP IT ON THE DESCEND SCREEN,EQUIP IT ON THE DESCEND SCREEN,降下画面で装備できます
+"Fires fast, hard-hitting rounds.","Fires fast, hard-hitting rounds.",速く重い弾を撃ち出す。
+Sprays fire that burns and pushes enemies back.,Sprays fire that burns and pushes enemies back.,炎を放ち、敵を燃やして押し返す。
+"Shoots a shockwave that stuns, damages and pushes enemies back.","Shoots a shockwave that stuns, damages and pushes enemies back.",衝撃波を放ち、敵をスタンさせ、ダメージを与えて押し返す。

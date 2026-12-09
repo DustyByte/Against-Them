@@ -2,7 +2,8 @@ extends Control
 
 ## Descend screen: a full screen opened from Home (like Shop), with
 ## the planet still in view on the right. Tabs across the top pick the mode;
-## below them the mode's rules. Home owns the descend animation; this screen only reports the choice
+## below them the mode's rules, then the two weapons to carry (any two the
+## player owns; saved as InventoryManager.equipped_weapons). Home owns the descend animation; this screen only reports the choice
 ## (modeSelected) or that the player backed out (returnPressed).
 
 signal returnPressed
@@ -10,6 +11,9 @@ signal modeSelected(mode: int)
 
 const INTRO_SLIDE: float = 24.0
 const INTRO_STAGGER: float = 0.06
+const WeaponData = preload("res://Scripts/weapon_data.gd")
+const CHIP_HEIGHT: float = 72.0
+const CHIP_ICON: float = 52.0
 
 ## Per-mode look and copy: Quickplay green, Standard amber, Endless red, Waveless deep blood red. Built at runtime: the enum lives on an autoload.
 var _modes: Dictionary = {
@@ -62,6 +66,8 @@ var _modes: Dictionary = {
 @onready var _name: Label = $Column/Info/Head/Name
 @onready var _stat: Label = $Column/Info/Head/Stat
 @onready var _bullets: VBoxContainer = $Column/Info/Bullets
+@onready var _loadout_row: HBoxContainer = $Column/Loadout/Row
+@onready var _pick_label: Label = $Column/Loadout/Head/Pick
 @onready var _back: Panel = $Column/Actions/Back
 @onready var _confirm: Panel = $Column/Actions/Confirm
 
@@ -73,10 +79,17 @@ var _tab_idle: StyleBoxFlat
 var _tab_on: Dictionary = {}
 var _confirm_style: StyleBoxFlat
 var _stat_settings: LabelSettings
+var _pick_settings: LabelSettings
+## Weapon chips by id, and the picked two in hanger order.
+var _chips: Dictionary = {}
+var _loadout: Array[String] = []
+var _chip_idle: StyleBoxFlat
+var _chip_on: StyleBoxFlat
 
 
 func _ready() -> void:
 	_build_styles()
+	_build_loadout()
 	for mode: int in _tabs:
 		_wire(_tabs[mode], _select.bind(mode))
 	_wire(_back, func():
@@ -105,6 +118,15 @@ func _build_styles() -> void:
 	_confirm.add_theme_stylebox_override(&"panel", _confirm_style)
 	_stat_settings = _stat.label_settings.duplicate()
 	_stat.label_settings = _stat_settings
+	_pick_settings = _pick_label.label_settings.duplicate()
+	_pick_settings.font_size = 15
+	_pick_label.label_settings = _pick_settings
+	_chip_idle = StyleBoxFlat.new()
+	_chip_idle.bg_color = Color(1, 1, 1, 0.04)
+	_chip_idle.set_corner_radius_all(8)
+	_chip_on = StyleBoxFlat.new()
+	_chip_on.set_corner_radius_all(8)
+	_chip_on.border_width_bottom = 3
 
 
 func _select(mode: int, with_sound: bool = true) -> void:
@@ -134,10 +156,100 @@ func _select(mode: int, with_sound: bool = true) -> void:
 
 	_confirm_style.bg_color = Color(c, 0.1)
 	_confirm_style.border_color = Color(c, 0.5)
+	_chip_on.bg_color = Color(c, 0.1)
+	_chip_on.border_color = Color(c, 0.9)
+	_pick_settings.font_color = Color(c, 0.8)
+	_refresh_loadout()
 
 	if with_sound:
 		_info.modulate.a = 0.0
 		create_tween().tween_property(_info, "modulate:a", 1.0, 0.2)
+
+
+# --- Weapons ------------------------------------------------------------------
+
+## One chip per owned weapon: its round hanger icon and name.
+func _build_loadout() -> void:
+	_loadout = InventoryManager.equipped_weapons.duplicate()
+	var font: FontVariation = _pick_label.label_settings.font
+	for weapon: Dictionary in WeaponData.WEAPONS:
+		var id: String = weapon["id"]
+		if not InventoryManager.owns_weapon(id):
+			continue
+		var chip := Panel.new()
+		chip.custom_minimum_size = Vector2(0, CHIP_HEIGHT)
+		chip.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var highlight := ColorRect.new()
+		highlight.name = "Highlight"
+		highlight.color = Color(0.62, 0.88, 0.95, 0)
+		highlight.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		highlight.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		chip.add_child(highlight)
+		var box := HBoxContainer.new()
+		box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		box.add_theme_constant_override(&"separation", 12)
+		box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		box.offset_left = 10
+		box.offset_right = -12
+		chip.add_child(box)
+		var icon := TextureRect.new()
+		icon.name = "Icon"
+		icon.texture = load(weapon["icon"])
+		icon.custom_minimum_size = Vector2(CHIP_ICON, CHIP_ICON)
+		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		box.add_child(icon)
+		var label := Label.new()
+		label.name = "Name"
+		label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		label.text = String(weapon["name"]).to_upper()
+		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		label.clip_text = true
+		label.add_theme_font_override(&"font", font)
+		label.add_theme_font_size_override(&"font_size", 17)
+		box.add_child(label)
+		var slot := Label.new()   # 1 or 2: its place in the hanger
+		slot.name = "Slot"
+		slot.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		slot.add_theme_font_override(&"font", font)
+		slot.add_theme_font_size_override(&"font_size", 17)
+		box.add_child(slot)
+		_loadout_row.add_child(chip)
+		_chips[id] = chip
+		_wire(chip, _toggle_weapon.bind(id))
+
+
+## Picking a third weapon drops the one picked longest ago. A picked weapon
+## stays picked (there are always two).
+func _toggle_weapon(id: String) -> void:
+	if id in _loadout:
+		return
+	_play_sfx()
+	_loadout.pop_front()
+	_loadout.append(id)
+	InventoryManager.equip_weapons(_loadout)
+	_refresh_loadout()
+
+
+func _refresh_loadout() -> void:
+	if _chip_on == null:
+		return
+	var c: Color = _modes[_selected]["color"] if _selected in _modes else Color(0.62, 0.88, 0.95)
+	for id: String in _chips:
+		var chip: Panel = _chips[id]
+		var at: int = _loadout.find(id)
+		var on: bool = at >= 0
+		chip.add_theme_stylebox_override(&"panel", _chip_on if on else _chip_idle)
+		var box: Control = chip.get_child(1)
+		box.get_node(^"Icon").modulate.a = 1.0 if on else 0.45
+		var label: Label = box.get_node(^"Name")
+		label.add_theme_color_override(&"font_color", Color(0.9, 0.97, 1, 1) if on else Color(0.72, 0.8, 0.88, 0.55))
+		var slot: Label = box.get_node(^"Slot")
+		slot.text = str(at + 1) if on else ""
+		slot.add_theme_color_override(&"font_color", c)
 
 
 func _on_confirm() -> void:

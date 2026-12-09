@@ -109,6 +109,14 @@ var WEAPON_STATS: Dictionary = {
 		reloadTime = 2.0,
 		maxAmmo = 11,
 		damageType = DAMAGE_TYPES.INFERNO
+	},
+	SURGE = {   # prototype: a stunning shockwave cone (surge_wave.gd)
+		damage = 12.0,
+		knockBackIntensity = 200.0,   # Torcher's is 120
+		cd = 1.0,
+		reloadTime = 2.5,
+		maxAmmo = 5,
+		damageType = DAMAGE_TYPES.PHYSICAL
 	}
 }
 var SFX_TYPES_PERM: Dictionary = {
