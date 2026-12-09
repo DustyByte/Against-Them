@@ -110,6 +110,16 @@ const ACHIEVEMENTS: Array[Dictionary] = [
 	{ "id": "torcher_master", "category": "Weapons", "type": TYPE_LIFETIME, "title": "Kill 1,000 enemies with Torcher", "target": 1000, "reward": 60, "stat": "kills_torcher" },
 	{ "id": "torcher_legend", "category": "Weapons", "type": TYPE_LIFETIME, "title": "Kill 10,000 enemies with Torcher", "target": 10000, "reward": 150, "stat": "kills_torcher" },
 	{ "id": "torcher_myth", "category": "Weapons", "type": TYPE_LIFETIME, "title": "Kill 100,000 enemies with Torcher", "target": 100000, "reward": 500, "stat": "kills_torcher" },
+	{ "id": "first_weapon_bought", "category": "Weapons", "type": TYPE_LIFETIME, "title": "Buy 1 weapon", "target": 1, "reward": 25, "stat": "weapons_bought" },
+	{ "id": "surge_initiate", "category": "Weapons", "type": TYPE_LIFETIME, "title": "Kill 100 enemies with Surge", "target": 100, "reward": 15, "stat": "kills_surge" },
+	{ "id": "surge_master", "category": "Weapons", "type": TYPE_LIFETIME, "title": "Kill 1,000 enemies with Surge", "target": 1000, "reward": 60, "stat": "kills_surge" },
+	{ "id": "surge_legend", "category": "Weapons", "type": TYPE_LIFETIME, "title": "Kill 10,000 enemies with Surge", "target": 10000, "reward": 150, "stat": "kills_surge" },
+	{ "id": "surge_myth", "category": "Weapons", "type": TYPE_LIFETIME, "title": "Kill 100,000 enemies with Surge", "target": 100000, "reward": 500, "stat": "kills_surge" },
+	{ "id": "crowd_control", "category": "Weapons", "type": TYPE_RUN, "title": "Stun 15 enemies with a single shockwave", "target": 15, "reward": 25, "stat": "best_surge_stuns_one_shot" },
+	{ "id": "shell_shock", "category": "Weapons", "type": TYPE_LIFETIME, "title": "Stun 1,000 enemies", "target": 1000, "reward": 40, "stat": "surge_stuns" },
+	{ "id": "shell_shock_ii", "category": "Weapons", "type": TYPE_LIFETIME, "title": "Stun 10,000 enemies", "target": 10000, "reward": 150, "stat": "surge_stuns" },
+	{ "id": "sitting_ducks", "category": "Weapons", "type": TYPE_RUN, "title": "Kill 100 stunned enemies in one run", "target": 100, "reward": 30, "stat": "best_run_stunned_kills" },
+	{ "id": "untouchable_front", "category": "Weapons", "type": TYPE_RUN, "title": "Reach wave 15 with Surge without being touched by an enemy", "target": 15, "reward": 60, "stat": "best_wave_surge_untouched" },
 
 	# Summons
 	{ "id": "first_summon", "category": "Summons", "type": TYPE_LIFETIME, "title": "Obtain your first summon", "target": 1, "reward": 5, "stat": "summons_obtained" },

@@ -86,6 +86,8 @@ var _seconds_at_one_hp: float = 0.0
 var _run_option_picks: Dictionary = {}
 var _run_summon_picks: int = 0
 var _run_picked_life_or_regen: bool = false
+var _run_stunned_kills: int = 0   # Surge: kills of stunned enemies
+var _run_touched: bool = false    # an enemy hurt Echo by touching it
 var _run_revived: bool = false
 var _frozen_now: int = 0
 
@@ -179,6 +181,8 @@ func start_run() -> void:
 	_run_option_picks.clear()
 	_run_summon_picks = 0
 	_run_picked_life_or_regen = false
+	_run_stunned_kills = 0
+	_run_touched = false
 	_run_revived = false
 	_frozen_now = 0
 	_source_stack.clear()
@@ -279,6 +283,11 @@ func register_enemy_death(enemy: Node, counts_as_kill: bool = true) -> void:
 	_add_stat("lifetime_kills", 1)
 	_raise_stat("best_run_kills", _run_kills)
 
+	var enemyMarks = enemy.get("marks")
+	if enemyMarks is Dictionary and enemyMarks.has("stun"):
+		_run_stunned_kills += 1
+		_raise_stat("best_run_stunned_kills", _run_stunned_kills)
+
 	var now: int = Time.get_ticks_msec()
 	_recent_kill_times.append(now)
 	while not _recent_kill_times.is_empty() and now - _recent_kill_times[0] >= KILL_BURST_WINDOW_MSEC:
@@ -349,6 +358,8 @@ func register_enemy_hit(damage: float) -> void:
 func register_wave_begun(wave: int) -> void:
 	_run_wave = maxi(_run_wave, wave)
 	_raise_stat("best_wave_reached", wave)
+	if not _run_touched and InventoryManager.equipped_weapon == "surge":
+		_raise_stat("best_wave_surge_untouched", wave)
 	if _run_summon_picks == 0:
 		_raise_stat("best_wave_no_summon", wave)
 	if not _run_picked_life_or_regen:
@@ -385,6 +396,20 @@ func register_player_damaged() -> void:
 	_damaged_this_wave = true
 	_damaged_this_run = true
 	_player_damage_count += 1
+
+
+## Call when an enemy hurts Echo by touching it.
+func register_contact_damage() -> void:
+	_run_touched = true
+
+
+## Call when a Surge shockwave finishes: `stunned` enemies it stunned.
+func register_surge_shot(stunned: int) -> void:
+	if stunned <= 0:
+		return
+	_add_stat("surge_stuns", stunned)
+	_raise_stat("best_surge_stuns_one_shot", stunned)
+	_refresh_completed(true)
 
 
 ## Call when the player picks a level-up option.
@@ -473,6 +498,14 @@ func register_lightning_chain_hits(enemies_hit: int) -> void:
 ## explosion so far (including shards from explosions it set off).
 func register_icicle_explosion_spread(enemies_hit: int) -> void:
 	_raise_stat("best_icicle_explosion_spread", enemies_hit)
+	_refresh_completed(true)
+
+
+## Call when a weapon is bought in the Shop, and once at launch (so weapons
+## bought before this achievement existed count). `total` is how many weapons
+## the player has bought.
+func register_weapons_bought(total: int) -> void:
+	_raise_stat("weapons_bought", total)
 	_refresh_completed(true)
 
 

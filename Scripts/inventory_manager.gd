@@ -44,6 +44,7 @@ var equipped_weapon: String = WeaponData.DEFAULT_WEAPON
 
 func _ready() -> void:
 	_load()
+	AchievementManager.register_weapons_bought(_owned_weapons.size())
 
 
 # --- Anchor Shards ------------------------------------------------------------
@@ -170,6 +171,7 @@ func purchase_weapon(weapon_id: String) -> bool:
 	_owned_weapons.append(weapon_id)
 	_save()
 	weapons_changed.emit()
+	AchievementManager.register_weapons_bought(_owned_weapons.size())
 	return true
 
 
@@ -275,6 +277,7 @@ func reload_from_disk() -> void:
 	_owned_weapons.clear()
 	equipped_weapon = WeaponData.DEFAULT_WEAPON
 	_load()
+	AchievementManager.register_weapons_bought(_owned_weapons.size())
 	anchor_shards_changed.emit(anchor_shards)
 	_emit_utility("nova_charge")
 	_emit_utility("magnetar")

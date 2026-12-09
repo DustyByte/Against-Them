@@ -567,3 +567,13 @@ Unlock this weapon for Echo?,Unlock this weapon for Echo?,Echoのこの武器を
 Sprays fire that burns and pushes enemies back.,Sprays fire that burns and pushes enemies back.,炎を放ち、敵を燃やして押し返す。
 "Shoots a shockwave that stuns, damages and pushes enemies back.","Shoots a shockwave that stuns, damages and pushes enemies back.",衝撃波を放ち、敵をスタンさせ、ダメージを与えて押し返す。
 Equip your desired weapon from inventory before descending.,Equip your desired weapon from inventory before descending.,降下する前に、所持品から使いたい武器を装備しましょう。
+Buy 1 weapon,Buy 1 weapon,武器を1つ購入する
+Kill 100 enemies with Surge,Kill 100 enemies with Surge,Surgeで敵を100体倒す
+"Kill 1,000 enemies with Surge","Kill 1,000 enemies with Surge","Surgeで敵を1,000体倒す"
+"Kill 10,000 enemies with Surge","Kill 10,000 enemies with Surge","Surgeで敵を10,000体倒す"
+"Kill 100,000 enemies with Surge","Kill 100,000 enemies with Surge","Surgeで敵を100,000体倒す"
+Stun 15 enemies with a single shockwave,Stun 15 enemies with a single shockwave,1発の衝撃波で敵を15体スタンさせる
+"Stun 1,000 enemies","Stun 1,000 enemies","敵を1,000体スタンさせる"
+"Stun 10,000 enemies","Stun 10,000 enemies","敵を10,000体スタンさせる"
+Kill 100 stunned enemies in one run,Kill 100 stunned enemies in one run,1回の降下でスタン中の敵を100体倒す
+Reach wave 15 with Surge without being touched by an enemy,Reach wave 15 with Surge without being touched by an enemy,Surgeで敵に一度も触れられずにウェーブ15に到達する

@@ -16,6 +16,7 @@ var carryingDamage: float = 0.0
 var carryingKnockBackIntensity: float = 0.0
 var _t: float = 0.0
 var _hit: Array[RID] = []
+var _stunned: int = 0   # for the Surge achievements
 var _mat: ShaderMaterial
 
 
@@ -43,6 +44,7 @@ func _process(delta: float) -> void:
 	_mat.set_shader_parameter(&"fade", 1.0 - k * k)
 	_sweep(r)
 	if k >= 1.0:
+		AchievementManager.register_surge_shot(_stunned)
 		queue_free()
 
 
@@ -61,9 +63,11 @@ func _sweep(r: float) -> void:
 		_hit.append(enemy.get_rid())
 		var away: Vector2 = to.normalized() if to != Vector2.ZERO else shotDirection
 		enemy.get_knocked_back(away, carryingKnockBackIntensity)
-		global.WORLD.stunSystem.inflict(enemy, STUN_TIME)
 		global.add_damage_text(enemy.global_position, carryingDamage, global.DAMAGE_TYPES.PHYSICAL)
+		# Damage first: a shot that kills isn't a kill of a stunned enemy.
 		AchievementManager.hit(enemy, carryingDamage, &"surge")
+		if global.WORLD.stunSystem.inflict(enemy, STUN_TIME):   # skips the dead
+			_stunned += 1
 
 
 func _draw() -> void:

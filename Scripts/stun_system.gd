@@ -51,22 +51,24 @@ func _init() -> void:
 
 
 ## Stuns `enemy` for `duration` seconds (or tops up a stun it already has).
-func inflict(enemy: Node2D, duration: float) -> void:
+## True if it is stunned now.
+func inflict(enemy: Node2D, duration: float) -> bool:
 	if enemy.get("asBoss") == true or enemy.get("dead") == true or enemy.get("shrinking") == true:
-		return
+		return false
 	if enemy.get("followSpeed") == null or enemy.get("marks") == null:
-		return
+		return false
 	var m: Dictionary = enemy.marks
 	if m.has("stun"):
 		m.stun.time = maxf(m.stun.time, duration)
-		return
+		return true
 	if m.has("freeze"):
-		return   # already standing still, in ice
+		return false   # already standing still, in ice
 	if _enemies.size() >= CAPACITY:
-		return
+		return false
 	m["stun"] = {"time": duration, "speed": enemy.followSpeed, "phase": randf()}
 	enemy.followSpeed = 0.0
 	_enemies.append(enemy)
+	return true
 
 
 ## Ends `enemy`'s stun now. `restore` false when a freeze is taking over the
