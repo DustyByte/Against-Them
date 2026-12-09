@@ -27,7 +27,7 @@ const REQUEST_TIMEOUT := 70.0
 ## Retired ids: 1 and 2 (copies of Echo). Any unknown id shows DEFAULT_AVATAR.
 ## The server keeps the same list (avatars.js in against-them-server).
 const AVATARS: Array[Dictionary] = [
-	{"id": 0, "name": "Signal", "tint": Color(0.62, 0.88, 0.95), "texture": preload("res://Assets/HUD Elements/Avatars/avatar_signal.svg")},
+	{"id": 0, "name": "Signal", "tint": Color(0.62, 0.88, 0.95), "texture": preload("res://Assets/HUD Elements/Avatars/avatar_signal.png")},
 	{"id": 3, "name": "Prowl", "tint": Color(0.55, 0.95, 0.68), "texture": preload("res://Assets/HUD Elements/Avatars/avatar_prowl.svg")},
 	{"id": 4, "name": "Frost", "tint": Color(0.55, 0.7, 1.0), "texture": preload("res://Assets/HUD Elements/Avatars/avatar_frost.svg")},
 	{"id": 5, "name": "Kraken", "tint": Color(1.0, 0.55, 0.7), "texture": preload("res://Assets/HUD Elements/Avatars/avatar_kraken.svg")},
