@@ -34,6 +34,7 @@ const BOSS_SPEED_KILL_SECONDS: float = 10.0
 # Damage sources. Kills are counted per source in the stat "kills_<source>".
 const SOURCE_RUPTURE: StringName = &"rupture"
 const SOURCE_TORCHER: StringName = &"torcher"
+const SOURCE_SURGE: StringName = &"surge"
 const SOURCE_LIGHTNING: StringName = &"lightning" # Lightning Strike and Hexa Snail
 const SOURCE_SILVER_STORM: StringName = &"silver_storm"
 const SOURCE_RECALL_DAGGER: StringName = &"recall_dagger"
@@ -49,7 +50,7 @@ const SOURCE_BURN: StringName = &"burn"
 const SOURCE_BLEED: StringName = &"bleed"
 const SOURCE_EXPLOSION: StringName = &"explosion"
 
-const WEAPON_SOURCES: Array[StringName] = [SOURCE_RUPTURE, SOURCE_TORCHER]
+const WEAPON_SOURCES: Array[StringName] = [SOURCE_RUPTURE, SOURCE_TORCHER, SOURCE_SURGE]
 const SUMMON_SOURCES: Array[StringName] = [
 	SOURCE_LIGHTNING, SOURCE_SILVER_STORM, SOURCE_RECALL_DAGGER, SOURCE_STAR,
 	SOURCE_BLACK_HOLE, SOURCE_LASER_ORB, SOURCE_GRAVITY_BOMB, SOURCE_FIERY_FIELD,
@@ -82,7 +83,6 @@ var _damaged_this_wave: bool = false
 var _damaged_this_run: bool = false
 var _player_damage_count: int = 0
 var _seconds_at_one_hp: float = 0.0
-var _run_weapons_fired: Dictionary = {}
 var _run_option_picks: Dictionary = {}
 var _run_summon_picks: int = 0
 var _run_picked_life_or_regen: bool = false
@@ -176,7 +176,6 @@ func start_run() -> void:
 	_damaged_this_run = false
 	_player_damage_count = 0
 	_seconds_at_one_hp = 0.0
-	_run_weapons_fired.clear()
 	_run_option_picks.clear()
 	_run_summon_picks = 0
 	_run_picked_life_or_regen = false
@@ -293,10 +292,6 @@ func register_enemy_death(enemy: Node, counts_as_kill: bool = true) -> void:
 		if source == SOURCE_BLACK_HOLE:
 			_add_stat("kills_%s" % SOURCE_STAR, 1)
 			_raise_stat("best_run_black_hole_kills", _run_source_kills[source])
-		if source in WEAPON_SOURCES:
-			_raise_stat("best_run_dual_weapon_kills", mini(
-				int(_run_source_kills.get(SOURCE_RUPTURE, 0)),
-				int(_run_source_kills.get(SOURCE_TORCHER, 0))))
 
 	var marks = enemy.get("marks")
 	if marks is Dictionary and marks.has("freeze"):
@@ -354,8 +349,6 @@ func register_enemy_hit(damage: float) -> void:
 func register_wave_begun(wave: int) -> void:
 	_run_wave = maxi(_run_wave, wave)
 	_raise_stat("best_wave_reached", wave)
-	if _run_weapons_fired.size() <= 1:
-		_raise_stat("best_wave_one_weapon", wave)
 	if _run_summon_picks == 0:
 		_raise_stat("best_wave_no_summon", wave)
 	if not _run_picked_life_or_regen:
@@ -392,11 +385,6 @@ func register_player_damaged() -> void:
 	_damaged_this_wave = true
 	_damaged_this_run = true
 	_player_damage_count += 1
-
-
-## Call when the player shoots with a weapon.
-func register_weapon_fired(weapon_name: String) -> void:
-	_run_weapons_fired[weapon_name] = true
 
 
 ## Call when the player picks a level-up option.

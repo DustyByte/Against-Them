@@ -1,9 +1,8 @@
-[gd_scene load_steps=14 format=3 uid="uid://dlqeqn5pu8vf8"]
+[gd_scene load_steps=13 format=3 uid="uid://dlqeqn5pu8vf8"]
 
 [ext_resource type="Script" uid="uid://kaosiieesv7u" path="res://Scripts/on_run_hud.gd" id="1_div4g"]
 [ext_resource type="Texture2D" uid="uid://rlmfaevuagj7" path="res://Assets/Shader Textures/FireButton.png" id="2_usva3"]
 [ext_resource type="Texture2D" uid="uid://br8q6eumndyrr" path="res://Assets/Shader Textures/FireButtonPressed.png" id="3_nrs1e"]
-[ext_resource type="Script" uid="uid://bytcphue4ndvk" path="res://Scripts/weapon_hanger.gd" id="4_3j417"]
 [ext_resource type="Shader" path="res://Shaders/pause_button.gdshader" id="5_k5in4"]
 [ext_resource type="Shader" path="res://Shaders/fire_button.gdshader" id="10_fire"]
 [ext_resource type="Script" path="res://Scripts/exp_bar.gd" id="7_expbar"]
@@ -130,11 +129,6 @@ offset_top = -210.0
 offset_right = 210.0
 offset_bottom = 210.0
 mouse_filter = 2
-
-[node name="WeaponHanger" type="VBoxContainer" parent="."]
-layout_mode = 0
-theme_override_constants/separation = 6
-script = ExtResource("4_3j417")
 
 [node name="PauseButtonMarginContainer" type="MarginContainer" parent="."]
 process_mode = 1

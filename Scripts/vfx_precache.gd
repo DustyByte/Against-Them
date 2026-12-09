@@ -71,7 +71,6 @@ const WARM_SHADERS: Array[String] = [
 	"res://Shaders/Skins/skin_voidwalker.gdshader",
 	"res://Shaders/nova_charge.gdshader",   # Nova Charge (nova_charge.gd): ~150 ms to compile on first use
 	"res://Shaders/nova_ground.gdshader",   # its scorched ground
-	"res://Shaders/ammo_charge.gdshader",   # Charged Magazine's card effect (hanger_weapon_card.gd)
 	"res://Shaders/surge_wave.gdshader",    # Surge's shockwave (surge_wave.gd builds its material in code)
 ]
 ## Shaders the game only draws on a MultiMesh, which the Compatibility renderer

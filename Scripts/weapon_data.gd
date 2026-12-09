@@ -1,7 +1,7 @@
 extends RefCounted
 ## Every weapon Echo can carry. Starters are always owned; the rest are sold in
-## the Shop's Weapons tab for "price" Echoes. Two are carried into a run,
-## picked on the Descend screen (InventoryManager.equipped_weapons).
+## the Shop's Weapons tab for "price" Echoes. One is carried into a run: the
+## one equipped in the Inventory (InventoryManager.equipped_weapon).
 
 const WEAPONS: Array[Dictionary] = [
 	{
@@ -10,7 +10,6 @@ const WEAPONS: Array[Dictionary] = [
 		"description": "Fires fast, hard-hitting rounds.",
 		"scene": "res://Scenes/Weapons/rupture.tscn",
 		"image": "res://Assets/Weapons/Rupture/HomeUse.png",
-		"icon": "res://Assets/Weapons/Rupture/RuptureHangerUse.png",
 		"price": 0,
 		"starter": true,
 	},
@@ -20,7 +19,6 @@ const WEAPONS: Array[Dictionary] = [
 		"description": "Sprays fire that burns and pushes enemies back.",
 		"scene": "res://Scenes/Weapons/torcher.tscn",
 		"image": "res://Assets/Weapons/Torcher/HomeUse.png",
-		"icon": "res://Assets/Weapons/Torcher/OnHangerUse.png",
 		"price": 0,
 		"starter": true,
 	},
@@ -30,15 +28,13 @@ const WEAPONS: Array[Dictionary] = [
 		"description": "Shoots a shockwave that stuns, damages and pushes enemies back.",
 		"scene": "res://Scenes/Weapons/surge.tscn",
 		"image": "res://Assets/Weapons/Surge/HomeUse.png",
-		"icon": "res://Assets/Weapons/Surge/OnHangerUse.png",
 		"price": 1000,
 		"starter": false,
 	},
 ]
 
 ## Carried when nothing valid is saved.
-const DEFAULT_LOADOUT: Array[String] = ["rupture", "torcher"]
-const LOADOUT_SIZE: int = 2
+const DEFAULT_WEAPON: String = "rupture"
 
 
 ## A weapon by id. Empty if unknown.

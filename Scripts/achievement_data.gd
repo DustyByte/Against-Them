@@ -110,10 +110,6 @@ const ACHIEVEMENTS: Array[Dictionary] = [
 	{ "id": "torcher_master", "category": "Weapons", "type": TYPE_LIFETIME, "title": "Kill 1,000 enemies with Torcher", "target": 1000, "reward": 60, "stat": "kills_torcher" },
 	{ "id": "torcher_legend", "category": "Weapons", "type": TYPE_LIFETIME, "title": "Kill 10,000 enemies with Torcher", "target": 10000, "reward": 150, "stat": "kills_torcher" },
 	{ "id": "torcher_myth", "category": "Weapons", "type": TYPE_LIFETIME, "title": "Kill 100,000 enemies with Torcher", "target": 100000, "reward": 500, "stat": "kills_torcher" },
-	{ "id": "dual_threat", "category": "Weapons", "type": TYPE_RUN, "title": "Kill 100 enemies with both weapons in one run", "target": 100, "reward": 30, "stat": "best_run_dual_weapon_kills" },
-	{ "id": "twin_terror", "category": "Weapons", "type": TYPE_RUN, "title": "Kill 500 enemies with both weapons in one run", "target": 500, "reward": 80, "stat": "best_run_dual_weapon_kills" },
-	{ "id": "one_weapon_army", "category": "Weapons", "type": TYPE_RUN, "title": "Reach wave 30 with only one weapon", "target": 30, "reward": 60, "stat": "best_wave_one_weapon" },
-	{ "id": "one_weapon_legion", "category": "Weapons", "type": TYPE_RUN, "title": "Reach wave 60 with only one weapon", "target": 60, "reward": 120, "stat": "best_wave_one_weapon" },
 
 	# Summons
 	{ "id": "first_summon", "category": "Summons", "type": TYPE_LIFETIME, "title": "Obtain your first summon", "target": 1, "reward": 5, "stat": "summons_obtained" },
