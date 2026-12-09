@@ -15,9 +15,7 @@ func _ready() -> void:
 	_return_button.gui_input.connect(_on_return_gui_input)
 	_claim_all_button.gui_input.connect(_on_claim_all_gui_input)
 	var claim_style := StyleBoxFlat.new()   # gold, as a card's CLAIM button
-	claim_style.bg_color = Color(0.95, 0.8, 0.42, 0.16)
-	claim_style.border_color = Color(0.95, 0.8, 0.42, 0.85)
-	claim_style.set_border_width_all(1)
+	claim_style.bg_color = Color(0.95, 0.8, 0.42, 0.32)
 	claim_style.set_corner_radius_all(6)
 	_claim_all_button.add_theme_stylebox_override(&"panel", claim_style)
 	_claim_all_button.visible = AchievementManager.has_unclaimed()

@@ -33,7 +33,7 @@ func setup(skin: Dictionary) -> void:
 	add_child(center)
 
 	var panel := PanelContainer.new()
-	panel.add_theme_stylebox_override("panel", _box(Color(0.035, 0.05, 0.075, 0.97), Color(ACCENT, 0.35), 12, 28))
+	panel.add_theme_stylebox_override("panel", _box(Color(0.035, 0.05, 0.075, 0.97), 12, 28))
 	panel.mouse_filter = Control.MOUSE_FILTER_STOP
 	center.add_child(panel)
 
@@ -45,7 +45,7 @@ func setup(skin: Dictionary) -> void:
 
 	_preview_slot = PanelContainer.new()
 	_preview_slot.custom_minimum_size = PREVIEW_SIZE
-	_preview_slot.add_theme_stylebox_override("panel", _box(Color(ACCENT, 0.04), Color(ACCENT, 0.25), 10, 0))
+	_preview_slot.add_theme_stylebox_override("panel", _box(Color(ACCENT, 0.08), 10, 0))
 	column.add_child(_preview_slot)
 	_show_animation("idle")
 
@@ -90,11 +90,9 @@ func _on_close_input(event: InputEvent, control: Control) -> void:
 
 # --- Small builders -----------------------------------------------------------
 
-func _box(bg: Color, border: Color, radius: int, margin: int) -> StyleBoxFlat:
+func _box(bg: Color, radius: int, margin: int) -> StyleBoxFlat:
 	var s := StyleBoxFlat.new()
 	s.bg_color = bg
-	s.border_color = border
-	s.set_border_width_all(1)
 	s.set_corner_radius_all(radius)
 	s.set_content_margin_all(margin)
 	return s
@@ -118,7 +116,7 @@ func _label(text: String, size_px: int, color: Color, spacing: int = 3) -> Label
 func _button(text: String, min_size: Vector2) -> Panel:
 	var p := Panel.new()
 	p.custom_minimum_size = min_size
-	p.add_theme_stylebox_override("panel", _box(Color(ACCENT, 0.14), Color(ACCENT, 0.7), 8, 0))
+	p.add_theme_stylebox_override("panel", _box(Color(ACCENT, 0.2), 8, 0))
 	var l := _label(text, 20, Color(0.85, 0.96, 1))
 	l.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	p.add_child(l)

@@ -36,11 +36,11 @@ var _tab := 0
 var _built: Dictionary = {}   # board id -> its VBoxContainer of rows
 var _loading := false
 
-var _tab_style := _box(0.035, 0.16)
-var _tab_style_on := _box(0.16, 0.8)
-var _row_style := _box(0.03, 0.08)
-var _row_style_you := _box(0.12, 0.6)
-## Top three rows: gold, silver and copper border and fill (your own row too,
+var _tab_style := _box(0.035)
+var _tab_style_on := _box(0.16)
+var _row_style := _box(0.03)
+var _row_style_you := _box(0.2)   # no outline: a stronger tint marks your row
+## Top three rows: gold, silver and copper fill (your own row too,
 ## if you're up there).
 var _row_style_podium: Array[StyleBoxFlat] = [_podium_box(0), _podium_box(1), _podium_box(2)]
 
@@ -151,7 +151,7 @@ func _build_row(rank: int, entry: Dictionary, is_time: bool) -> Control:
 	hbox.add_theme_constant_override("separation", 18)
 	row.add_child(hbox)
 
-	var rank_label := _label(str(rank), 24, RANK_COLORS[rank - 1] if rank <= 3 else RANK_COLOR)
+	var rank_label := _label(str(rank), 24, Color(1, 0.98, 0.94) if rank <= 3 else RANK_COLOR)   # top 3 sit on a medal fill
 	rank_label.custom_minimum_size.x = 58
 	rank_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	hbox.add_child(rank_label)
@@ -185,26 +185,22 @@ func _label(text: String, font_size: int, color: Color) -> Label:
 	return label
 
 
-## Dark navy tinted towards the accent by `bg_alpha`,
+## Dark navy tinted towards the accent by `bg_alpha`, borderless,
 ## nearly opaque so the planet behind doesn't show through the text.
-static func _box(bg_alpha: float, border_alpha: float) -> StyleBoxFlat:
+static func _box(bg_alpha: float) -> StyleBoxFlat:
 	var box := StyleBoxFlat.new()
 	box.bg_color = Color(0.035, 0.05, 0.075).lerp(ACCENT, bg_alpha)
 	box.bg_color.a = 0.94
-	box.border_color = Color(ACCENT, border_alpha)
-	box.set_border_width_all(1)
 	box.set_corner_radius_all(8)
 	box.content_margin_left = 12
 	box.content_margin_right = 22
 	return box
 
 
-## Navy tinted with the medal colour, edged in it.
+## Navy tinted with the medal colour.
 static func _podium_box(place: int) -> StyleBoxFlat:
 	var medal: Color = RANK_COLORS[place]
-	var box := _box(0.0, 0.0)
-	box.bg_color = Color(0.035, 0.05, 0.075).lerp(medal, 0.2)
+	var box := _box(0.0)
+	box.bg_color = Color(0.035, 0.05, 0.075).lerp(medal, 0.43 if place == 0 else 0.36)   # gold muddies at less
 	box.bg_color.a = 0.94
-	box.border_color = Color(medal, 0.9)
-	box.set_border_width_all(2)
 	return box

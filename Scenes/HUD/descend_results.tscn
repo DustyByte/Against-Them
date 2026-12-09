@@ -2,11 +2,7 @@
 
 [ext_resource type="Script" uid="uid://bh4bwjawh4f12" path="res://Scripts/descend_results.gd" id="1"]
 [ext_resource type="FontFile" uid="uid://djy2kn1f2i5ef" path="res://Resources/Copperplate.otf" id="2_hb1h1"]
-[ext_resource type="Texture2D" path="res://Assets/HUD Elements/echoe_icon.png" id="3_echoe"]
-
-[sub_resource type="FontVariation" id="FontVariation_spaced"]
-base_font = ExtResource("2_hb1h1")
-spacing_glyph = 4
+[ext_resource type="Texture2D" uid="uid://buw7etl5b03iw" path="res://Assets/HUD Elements/echoe_icon.png" id="3_echoe"]
 
 [sub_resource type="Theme" id="Theme_results"]
 Label/colors/font_color = Color(0.8, 0.86, 0.92, 1)
@@ -14,60 +10,60 @@ Label/font_sizes/font_size = 18
 Label/fonts/font = ExtResource("2_hb1h1")
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_dialog"]
-bg_color = Color(0.03, 0.04, 0.065, 0.96)
-border_width_left = 1
-border_width_top = 3
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.62, 0.88, 0.95, 0.7)
-corner_radius_top_left = 12
-corner_radius_top_right = 12
-corner_radius_bottom_right = 12
-corner_radius_bottom_left = 12
 content_margin_left = 48.0
 content_margin_top = 40.0
 content_margin_right = 48.0
 content_margin_bottom = 40.0
+bg_color = Color(0.03, 0.04, 0.065, 0.96)
+border_width_left = 0
+border_width_top = 0
+border_width_right = 0
+border_width_bottom = 0
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
 shadow_color = Color(0, 0, 0, 0.45)
 shadow_size = 24
 
+[sub_resource type="FontVariation" id="FontVariation_spaced"]
+base_font = ExtResource("2_hb1h1")
+spacing_glyph = 4
+
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_stats"]
-bg_color = Color(0.62, 0.88, 0.95, 0.04)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.62, 0.88, 0.95, 0.18)
-corner_radius_top_left = 8
-corner_radius_top_right = 8
-corner_radius_bottom_right = 8
-corner_radius_bottom_left = 8
 content_margin_top = 16.0
 content_margin_bottom = 16.0
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_echoes"]
-bg_color = Color(0.87, 0.73, 0.4, 0.07)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.87, 0.73, 0.4, 0.45)
+bg_color = Color(0.62, 0.88, 0.95, 0.07)
+border_width_left = 0
+border_width_top = 0
+border_width_right = 0
+border_width_bottom = 0
 corner_radius_top_left = 8
 corner_radius_top_right = 8
 corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_echoes"]
 content_margin_left = 24.0
 content_margin_top = 18.0
 content_margin_right = 24.0
 content_margin_bottom = 18.0
+bg_color = Color(0.87, 0.73, 0.4, 0.12)
+border_width_left = 0
+border_width_top = 0
+border_width_right = 0
+border_width_bottom = 0
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_button"]
-bg_color = Color(0.62, 0.88, 0.95, 0.16)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.62, 0.88, 0.95, 0.8)
+bg_color = Color(0.62, 0.88, 0.95, 0.22)
+border_width_left = 0
+border_width_top = 0
+border_width_right = 0
+border_width_bottom = 0
 corner_radius_top_left = 8
 corner_radius_top_right = 8
 corner_radius_bottom_right = 8
@@ -116,17 +112,17 @@ layout_mode = 2
 theme_override_colors/font_color = Color(0.96, 0.97, 1, 1)
 theme_override_fonts/font = SubResource("FontVariation_spaced")
 theme_override_font_sizes/font_size = 44
-text = "RUN COMPLETE"
+text = "Run Complete"
 horizontal_alignment = 1
 
 [node name="RankNote" type="Label" parent="Center/Dialog/VBox"]
+visible = false
 layout_mode = 2
 theme_override_colors/font_color = Color(0.87, 0.73, 0.4, 0.9)
 theme_override_fonts/font = SubResource("FontVariation_spaced")
 theme_override_font_sizes/font_size = 13
 text = "STANDARD MODE  /  NOT RANKED"
 horizontal_alignment = 1
-visible = false
 
 [node name="Stats" type="PanelContainer" parent="Center/Dialog/VBox"]
 layout_mode = 2

@@ -3,8 +3,8 @@ extends Control
 ## The 7 days on the daily reward card, as a row of tiles: "Day N", the
 ## Echoes icon and the amount (and the Anchor Shards, on days that give
 ## them). Day 7, the big one, is a wider tile. Claimed days go dim under a
-## check mark, today's tile sits a little raised with a gold edge (breathing
-## while it waits), later days are plain. Drawn in one _draw.
+## check mark, today's tile sits a little raised in a gold tint (breathing
+## while it waits), later days are plain. No borders. Drawn in one _draw.
 
 const GOLD := Color(0.87, 0.73, 0.4)          # the Echoes icon's gold
 const SHARD := Color(0.8, 0.64, 1.0)
@@ -15,6 +15,8 @@ const SHARD_ICON: Texture2D = preload("res://Assets/HUD Elements/anchor_shard_ic
 const GAP: float = 10.0
 const BIG_WIDTH: float = 1.7                  # day 7's width, in ordinary tiles
 const RAISE: float = 8.0                      # today's tile sits this much higher
+const TODAY_DIM := Color(0.17, 0.145, 0.095)    # today's fill breathes between these
+const TODAY_BRIGHT := Color(0.29, 0.235, 0.12)
 
 ## Track day (0-6) shown as today's, and whether it is still waiting.
 var today: int = 0
@@ -22,10 +24,10 @@ var waiting: bool = true
 ## 0-1 pop on today's tile when it is claimed.
 var pop: float = 0.0
 var _time: float = 0.0
-var _tile := _box(Color(0.1, 0.115, 0.15), Color(1, 1, 1, 0.09), 1)
-var _tile_done := _box(Color(0.07, 0.08, 0.1), Color(1, 1, 1, 0.05), 1)
-var _tile_big := _box(Color(0.13, 0.115, 0.1), Color(GOLD, 0.3), 1)
-var _tile_today := _box(Color(0.15, 0.13, 0.09), GOLD, 2)
+var _tile := _box(Color(0.1, 0.115, 0.15))
+var _tile_done := _box(Color(0.07, 0.08, 0.1))
+var _tile_big := _box(Color(0.15, 0.13, 0.1))
+var _tile_today := _box(TODAY_DIM)
 
 
 func _process(delta: float) -> void:
@@ -66,7 +68,7 @@ func _draw() -> void:
 		elif is_today:
 			box = _tile_today
 			var breathe: float = 0.5 + 0.5 * sin(TAU * _time / 1.8) if waiting else 1.0
-			box.border_color = Color(GOLD, 0.55 + 0.45 * breathe)
+			box.bg_color = TODAY_DIM.lerp(TODAY_BRIGHT, breathe)
 		elif big:
 			box = _tile_big
 		box.draw(get_canvas_item(), r)
@@ -112,11 +114,9 @@ func _text(font: Font, text: String, centre_baseline: Vector2, font_size: int, c
 	draw_string(font, centre_baseline - Vector2(w * 0.5, 0.0), text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, color)
 
 
-static func _box(bg: Color, border: Color, width: int) -> StyleBoxFlat:
+static func _box(bg: Color) -> StyleBoxFlat:
 	var box := StyleBoxFlat.new()
 	box.bg_color = bg
-	box.border_color = border
-	box.set_border_width_all(width)
 	box.set_corner_radius_all(10)
 	box.anti_aliasing = true
 	return box

@@ -4,8 +4,8 @@ extends EchoOffer
 ## Without an account the button opens account setup; with one, it claims the
 ## reward (players who already had an account can claim it too).
 
-const CLAIM_COLOR := Color(1.0, 0.9, 0.6, 1)   # gold, like an achievement's CLAIM
-const LABEL_COLOR := Color(0.96, 0.97, 1, 1)
+const CLAIM_COLOR := Color(0.1, 0.08, 0.04, 1)   # dark on the gold button
+const LABEL_COLOR := Color(0.1, 0.08, 0.04, 1)
 
 @onready var _reward: Label = $Offer/Info/Reward
 @onready var _status: Label = $Status

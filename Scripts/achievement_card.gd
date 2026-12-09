@@ -3,12 +3,10 @@ extends Panel
 ## Emitted when the player taps CLAIM on a completed, unclaimed achievement.
 signal claim_requested(achievement_id: String)
 
-# Card border per state, in the same navy/cyan look as the Shop
-# cards: faint cyan while in progress, gold once it can be claimed, brighter
-# cyan once claimed.
-const COLOR_ACCENT_LOCKED := Color(0.62, 0.88, 0.95, 0.2)
-const COLOR_ACCENT_DONE := Color(0.95, 0.8, 0.42, 0.75)
-const COLOR_ACCENT_CLAIMED := Color(0.62, 0.88, 0.95, 0.45)
+# Card fill per state (no borders): plain navy while in progress, tinted
+# gold once it can be claimed, faintly cyan once claimed.
+const TINT_DONE := Color(0.95, 0.8, 0.42, 0.14)
+const TINT_CLAIMED := Color(0.62, 0.88, 0.95, 0.05)
 const GOLD := Color(0.95, 0.8, 0.42, 1)
 const CYAN := Color(0.62, 0.88, 0.95, 1)
 
@@ -27,7 +25,7 @@ var _target: int = 1
 var _claimed: bool = false
 
 # Styles are made once and shared by every card (there are ~150 of them):
-# one panel style per state (only the accent border differs), claim button
+# one panel style per state (only the fill tint differs), claim button
 # styles and the two type badges.
 static var _style_panel_locked: StyleBoxFlat
 static var _style_panel_done: StyleBoxFlat
@@ -44,12 +42,12 @@ const TINT_LIFETIME := Color(0.72, 0.6, 0.95, 1)    # adds up across descends
 func _ready() -> void:
 	if _style_panel_locked == null:
 		var base: StyleBoxFlat = get_theme_stylebox("panel")
-		_style_panel_locked = _panel_style(base, COLOR_ACCENT_LOCKED)
-		_style_panel_done = _panel_style(base, COLOR_ACCENT_DONE)
-		_style_panel_claimed = _panel_style(base, COLOR_ACCENT_CLAIMED)
-		_style_claim_disabled = _make_claim_style(Color(CYAN, 0.04), Color(CYAN, 0.15))
-		_style_claim_ready = _make_claim_style(Color(GOLD, 0.16), Color(GOLD, 0.85))
-		_style_claim_done = _make_claim_style(Color(CYAN, 0.06), Color(CYAN, 0.35))
+		_style_panel_locked = base
+		_style_panel_done = _panel_style(base, TINT_DONE)
+		_style_panel_claimed = _panel_style(base, TINT_CLAIMED)
+		_style_claim_disabled = _make_claim_style(Color(CYAN, 0.08))
+		_style_claim_ready = _make_claim_style(Color(GOLD, 0.32))
+		_style_claim_done = _make_claim_style(Color(CYAN, 0.1))
 		_style_badge_run = _badge_style(TINT_RUN)
 		_style_badge_lifetime = _badge_style(TINT_LIFETIME)
 
@@ -121,17 +119,18 @@ func _set_type_badge(is_lifetime: bool) -> void:
 	_type_badge.add_theme_stylebox_override("panel", _style_badge_lifetime if is_lifetime else _style_badge_run)
 
 
-static func _panel_style(base: StyleBoxFlat, accent: Color) -> StyleBoxFlat:
+## The base card with its fill tinted towards tint.rgb by tint.a.
+static func _panel_style(base: StyleBoxFlat, tint: Color) -> StyleBoxFlat:
 	var style: StyleBoxFlat = base.duplicate()
-	style.border_color = accent
+	var a: float = style.bg_color.a
+	style.bg_color = style.bg_color.lerp(Color(tint, 1.0), tint.a)
+	style.bg_color.a = a
 	return style
 
 
 static func _badge_style(tint: Color) -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
-	style.bg_color = Color(tint, 0.08)
-	style.border_color = Color(tint, 0.45)
-	style.set_border_width_all(1)
+	style.bg_color = Color(tint, 0.16)
 	style.set_corner_radius_all(4)
 	style.content_margin_left = 8
 	style.content_margin_right = 8
@@ -140,10 +139,8 @@ static func _badge_style(tint: Color) -> StyleBoxFlat:
 	return style
 
 
-static func _make_claim_style(bg: Color, border: Color) -> StyleBoxFlat:
+static func _make_claim_style(bg: Color) -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
 	style.bg_color = bg
-	style.border_color = border
-	style.set_border_width_all(1)
 	style.set_corner_radius_all(6)
 	return style

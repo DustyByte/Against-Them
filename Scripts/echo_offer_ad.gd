@@ -9,9 +9,9 @@ const REWARD_GRACE: float = 2.0
 ## takes a moment to come back on phones).
 const AD_RETURN_DELAY: float = 0.4
 const USED_PIP_ALPHA: float = 0.16
-const ERROR_COLOR := Color(1.0, 0.55, 0.56)
-const REWARD_COLOR := Color(0.62, 0.88, 0.95)
-const LABEL_COLOR := Color(0.96, 0.97, 1, 1)   # the watch button's normal text
+const ERROR_COLOR := Color(0.55, 0.08, 0.06)   # on the gold button
+const REWARD_COLOR := Color(0.1, 0.08, 0.04)
+const LABEL_COLOR := Color(0.1, 0.08, 0.04, 1)   # the watch button's normal text (dark on gold)
 
 @onready var _reward: Label = $Offer/Info/Reward
 @onready var _limit_value: Label = $LimitRow/Value

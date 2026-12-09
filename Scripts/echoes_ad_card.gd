@@ -12,14 +12,14 @@ const OFFERS: Array[PackedScene] = [
 ## Every column is this wide; the row shows two before it scrolls.
 const COLUMN_WIDTH: float = 516.0
 const VISIBLE_COLUMNS: int = 2
-const DIVIDER_COLOR := Color(0.62, 0.88, 0.95, 0.14)
+const DIVIDER_COLOR := Color(1, 1, 1, 0.08)
 
 @onready var _dim: ColorRect = $Dim
 @onready var _dialog: PanelContainer = $Center/Dialog
-@onready var _owned_value: Label = $Center/Dialog/VBox/Header/OwnedValue
+@onready var _owned_value: Label = $Center/Dialog/VBox/Owned/OwnedValue
 @onready var _scroll: ScrollContainer = $Center/Dialog/VBox/Scroll
 @onready var _row: HBoxContainer = $Center/Dialog/VBox/Scroll/Pad/Row
-@onready var _close_btn: Panel = $Center/Dialog/VBox/Buttons/CloseButton
+@onready var _close_btn: Panel = $Center/Dialog/VBox/Header/CloseButton
 
 var _on_tap: Callable   # home.gd's tap handler: plays the menu sound, then runs the action
 var _offers: Array[EchoOffer] = []
@@ -31,6 +31,7 @@ func _ready() -> void:
 	_build_row()
 	_style_scroll_bar()
 	connect_tap(_close_btn, _close)
+	_close_btn.draw.connect(_draw_close)
 	_dim.gui_input.connect(_on_backdrop_input)
 	MetaProgression.echoes_changed.connect(_on_echoes_changed)
 	_owned_value.text = str(MetaProgression.echoes)
@@ -58,7 +59,7 @@ func _build_row() -> void:
 		_offers.append(offer)
 
 
-## A thin cyan bar in place of the default grey one (it only shows once the
+## A thin pale bar in place of the default grey one (it only shows once the
 ## row is wider than the card).
 func _style_scroll_bar() -> void:
 	var bar: HScrollBar = _scroll.get_h_scroll_bar()
@@ -100,6 +101,15 @@ func _on_echoes_changed(total: int) -> void:
 
 
 # --- Closing -----------------------------------------------------------------
+
+## The × in the header's round button (as on the Daily Reward card).
+func _draw_close() -> void:
+	var c: Vector2 = _close_btn.size * 0.5
+	var d: float = 9.0
+	var color := Color(0.8, 0.84, 0.9, 0.9)
+	_close_btn.draw_line(c + Vector2(-d, -d), c + Vector2(d, d), color, 2.5, true)
+	_close_btn.draw_line(c + Vector2(-d, d), c + Vector2(d, -d), color, 2.5, true)
+
 
 ## The backdrop swallows every touch (so nothing behind reacts) and closes on a tap.
 func _on_backdrop_input(event: InputEvent) -> void:

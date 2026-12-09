@@ -1,24 +1,31 @@
-[gd_scene load_steps=34 format=3 uid="uid://bq10h1ud80djv"]
+[gd_scene load_steps=35 format=4 uid="uid://bq10h1ud80djv"]
 
 [ext_resource type="Script" uid="uid://bgxp1ve1bjgxc" path="res://Scripts/home.gd" id="1_1ey7h"]
 [ext_resource type="FontFile" uid="uid://djy2kn1f2i5ef" path="res://Resources/Copperplate.otf" id="2_ibywg"]
 [ext_resource type="Texture2D" uid="uid://bhhhu7vr160fi" path="res://Assets/HUD Elements/Planet.png" id="4_12ycv"]
 [ext_resource type="AudioStream" uid="uid://cajhad7qdxent" path="res://Assets/SFX/UI.mp3" id="5_llnbm"]
 [ext_resource type="Script" uid="uid://cpb11gsddesn6" path="res://Scripts/home_http.gd" id="6_xyz12"]
-[ext_resource type="Shader" path="res://Shaders/space_backdrop.gdshader" id="7_bg"]
-[ext_resource type="Shader" path="res://Shaders/planet_shade.gdshader" id="8_planet"]
-[ext_resource type="Script" path="res://Scripts/home_orbit.gd" id="9_orbit"]
-[ext_resource type="Texture2D" path="res://Assets/HUD Elements/echoe_icon.png" id="10_echoe"]
-[ext_resource type="Texture2D" path="res://Assets/HUD Elements/discord_icon.svg" id="11_discord"]
-[ext_resource type="Script" path="res://Scripts/avatar_portrait.gd" id="12_avatar"]
-[ext_resource type="Texture2D" path="res://Assets/HUD Elements/leaderboard_icon.svg" id="13_leaderboard"]
+[ext_resource type="Shader" uid="uid://ck3ys317cy5fm" path="res://Shaders/space_backdrop.gdshader" id="7_bg"]
+[ext_resource type="Shader" uid="uid://cslxoqh71q7by" path="res://Shaders/planet_shade.gdshader" id="8_planet"]
+[ext_resource type="Script" uid="uid://w81pud514eir" path="res://Scripts/home_orbit.gd" id="9_orbit"]
+[ext_resource type="Texture2D" uid="uid://buw7etl5b03iw" path="res://Assets/HUD Elements/echoe_icon.png" id="10_echoe"]
+[ext_resource type="Texture2D" uid="uid://b483f3yyd8l8q" path="res://Assets/HUD Elements/discord_icon.svg" id="11_discord"]
+[ext_resource type="Script" uid="uid://c7najgb1omym3" path="res://Scripts/avatar_portrait.gd" id="12_avatar"]
+[ext_resource type="Texture2D" uid="uid://p73c1gkbfnw2" path="res://Assets/HUD Elements/leaderboard_icon.svg" id="13_leaderboard"]
+[ext_resource type="Texture2D" uid="uid://ur13tyabup61" path="res://Assets/HUD Elements/title.png" id="20_title"]
 
-[ext_resource type="Texture2D" path="res://Assets/HUD Elements/title.png" id="20_title"]
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_bg"]
 shader = ExtResource("7_bg")
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_planet"]
-shader = ExtResource("8_planet")
+shader_parameter/top_color = Color(0.02, 0.032, 0.062, 1)
+shader_parameter/bottom_color = Color(0.004, 0.007, 0.016, 1)
+shader_parameter/star_tint = Color(0.8, 0.9, 1, 1)
+shader_parameter/vignette_strength = 0.55
+shader_parameter/has_nebula = false
+shader_parameter/nebula_strength = 1.0
+shader_parameter/cluster_1 = Vector4(0.5, 0.085, 0.06, 1)
+shader_parameter/cluster_2 = Vector4(0.955, 0.25, 0.085, 0.75)
+shader_parameter/cluster_3 = Vector4(0.63, 0.935, 0.075, 0.85)
+shader_parameter/cluster_brightness = 2.4
 
 [sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_add"]
 blend_mode = 1
@@ -35,13 +42,45 @@ fill = 1
 fill_from = Vector2(0.5, 0.5)
 fill_to = Vector2(1, 0.5)
 
-[sub_resource type="FontVariation" id="FontVariation_wide"]
-base_font = ExtResource("2_ibywg")
-spacing_glyph = 10
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_planet"]
+shader = ExtResource("8_planet")
+shader_parameter/light_dir = Vector2(0.55, -0.85)
+shader_parameter/ambient = 0.32
+shader_parameter/rim_color = Color(0.55, 0.85, 1, 1)
+shader_parameter/rim_strength = 0.55
+shader_parameter/disc_radius = 0.455
+shader_parameter/touches = PackedVector4Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+shader_parameter/touch_count = 0
 
 [sub_resource type="FontVariation" id="FontVariation_spaced"]
 base_font = ExtResource("2_ibywg")
 spacing_glyph = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_row"]
+bg_color = Color(0, 0, 0, 0)
+border_width_bottom = 1
+border_color = Color(1, 1, 1, 0.07)
+
+[sub_resource type="Theme" id="Theme_menu"]
+Label/fonts/font = SubResource("FontVariation_spaced")
+Panel/styles/panel = SubResource("StyleBoxFlat_row")
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_primary"]
+bg_color = Color(0.62, 0.88, 0.95, 0.08)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.62, 0.88, 0.95, 0.4)
+
+[sub_resource type="LabelSettings" id="LabelSettings_index"]
+font = SubResource("FontVariation_spaced")
+font_size = 13
+font_color = Color(0.45, 0.62, 0.7, 0.8)
+
+[sub_resource type="FontVariation" id="FontVariation_wide"]
+base_font = ExtResource("2_ibywg")
+spacing_glyph = 10
 
 [sub_resource type="LabelSettings" id="LabelSettings_primary"]
 font = SubResource("FontVariation_wide")
@@ -53,56 +92,58 @@ font = SubResource("FontVariation_spaced")
 font_size = 24
 font_color = Color(0.78, 0.84, 0.9, 1)
 
-[sub_resource type="LabelSettings" id="LabelSettings_index"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_counter"]
+content_margin_left = 14.0
+content_margin_top = 8.0
+content_margin_right = 22.0
+content_margin_bottom = 8.0
+bg_color = Color(0.03, 0.045, 0.07, 0.72)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.62, 0.88, 0.95, 0.22)
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="LabelSettings" id="LabelSettings_profile_name"]
 font = SubResource("FontVariation_spaced")
-font_size = 13
-font_color = Color(0.45, 0.62, 0.7, 0.8)
+font_size = 19
+font_color = Color(0.94, 0.97, 1, 1)
+
+[sub_resource type="LabelSettings" id="LabelSettings_profile_id"]
+font = SubResource("FontVariation_spaced")
+font_size = 12
+font_color = Color(0.55, 0.7, 0.78, 0.9)
 
 [sub_resource type="LabelSettings" id="LabelSettings_footer"]
 font = SubResource("FontVariation_spaced")
 font_size = 13
 font_color = Color(0.45, 0.58, 0.66, 0.75)
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_primary"]
-bg_color = Color(0.62, 0.88, 0.95, 0.08)
-border_width_left = 3
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.62, 0.88, 0.95, 0.4)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_row"]
-bg_color = Color(0, 0, 0, 0)
-border_width_bottom = 1
-border_color = Color(1, 1, 1, 0.07)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_counter"]
-bg_color = Color(0.03, 0.045, 0.07, 0.72)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.62, 0.88, 0.95, 0.22)
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
-content_margin_left = 14.0
-content_margin_top = 8.0
-content_margin_right = 22.0
-content_margin_bottom = 8.0
-
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_echoes_counter"]
-bg_color = Color(0.03, 0.045, 0.07, 0.72)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.62, 0.88, 0.95, 0.22)
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
 content_margin_left = 14.0
 content_margin_top = 8.0
 content_margin_right = 12.0
 content_margin_bottom = 8.0
+bg_color = Color(0.03, 0.045, 0.07, 0.72)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.62, 0.88, 0.95, 0.22)
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="LabelSettings" id="LabelSettings_counter_value"]
+font = SubResource("FontVariation_spaced")
+font_size = 26
+font_color = Color(0.94, 0.97, 1, 1)
+
+[sub_resource type="LabelSettings" id="LabelSettings_counter_unit"]
+font = SubResource("FontVariation_spaced")
+font_size = 13
+font_color = Color(0.55, 0.7, 0.78, 0.9)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_echoes_plus"]
 bg_color = Color(0.62, 0.88, 0.95, 0.12)
@@ -115,30 +156,6 @@ corner_radius_top_left = 6
 corner_radius_top_right = 6
 corner_radius_bottom_right = 6
 corner_radius_bottom_left = 6
-
-[sub_resource type="LabelSettings" id="LabelSettings_counter_value"]
-font = SubResource("FontVariation_spaced")
-font_size = 26
-font_color = Color(0.94, 0.97, 1, 1)
-
-[sub_resource type="LabelSettings" id="LabelSettings_counter_unit"]
-font = SubResource("FontVariation_spaced")
-font_size = 13
-font_color = Color(0.55, 0.7, 0.78, 0.9)
-
-[sub_resource type="LabelSettings" id="LabelSettings_profile_name"]
-font = SubResource("FontVariation_spaced")
-font_size = 19
-font_color = Color(0.94, 0.97, 1, 1)
-
-[sub_resource type="LabelSettings" id="LabelSettings_profile_id"]
-font = SubResource("FontVariation_spaced")
-font_size = 12
-font_color = Color(0.55, 0.7, 0.78, 0.9)
-
-[sub_resource type="Theme" id="Theme_menu"]
-Label/fonts/font = SubResource("FontVariation_spaced")
-Panel/styles/panel = SubResource("StyleBoxFlat_row")
 
 [node name="Home" type="Node2D"]
 script = ExtResource("1_1ey7h")
@@ -306,7 +323,7 @@ vertical_alignment = 1
 [node name="Label" type="Label" parent="UI/Menu/Column/Shop/Margin/HBox"]
 layout_mode = 2
 size_flags_horizontal = 3
-text = "SHOP"
+text = "Shop"
 label_settings = SubResource("LabelSettings_item")
 vertical_alignment = 1
 
@@ -350,7 +367,7 @@ vertical_alignment = 1
 [node name="Label" type="Label" parent="UI/Menu/Column/Inventory/Margin/HBox"]
 layout_mode = 2
 size_flags_horizontal = 3
-text = "INVENTORY"
+text = "Inventory"
 label_settings = SubResource("LabelSettings_item")
 vertical_alignment = 1
 
@@ -394,7 +411,7 @@ vertical_alignment = 1
 [node name="Label" type="Label" parent="UI/Menu/Column/Achievements/Margin/HBox"]
 layout_mode = 2
 size_flags_horizontal = 3
-text = "ACHIEVEMENTS"
+text = "Achievements"
 label_settings = SubResource("LabelSettings_item")
 vertical_alignment = 1
 
@@ -438,7 +455,7 @@ vertical_alignment = 1
 [node name="Label" type="Label" parent="UI/Menu/Column/Settings/Margin/HBox"]
 layout_mode = 2
 size_flags_horizontal = 3
-text = "SETTINGS"
+text = "Settings"
 label_settings = SubResource("LabelSettings_item")
 vertical_alignment = 1
 
@@ -482,7 +499,7 @@ vertical_alignment = 1
 [node name="Label" type="Label" parent="UI/Menu/Column/Quit/Margin/HBox"]
 layout_mode = 2
 size_flags_horizontal = 3
-text = "QUIT"
+text = "Quit"
 label_settings = SubResource("LabelSettings_item")
 vertical_alignment = 1
 
@@ -633,7 +650,6 @@ horizontal_alignment = 2
 vertical_alignment = 1
 
 [node name="EchoesCounter" type="PanelContainer" parent="UI"]
-layout_mode = 1
 anchors_preset = -1
 anchor_left = 0.93
 anchor_right = 0.93
@@ -683,7 +699,6 @@ vertical_alignment = 1
 
 [node name="Unit" type="Label" parent="UI/EchoesCounter/HBox"]
 layout_mode = 2
-size_flags_vertical = 4
 text = "ECHOES"
 label_settings = SubResource("LabelSettings_counter_unit")
 vertical_alignment = 1

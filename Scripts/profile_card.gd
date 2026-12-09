@@ -73,7 +73,7 @@ func _ready() -> void:
 
 func _show_identity() -> void:
 	_username.text = PlayerProfile.username
-	_player_id.text = tr("PLAYER ID") + "  ·  " + PlayerProfile.player_id
+	_player_id.text = tr("PLAYER ID") + "  ->  " + PlayerProfile.player_id
 	_avatar.avatar = PlayerProfile.avatar
 	_claim_btn.visible = not PlayerProfile.claimed
 	_claim_gap.visible = _claim_btn.visible
@@ -184,8 +184,7 @@ func _on_avatar_picked(id: int) -> void:
 func _add_report_button() -> void:
 	_report_btn = _claim_btn.duplicate()
 	var style: StyleBoxFlat = _claim_btn.get_theme_stylebox("panel").duplicate()
-	style.bg_color = Color(REPORT_COLOR, 0.08)
-	style.border_color = Color(REPORT_COLOR, 0.55)
+	style.bg_color = Color(REPORT_COLOR, 0.14)
 	_report_btn.add_theme_stylebox_override("panel", style)
 	_report_btn.visible = true
 	_report_btn.custom_minimum_size.x = 330.0   # room for "TAP AGAIN TO REPORT"

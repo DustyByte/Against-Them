@@ -123,8 +123,7 @@ func _build_language_list() -> void:
 	var template: PanelContainer = _languages.get_node("Option")
 	_option_style = template.get_theme_stylebox("panel")
 	_option_selected_style = _option_style.duplicate()
-	_option_selected_style.bg_color = Color(0.62, 0.88, 0.95, 0.1)
-	_option_selected_style.border_color = Color(0.62, 0.88, 0.95, 0.7)
+	_option_selected_style.bg_color = Color(0.62, 0.88, 0.95, 0.16)
 
 	for i in SettingsManager.LANGUAGES.size():
 		var lang: Dictionary = SettingsManager.LANGUAGES[i]

@@ -44,7 +44,7 @@ Aura Farm,Aura Farm,Aura Farm
 Aura damage tick CD Reduced by 24%.,Aura damage tick CD Reduced by 24%.,Auraのダメージ間隔が24%短縮される。
 Aura range +25%,Aura range +25%,Auraの範囲+25%
 BAIL OUT,BAIL OUT,脱出
-BODY DESTROYED,BODY DESTROYED,機体大破
+Body Destroyed,Body Destroyed,機体大破
 BOSSES SLAIN,BOSSES SLAIN,撃破したボス
 Black holes Event horizon enlargens by 10%,Black holes Event horizon enlargens by 10%,ブラックホールの事象の地平面が10%拡大する
 Bosses,Bosses,ボス
@@ -565,3 +565,4 @@ Next reward in %dh %02dm,Next reward in %dh %02dm,次の報酬まで %d時間%02
 "Missing a day won't reset your progress.","Missing a day won't reset your progress.",1日逃しても進行はリセットされません。
 Claim,Claim,受け取る
 +50% weapon damage and +50% knockback.,+50% weapon damage and +50% knockback.,武器ダメージ+50%、ノックバック+50%。
+Gather Echoes,Gather Echoes,Echoesを集める
