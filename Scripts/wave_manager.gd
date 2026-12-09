@@ -85,6 +85,7 @@ const DROP_TYPES_RATE: Dictionary = {
 ## comes in that mode ("waveless_from", seconds into the run).
 const ENEMY_TYPES: Array[Dictionary] = [
 	{ "scene": preload("res://Scenes/Enemies/enemy_1.tscn"), "from_wave": 1, "waveless_from": 0.0, "weight": 100.0 },
+	{ "scene": preload("res://Scenes/Enemies/enemy_3.tscn"), "from_wave": 6, "waveless_from": 150.0, "weight": 60.0 },   # worm
 	{ "scene": preload("res://Scenes/Enemies/enemy_4.tscn"), "from_wave": 8, "waveless_from": 240.0, "weight": 60.0 },
 	{ "scene": preload("res://Scenes/Enemies/enemy_7.tscn"), "from_wave": 14, "waveless_from": 420.0, "weight": 30.0 },
 	{ "scene": preload("res://Scenes/Enemies/enemy_5.tscn"), "from_wave": 20, "waveless_from": 720.0, "weight": 30.0 },   # bat flyer
@@ -93,8 +94,9 @@ const ENEMY_TYPES: Array[Dictionary] = [
 const ENEMY_TYPE_RAMP_WAVES: int = 8
 const ENEMY_TYPE_FIRST_SHARE: float = 0.08   # of its full weight, on its first wave
 ## Enemy types that never become the wave's boss (6 explodes; 5 and 7 are
-## ranged enemies without a boss look yet).
-const NO_BOSS_TYPES: Array[int] = [5, 6, 7]
+## ranged enemies and 3 the worm, without a boss look yet: the boss outline
+## only works on parts in the shared enemy atlas).
+const NO_BOSS_TYPES: Array[int] = [3, 5, 6, 7]
 var _waveTypeWeights: PackedFloat32Array = PackedFloat32Array()
 var _waveTypeTotalWeight: float = 0.0
 @onready var world: Node2D = get_parent()

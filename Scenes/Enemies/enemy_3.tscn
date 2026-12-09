@@ -1,0 +1,46 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://Scripts/enemy_3.gd" id="1_e3"]
+[ext_resource type="Material" path="res://Shaders/Material/enemy.tres" id="2_mat"]
+[ext_resource type="Texture2D" path="res://Assets/Enemies/Enemy Type 3/Shadow.png" id="3_shadow"]
+[ext_resource type="Texture2D" path="res://Assets/Enemies/Enemy Type 3/TailBody.png" id="4_tail"]
+[ext_resource type="Texture2D" path="res://Assets/Enemies/Enemy Type 3/Head.png" id="5_head"]
+
+[sub_resource type="Curve" id="Curve_shrink"]
+bake_resolution = 20
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(0.75373137, 0), -3.7186034, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_e3"]
+radius = 42.0
+
+[node name="Enemy3" type="CharacterBody2D" groups=["attackable", "enemy"]]
+y_sort_enabled = true
+collision_layer = 4
+collision_mask = 0
+motion_mode = 1
+script = ExtResource("1_e3")
+curve = SubResource("Curve_shrink")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_e3")
+
+[node name="Wrapper" type="Node2D" parent="."]
+material = ExtResource("2_mat")
+position = Vector2(0, 59)
+
+[node name="Shadow" type="Sprite2D" parent="Wrapper"]
+use_parent_material = true
+position = Vector2(-9, -1.5)
+texture = ExtResource("3_shadow")
+
+[node name="Tail" type="Sprite2D" parent="Wrapper"]
+use_parent_material = true
+texture = ExtResource("4_tail")
+offset = Vector2(-9, -49.5)
+
+[node name="Head" type="Sprite2D" parent="Wrapper"]
+use_parent_material = true
+position = Vector2(21, -122)
+texture = ExtResource("5_head")
+offset = Vector2(-52, 23)

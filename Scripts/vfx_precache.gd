@@ -20,6 +20,7 @@ const WARM_SCENES: Array[String] = [
 	"res://Scenes/Enemies/enemy_4.tscn",
 	"res://Scenes/Enemies/enemy_6.tscn",
 	"res://Scenes/Enemies/enemy_7.tscn",
+	"res://Scenes/Enemies/enemy_3.tscn",
 	"res://Scenes/Enemies/enemy_5.tscn",
 	"res://Scenes/Allies&Summons/anomaly.tscn",
 	"res://Scenes/Allies&Summons/aura.tscn",

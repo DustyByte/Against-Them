@@ -53,6 +53,10 @@ const ENEMY_BOSS_BASE_STATS: Dictionary = {
 	Type_5 = {
 		hp = 2200.0,
 		damage = 30.0
+	},
+	Type_3 = {
+		hp = 2500.0,
+		damage = 40.0
 	}
 }
 
@@ -76,6 +80,10 @@ const ENEMY_BASE_STATS: Dictionary = {
 	Type_5 = {   # bat flyer; its homing goo hits for `damage`
 		hp = 30.0,
 		damage = 12.0
+	},
+	Type_3 = {   # worm: melee only, between enemy 1 and 4 in HP
+		hp = 50.0,
+		damage = 15.0
 	}
 }
 const ENEMY_BPS: Dictionary = {
