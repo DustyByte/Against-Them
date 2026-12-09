@@ -60,12 +60,9 @@ func _ready() -> void:
 	offset_top = offset_bottom - (SLOT + PAD * 2.0)
 	clip_contents = true
 	_box = StyleBoxFlat.new()
-	_box.bg_color = Color(0.035, 0.05, 0.075, 0.72)
-	_box.border_color = Color(ACCENT, 0.22)
-	_box.set_border_width_all(1)
+	_box.bg_color = Color(0.03, 0.045, 0.07, 0.6)   # no borders: soft fills only
 	_box.set_corner_radius_all(12)
 	_slotBox = StyleBoxFlat.new()
-	_slotBox.set_border_width_all(1)
 	_slotBox.set_corner_radius_all(10)
 	InventoryManager.utility_changed.connect(func(_id: String, _total: int): _refresh())
 	_refresh()
@@ -258,8 +255,7 @@ func _draw() -> void:
 		var count: int = _count(u.id)
 		var lifted: bool = _mode == 2 and i == _pressSlot
 		var pop: float = _pulse.get(u.id, 0.0)
-		_slotBox.bg_color = Color(u.color, 0.08 + 0.1 * pop)
-		_slotBox.border_color = Color(u.color, (0.55 if count > 0 else 0.2) + 0.4 * pop)
+		_slotBox.bg_color = Color(u.color, (0.16 if count > 0 else 0.07) + 0.14 * pop)
 		draw_style_box(_slotBox, r)
 		var dim: float = 1.0 if count > 0 else 0.3
 		if lifted:
@@ -271,5 +267,5 @@ func _draw() -> void:
 		var font_size: int = 20
 		var tw: float = FONT.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
 		var tp := Vector2(r.end.x - tw - 8.0, r.end.y - 8.0)
-		draw_string_outline(FONT, tp, text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, 6, Color(0.02, 0.03, 0.06, 0.9))
+		draw_string_outline(FONT, tp, text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, 6, Color(0.03, 0.06, 0.1, 0.6))
 		draw_string(FONT, tp, text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Color(0.93, 0.96, 1.0, dim if count > 0 else 0.5))

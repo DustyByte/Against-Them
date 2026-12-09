@@ -73,7 +73,7 @@ offset_right = 57.0
 offset_bottom = 56.0
 pivot_offset = Vector2(28, 18)
 theme_override_colors/font_color = Color(0.96, 0.98, 1, 1)
-theme_override_colors/font_outline_color = Color(0.01, 0.03, 0.05, 0.85)
+theme_override_colors/font_outline_color = Color(0.1, 0.08, 0.25, 0.6)
 theme_override_constants/outline_size = 6
 theme_override_fonts/font = ExtResource("9_font")
 theme_override_font_sizes/font_size = 22
@@ -125,10 +125,10 @@ anchor_bottom = 0.666
 [node name="FireVisual" type="ColorRect" parent="Control"]
 material = SubResource("ShaderMaterial_fire")
 layout_mode = 0
-offset_left = -150.0
-offset_top = -150.0
-offset_right = 150.0
-offset_bottom = 150.0
+offset_left = -210.0
+offset_top = -210.0
+offset_right = 210.0
+offset_bottom = 210.0
 mouse_filter = 2
 
 [node name="WeaponHanger" type="VBoxContainer" parent="."]

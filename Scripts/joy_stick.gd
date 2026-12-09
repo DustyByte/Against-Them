@@ -6,7 +6,7 @@ var joyStickPosition: Vector2 = Vector2.ZERO
 var knobPosition: Vector2 = Vector2.ZERO
 var knobRadius: float = 0.0
 const JOYSTICK_SHADER: Shader = preload("res://Shaders/joystick.gdshader")
-const VISUAL_PAD := 16.0          # room for the glows around the base and knob
+const VISUAL_PAD := 40.0          # room for the soft glows around the base and knob
 var _visual: ColorRect
 var _mat: ShaderMaterial
 var _heldTween: Tween
