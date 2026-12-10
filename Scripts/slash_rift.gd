@@ -29,6 +29,8 @@ var _t: float = 0.0
 var _nextTick: float = 0.0
 var _dir: Vector2 = Vector2.RIGHT
 var _damage: float = 0.0
+var _perp: Vector2 = Vector2.DOWN
+var _pivot: Vector2 = Vector2.ZERO   # the slit's middle, from where it was cast
 var active: bool = false
 
 
@@ -38,6 +40,8 @@ func _init() -> void:
 	_mat.set_shader_parameter(&"line_x", LINE_X)
 	_mat.set_shader_parameter(&"half_length", HALF_LENGTH)
 	_mat.set_shader_parameter(&"max_half_width", HALF_WIDTH)
+	_mat.set_shader_parameter(&"persp_depth", Slash.PERSP_DEPTH)
+	_mat.set_shader_parameter(&"persp_flat", Slash.PERSP_FLAT)
 	material = _mat
 	z_index = -1   # on the ground, like the gravity zone: enemies stand over it
 	visible = false
@@ -47,7 +51,11 @@ func _init() -> void:
 func open_at(at: Vector2, dir: Vector2, swing: float, damage: float) -> void:
 	global_position = at
 	_dir = dir
-	rotation = dir.angle()
+	# In the same perspective as its slash (Slash.warp), around its own middle.
+	_perp = Vector2(-dir.y, dir.x)
+	_pivot = dir * LINE_X
+	_mat.set_shader_parameter(&"dir", dir)
+	_mat.set_shader_parameter(&"pivot", _pivot)
 	_damage = damage
 	_t = 0.0
 	_nextTick = OPEN_TIME
@@ -91,16 +99,16 @@ func _tick() -> void:
 	if _damage <= 0.0:
 		return
 	# Query around the slit's middle, then keep those near the slit itself.
-	var middle: Vector2 = global_position + _dir * LINE_X
-	var across: Vector2 = _dir.orthogonal()
-	var enemies: Array[CharacterBody2D] = global.DETECTOR.get_all_enemies_from(middle, [], HALF_LENGTH + REACH + 40.0)
+	var middle: Vector2 = global_position + _pivot
+	var enemies: Array[CharacterBody2D] = global.DETECTOR.get_all_enemies_from(middle, [], (HALF_LENGTH + REACH + 40.0) * 1.4)
 	for enemy in enemies:
 		if not is_instance_valid(enemy) or enemy.get("dead") == true:
 			continue
-		var to: Vector2 = enemy.global_position - middle
+		# Into the slit's own frame: undo the perspective, then turn.
+		var g: Vector2 = Slash.unwarp(enemy.global_position - middle)
 		var cr = enemy.get("crowdRadius")
 		var slack: float = cr if cr != null else 20.0
-		if absf(to.dot(_dir)) > REACH + slack * 0.5 or absf(to.dot(across)) > HALF_LENGTH + slack:
+		if absf(g.dot(_dir)) > REACH + slack * 0.5 or absf(g.dot(_perp)) > HALF_LENGTH + slack:
 			continue
 		global.add_damage_text(enemy.global_position, _damage, global.DAMAGE_TYPES.EXOTIC)
 		AchievementManager.hit(enemy, _damage, &"slash")
@@ -114,7 +122,19 @@ func _finish() -> void:
 
 
 func _draw() -> void:
-	# A box around the slit at its widest.
+	# The box around the slit at its widest, in its own frame, warped onto the
+	# screen; draw the screen box around that.
 	var w: float = HALF_WIDTH + PAD
 	var h: float = HALF_LENGTH + PAD
-	draw_rect(Rect2(LINE_X - w, -h, w * 2.0, h * 2.0), Color.WHITE)
+	var box := Rect2()
+	var first: bool = true
+	for fx in [-1.0, 0.0, 1.0]:
+		for fy in [-1.0, -0.5, 0.0, 0.5, 1.0]:
+			var g: Vector2 = _dir * (LINE_X + w * fx) + _perp * (h * fy)
+			var p: Vector2 = _pivot + Slash.warp(g - _pivot)
+			if first:
+				box = Rect2(p, Vector2.ZERO)
+				first = false
+			else:
+				box = box.expand(p)
+	draw_rect(box.grow(PAD), Color.WHITE)

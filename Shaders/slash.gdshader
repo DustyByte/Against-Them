@@ -32,6 +32,26 @@ uniform vec4 front_color : source_color = vec4(1.0, 1.0, 1.0, 1.0);
 
 varying vec2 lp;
 
+// Perspective (mirrors Slash.warp / Slash.unwarp in slash.gd): the blade is
+// drawn as if lying on the ground, warped around `pivot` (its middle). This
+// turns a screen offset from where it was cast into the blade's own frame
+// (+x along `dir`), or returns a far-away point if it's past the horizon.
+uniform vec2 dir = vec2(1.0, 0.0);
+uniform vec2 pivot = vec2(0.0);
+uniform float persp_depth = 480.0;
+uniform float persp_flat = 0.85;
+
+vec2 to_frame(vec2 screen) {
+	vec2 s = screen - pivot;
+	float a = 1.0 + 2.0 * s.y / (persp_flat * persp_depth);
+	if (a <= 0.0) {
+		return vec2(1e6);
+	}
+	float dy = persp_depth * (sqrt(a) - 1.0);
+	vec2 g = pivot + vec2(s.x / (1.0 + dy / persp_depth), dy);
+	return vec2(dot(g, dir), dot(g, vec2(-dir.y, dir.x)));
+}
+
 void vertex() {
 	lp = VERTEX;
 }
@@ -53,7 +73,8 @@ float profile(float u) {
 }
 
 void fragment() {
-	vec2 q = lp - vec2(center_x, 0.0);
+	vec2 bp = to_frame(lp);   // this pixel in the blade's own frame
+	vec2 q = bp - vec2(center_x, 0.0);
 	float r = length(q);
 	float u = (atan(q.y, q.x) + half_span) / (2.0 * half_span);   // 0..1 along the arc
 	float aa = 1.2;   // px of edge softening: crisp, but not jagged
@@ -92,12 +113,12 @@ void fragment() {
 
 	// In flight: the speed trail, the band the blade has swept through in the
 	// last `trail` px of travel, fading out behind it.
-	if (trail > 0.0 && a < 0.01 && abs(lp.y) < radius) {
+	if (trail > 0.0 && a < 0.01 && abs(bp.y) < radius) {
 		// How far the arc would have to move back for its back edge to reach here.
-		float dx = (lp.x - center_x) - sqrt(radius * radius - lp.y * lp.y);
+		float dx = (bp.x - center_x) - sqrt(radius * radius - bp.y * bp.y);
 		float back = -dx;
 		if (back > 0.0 && back < trail) {
-			float ut = (asin(clamp(lp.y / radius, -1.0, 1.0)) + half_span) / (2.0 * half_span);
+			float ut = (asin(clamp(bp.y / radius, -1.0, 1.0)) + half_span) / (2.0 * half_span);
 			if (ut >= 0.0 && ut <= 1.0) {
 				float t = back / trail;
 				float tr = pow(1.0 - t, 1.6) * pow(sin(3.14159 * ut), 1.2) * 0.6;

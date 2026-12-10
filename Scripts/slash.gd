@@ -27,6 +27,15 @@ const BASE_RANGE: float = 420.0
 const TRAIL_TIME: float = 0.045     # the trail is as long as the last 45 ms of travel
 const TRAIL_MAX: float = 170.0
 const PAD: float = 12.0
+## Depth: the world is seen at a slant, so each blade is drawn as if lying on
+## the ground in perspective, warped around its own middle: whatever is higher
+## on screen (farther away) shrinks, whatever is lower (nearer) grows. A slash
+## flying left or right (its length running into the distance) bends hardest
+## at its near, lower end; one flying up or down keeps its shape. PERSP_DEPTH
+## is how far up (px) things would shrink to nothing: smaller = stronger.
+## PERSP_FLAT squashes the ground's up-down direction a little, as the slant does.
+const PERSP_DEPTH: float = 480.0
+const PERSP_FLAT: float = 0.85
 
 var manager: SlashManager
 var _mat: ShaderMaterial
@@ -40,6 +49,8 @@ var _bleed: float = 0.0
 var _travel: float = 0.0
 var _r: float = RADIUS
 var _trail: float = 0.0
+var _perp: Vector2 = Vector2.DOWN   # the blade's length direction (its local +y)
+var _pivot: Vector2 = Vector2.ZERO  # the blade's middle, from where it was cast
 var _hit: Array[RID] = []
 var active: bool = false
 
@@ -50,6 +61,8 @@ func _init() -> void:
 	_mat.set_shader_parameter(&"radius", RADIUS)
 	_mat.set_shader_parameter(&"width", WIDTH)
 	_mat.set_shader_parameter(&"half_span", HALF_SPAN)
+	_mat.set_shader_parameter(&"persp_depth", PERSP_DEPTH)
+	_mat.set_shader_parameter(&"persp_flat", PERSP_FLAT)
 	material = _mat
 	z_index = 2
 	visible = false
@@ -59,7 +72,8 @@ func _init() -> void:
 func cast(at: Vector2, dir: Vector2, swing: float, stats: Dictionary) -> void:
 	global_position = at
 	_dir = dir
-	rotation = dir.angle()
+	_perp = Vector2(-dir.y, dir.x)
+	_mat.set_shader_parameter(&"dir", dir)
 	_swing = swing
 	_range = stats.range
 	_flyTime = FLY_TIME * sqrt(_range / BASE_RANGE)
@@ -80,6 +94,24 @@ func cast(at: Vector2, dir: Vector2, swing: float, stats: Dictionary) -> void:
 func _process(delta: float) -> void:
 	_t += delta
 	_update()
+
+
+## Perspective, around a pivot: where a point `g` px from the pivot on the
+## ground shows up on screen. Up the screen (g.y < 0) things shrink and pack
+## closer, down it they grow (scale 1 + g.y / PERSP_DEPTH). Also used by the
+## tear (slash_rift.gd) and mirrored in both shaders.
+static func warp(g: Vector2) -> Vector2:
+	var dy: float = maxf(g.y, -0.9 * PERSP_DEPTH)
+	return Vector2(g.x * (1.0 + dy / PERSP_DEPTH), PERSP_FLAT * (dy + dy * dy / (2.0 * PERSP_DEPTH)))
+
+
+## The inverse of warp(): the ground point that shows up at screen offset `s`.
+static func unwarp(s: Vector2) -> Vector2:
+	var a: float = 1.0 + 2.0 * s.y / (PERSP_FLAT * PERSP_DEPTH)
+	if a <= 0.0:
+		return Vector2(INF, INF)
+	var dy: float = PERSP_DEPTH * (sqrt(a) - 1.0)
+	return Vector2(s.x / (1.0 + dy / PERSP_DEPTH), dy)
 
 
 ## Travel at flight progress k (0..1).
@@ -114,6 +146,8 @@ func _update() -> void:
 		fade = 1.0 - smoothstep(0.35, 1.0, k)
 
 	var centerX: float = _travel + FRONT - _r
+	_pivot = _dir * (_travel + FRONT + WIDTH * 0.5)
+	_mat.set_shader_parameter(&"pivot", _pivot)
 	_mat.set_shader_parameter(&"formed", formed)
 	_mat.set_shader_parameter(&"smear", smear)
 	_mat.set_shader_parameter(&"flash", flash)
@@ -130,22 +164,25 @@ func _update() -> void:
 func _sweep(formed: float, centerX: float, moved: float) -> void:
 	if _damage <= 0.0:
 		return
-	var center: Vector2 = global_position + _dir * centerX
-	var enemies: Array[CharacterBody2D] = global.DETECTOR.get_all_enemies_from(center, _hit, _r + WIDTH + 40.0)
+	# Query around the blade's middle (on screen), wide enough for its warped shape.
+	var reach: float = (_r * sin(HALF_SPAN) + WIDTH + 40.0 + moved) * 1.4
+	var enemies: Array[CharacterBody2D] = global.DETECTOR.get_all_enemies_from(global_position + _pivot, _hit, reach)
 	var head: float = formed if _swing > 0.0 else 1.0 - formed
 	var lo: float = 0.0 if _swing > 0.0 else head
 	var hi: float = head if _swing > 0.0 else 1.0
 	for enemy in enemies:
 		if not is_instance_valid(enemy) or enemy.get("dead") == true:
 			continue
-		var to: Vector2 = enemy.global_position - center
+		# Into the blade's own frame: undo the perspective, then turn.
+		var g: Vector2 = _pivot + unwarp(enemy.global_position - global_position - _pivot)
+		var to := Vector2(g.dot(_dir) - centerX, g.dot(_perp))
 		var d: float = to.length()
 		var cr = enemy.get("crowdRadius")
 		var slack: float = cr if cr != null else 20.0
 		if d < _r - slack - moved or d > _r + WIDTH + slack:
 			continue
 		var angSlack: float = asin(clampf(slack / maxf(d, 1.0), 0.0, 1.0))
-		var u: float = (_dir.angle_to(to) + HALF_SPAN) / (2.0 * HALF_SPAN)
+		var u: float = (to.angle() + HALF_SPAN) / (2.0 * HALF_SPAN)
 		var uSlack: float = angSlack / (2.0 * HALF_SPAN)
 		if u < lo - uSlack or u > hi + uSlack:
 			continue
@@ -163,9 +200,21 @@ func _finish() -> void:
 
 
 func _draw() -> void:
-	# A box around the blade, its swing smear and its speed trail.
+	# The box around the blade, its swing smear and its speed trail in its own
+	# frame, warped onto the screen; draw the screen box around that.
 	var centerX: float = _travel + FRONT - _r
 	var x0: float = centerX + (_r - 50.0) * cos(HALF_SPAN) - _trail - PAD
 	var x1: float = _travel + FRONT + WIDTH + PAD
 	var h: float = (_r + WIDTH) * sin(HALF_SPAN) + PAD
-	draw_rect(Rect2(x0, -h, x1 - x0, h * 2.0), Color.WHITE)
+	var box := Rect2()
+	var first: bool = true
+	for fx in [0.0, 0.5, 1.0]:
+		for fy in [-1.0, -0.5, 0.0, 0.5, 1.0]:
+			var g: Vector2 = _dir * lerpf(x0, x1, fx) + _perp * (h * fy)
+			var p: Vector2 = _pivot + warp(g - _pivot)
+			if first:
+				box = Rect2(p, Vector2.ZERO)
+				first = false
+			else:
+				box = box.expand(p)
+	draw_rect(box.grow(PAD), Color.WHITE)

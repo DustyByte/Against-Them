@@ -29,6 +29,26 @@ uniform vec4 void_color : source_color = vec4(0.02, 0.02, 0.04, 1.0);
 
 varying vec2 lp;
 
+// Perspective (mirrors Slash.warp / Slash.unwarp in slash.gd): the slit is
+// drawn as if lying on the ground, warped around `pivot` (its middle). This
+// turns a screen offset from where it was cast into the slit's own frame
+// (+x along `dir`), or returns a far-away point if it's past the horizon.
+uniform vec2 dir = vec2(1.0, 0.0);
+uniform vec2 pivot = vec2(0.0);
+uniform float persp_depth = 480.0;
+uniform float persp_flat = 0.85;
+
+vec2 to_frame(vec2 screen) {
+	vec2 s = screen - pivot;
+	float a = 1.0 + 2.0 * s.y / (persp_flat * persp_depth);
+	if (a <= 0.0) {
+		return vec2(1e6);
+	}
+	float dy = persp_depth * (sqrt(a) - 1.0);
+	vec2 g = pivot + vec2(s.x / (1.0 + dy / persp_depth), dy);
+	return vec2(dot(g, dir), dot(g, vec2(-dir.y, dir.x)));
+}
+
 void vertex() {
 	lp = VERTEX;
 }
@@ -126,7 +146,8 @@ float lip(float u, float mid) {
 }
 
 void fragment() {
-	float u = (lp.y + half_length) / (2.0 * half_length);   // 0..1 along the tear
+	vec2 bp = to_frame(lp);   // this pixel in the slit's own frame
+	float u = (bp.y + half_length) / (2.0 * half_length);   // 0..1 along the tear
 
 	vec4 col = vec4(0.0);
 	if (u >= 0.0 && u <= 1.0) {
@@ -136,7 +157,7 @@ void fragment() {
 		float size = max_half_width * open * (1.0 + pulse * 0.06) * along;
 		// A slight waviness along the lips, so they look torn.
 		float wav = 1.0 + 0.10 * noise1(u * 14.0);
-		float d = lp.x - line_x;
+		float d = bp.x - line_x;
 		// Far lip and near lip, bulging at slightly different places.
 		float h = d >= 0.0 ? lip(u, 0.47) * size * wav : lip(u, 0.53) * size * (2.0 - wav);
 		float ad = abs(d);
@@ -144,7 +165,7 @@ void fragment() {
 		float inside = 1.0 - smoothstep(h - aa, h + aa, ad);
 		if (inside > 0.0) {
 			float depth = 1.0 - ad / max(h, 0.001);       // 0 at the lips, 1 at the middle
-			vec3 v = cosmos(lp, u, depth);
+			vec3 v = cosmos(bp, u, depth);
 			// The silver lips fall away into it.
 			vec3 lipCol = mix(flesh_color.rgb, deep_color.rgb, smoothstep(0.0, 0.18, depth));
 			v = mix(lipCol, v, smoothstep(0.06, 0.30, depth));
