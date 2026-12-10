@@ -9,6 +9,10 @@ var carryingKnockBackIntensity: float = 0
 var carryingDamage: float = 0
 var maxDisplacement: float = 5000.0
 var totalDisplacement: float = 0.0
+## Rupture crits: this share of hits deal CRIT_MULTIPLIER x damage (and show
+## the big number).
+const CRIT_CHANCE: float = 0.1
+const CRIT_MULTIPLIER: float = 1.5
 
 
 func init(givenShotDirection: Vector2, barrelGlobalAt: Vector2, givenDamage: float, givenKnockBAckIntensity: float, excessSpeed: float = 0.0, givenShooter: CharacterBody2D = global.PLAYER) -> void:
@@ -50,8 +54,10 @@ func _on_body_entered(body: Node2D) -> void:
 	
 	if body.is_in_group('enemy'):
 		body.get_knocked_back(shotDirection, carryingKnockBackIntensity)
-		AchievementManager.hit(body, carryingDamage, &"rupture")
+		var isCrit: bool = randf() < CRIT_CHANCE
+		var d: float = carryingDamage * (CRIT_MULTIPLIER if isCrit else 1.0)
+		AchievementManager.hit(body, d, &"rupture")
 		
-		global.add_damage_text(global_position, carryingDamage, global.DAMAGE_TYPES.PHYSICAL, randf()<0.1)
+		global.add_damage_text(global_position, d, global.DAMAGE_TYPES.PHYSICAL, isCrit)
 		
 	queue_free()

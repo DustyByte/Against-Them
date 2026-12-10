@@ -15,6 +15,7 @@ uniform float now = 0.0;
 const float CLOCK_WRAP = 8.0;
 uniform float lifetime = 1.0;
 uniform vec2 gravity = vec2(0.0, 98.0);
+uniform vec4 drop_color : source_color = vec4(1.0, 0.12, 0.12, 1.0);   // every drop is the same colour
 const float FADE_FROM = 0.7386935;   // as the old colour ramp
 
 varying float life;
@@ -31,5 +32,6 @@ void vertex() {
 }
 
 void fragment() {
+	COLOR *= drop_color;
 	COLOR.a *= 1.0 - clamp((life - FADE_FROM) / (1.0 - FADE_FROM), 0.0, 1.0);
 }

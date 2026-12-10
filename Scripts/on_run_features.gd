@@ -57,7 +57,7 @@ static func lightning_strike(target: CharacterBody2D, damage: float, toChainAmou
 					if remHP <= 0.0 and not nextEnemy.is_in_group("explodable"):
 						overload_explode(nextEnemy, oDmg*playerActiveModifiers.overloadExplosionMult, nextEnemyGlobalPosition, world, detector, source)
 				
-				global.add_damage_text(targetGlobalPosition, oDmg, 3, true)
+				global.add_damage_text(nextEnemyGlobalPosition, oDmg, 3, true)
 			
 			toBeExcluded.append(nextEnemy.get_rid())
 			prevEnemy = nextEnemy

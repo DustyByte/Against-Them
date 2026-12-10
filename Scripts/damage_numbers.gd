@@ -1,15 +1,23 @@
 class_name DamageNumbers
-extends Node2D
+extends MultiMeshInstance2D
 
 ## Draws every floating damage and heal number of a run from this one node.
-## Each number fades in while rising for FADE_IN_TIME, holds briefly, then
-## disappears. This replaces one Label, one tween and one timer per hit, which
-## got expensive once auras, burns and fields hit dozens of enemies at a time.
-## Created by world.gd; global.add_damage_text() adds to it.
+## Each number fades in while rising for FADE_IN_TIME, then disappears at
+## LIFETIME. Created by world.gd; global.add_damage_text() adds to it.
 ##
-## Numbers live in fixed ring buffers (oldest at _head), so adding one and
-## dropping the oldest are both constant time. Before, a full screen of
-## numbers re-copied all five arrays on every new hit.
+## Same look as drawing the text with draw_string (same font, sizes, colours
+## and dark outline), but on the GPU: every glyph is a quad in one MultiMesh,
+## cut out of a small atlas the font is rendered into once (a SubViewport,
+## updated once). The shader (damage_numbers.gdshader) moves and fades each
+## glyph from its spawn time, so GDScript only writes a number's glyphs when
+## it appears and clears them when it expires. Before, every live number was
+## redrawn from GDScript every frame (outline + fill per glyph): with a few
+## hundred hits a second that cost ~7 ms a frame.
+##
+## The atlas keeps outline and fill apart, so one atlas serves every colour:
+## outline coverage goes in red, fill in green (fill drawn over the outline,
+## so red is the outline still showing around it). The shader tints the fill
+## with the number's colour and the outline with OUTLINE_COLOR.
 
 const RISE: float = 50.0
 const FADE_IN_TIME: float = 0.3
@@ -21,70 +29,163 @@ const CRIT_FONT_SIZE: int = 56
 ## A dark rim under every number so it reads over the ground and enemies alike.
 const OUTLINE_SIZE: int = 8
 const OUTLINE_COLOR := Color(0.02, 0.03, 0.06, 0.85)
-## The oldest numbers are dropped first when more than this are on screen.
-const MAX_NUMBERS: int = 300
+## Glyph slots, reused oldest first (about 300 numbers' worth). When full, new
+## glyphs replace the oldest ones still showing.
+const CAPACITY: int = 2400
+## The shader's clock wraps every this many seconds (spawn times are stored
+## at reduced precision on some renderers, so they're kept small).
+const CLOCK_WRAP: float = 8.0
+const GLYPHS: String = "0123456789.-"
+const PAD: int = OUTLINE_SIZE   # room for the outline around each glyph in the atlas
+const EMPTY_TRANSFORM := Transform2D(Vector2.ZERO, Vector2.ZERO, Vector2.ZERO)
 
 var _font: Font = ThemeDB.fallback_font
-var _ascent: float = _font.get_ascent(FONT_SIZE)
-var _crit_ascent: float = _font.get_ascent(CRIT_FONT_SIZE)
+var _rid: RID
+var _mat: ShaderMaterial
 var _now: float = 0.0
-var _head: int = 0    # oldest number
-var _count: int = 0
+var _clock: float = 0.0          # _now wrapped to CLOCK_WRAP, for the shader
+var _next_slot: int = 0
+# Glyphs are written in ring order, so they also expire in that order.
+var _oldest: int = 0
+var _live: int = 0
 var _born: PackedFloat32Array = []
-var _pos: PackedVector2Array = []
-var _text: PackedStringArray = []
-var _color: PackedColorArray = []
-var _crit: PackedByteArray = []
+# Per atlas row (0 normal, 1 crit): each glyph's advance, and where its cell is.
+var _advance: Array[PackedFloat32Array] = [PackedFloat32Array(), PackedFloat32Array()]
+var _ascent: PackedFloat32Array = [0.0, 0.0]
+var _glyph_index: Dictionary = {}   # character -> index in GLYPHS
+
+
+## Renders the glyphs into the atlas once: per row, each glyph in a cell PAD
+## wider than it on every side, its baseline PAD + ascent from the row's top.
+class AtlasDrawer extends Node2D:
+	var font: Font
+	var rows: Array = []   # [font size, row top] per row
+
+	func _draw() -> void:
+		for row in rows:
+			var size: int = row[0]
+			var x: float = 0.0
+			var baseline: float = row[1] + DamageNumbers.PAD + font.get_ascent(size)
+			for c in DamageNumbers.GLYPHS:
+				var at := Vector2(x + DamageNumbers.PAD, baseline)
+				draw_string_outline(font, at, c, HORIZONTAL_ALIGNMENT_LEFT, -1, size, DamageNumbers.OUTLINE_SIZE, Color(1.0, 0.0, 0.0, 1.0))
+				draw_string(font, at, c, HORIZONTAL_ALIGNMENT_LEFT, -1, size, Color(0.0, 1.0, 0.0, 1.0))
+				x += font.get_char_size(c.unicode_at(0), size).x + DamageNumbers.PAD * 2
 
 
 func _init() -> void:
-	_born.resize(MAX_NUMBERS)
-	_pos.resize(MAX_NUMBERS)
-	_text.resize(MAX_NUMBERS)
-	_color.resize(MAX_NUMBERS)
-	_crit.resize(MAX_NUMBERS)
+	z_index = 1
+	var quad := QuadMesh.new()
+	quad.size = Vector2.ONE
+	multimesh = MultiMesh.new()
+	multimesh.transform_format = MultiMesh.TRANSFORM_2D
+	multimesh.use_colors = true
+	multimesh.use_custom_data = true
+	multimesh.mesh = quad
+	# Never cull: glyphs are written straight to the RenderingServer (same as
+	# the bleed drops and EXP drops).
+	multimesh.custom_aabb = AABB(Vector3(-50000, -50000, 0), Vector3(100000, 100000, 1))
+	multimesh.instance_count = CAPACITY
+	_rid = multimesh.get_rid()
+	for i in CAPACITY:
+		RenderingServer.multimesh_instance_set_transform_2d(_rid, i, EMPTY_TRANSFORM)
+		RenderingServer.multimesh_instance_set_color(_rid, i, Color(0.0, 0.0, 0.0, 0.0))
+		RenderingServer.multimesh_instance_set_custom_data(_rid, i, Color(0.0, 0.0, 0.0, 0.0))
+	multimesh.visible_instance_count = -1
+	_born.resize(CAPACITY)
+	for i in GLYPHS.length():
+		_glyph_index[GLYPHS[i]] = i
 
 
 func _ready() -> void:
-	z_index = 1
 	set_process(false)
+	_build_atlas()
+
+
+func _build_atlas() -> void:
+	var sizes: Array[int] = [FONT_SIZE, CRIT_FONT_SIZE]
+	var width: float = 0.0
+	var rowTop: PackedFloat32Array = [0.0, 0.0]
+	var rowHeight: PackedFloat32Array = [0.0, 0.0]
+	var cellU := PackedFloat32Array()   # row-major: row * GLYPHS.length() + glyph
+	var cellW := PackedFloat32Array()
+	var top: float = 0.0
+	for r in 2:
+		var size: int = sizes[r]
+		_ascent[r] = _font.get_ascent(size)
+		rowTop[r] = top
+		rowHeight[r] = _font.get_height(size) + PAD * 2
+		var x: float = 0.0
+		for c in GLYPHS:
+			var adv: float = _font.get_char_size(c.unicode_at(0), size).x
+			_advance[r].append(adv)
+			cellU.append(x)
+			cellW.append(adv + PAD * 2)
+			x += adv + PAD * 2
+		width = maxf(width, x)
+		top += rowHeight[r]
+
+	var viewport := SubViewport.new()
+	viewport.size = Vector2i(ceili(width) + 2, ceili(top) + 2)
+	viewport.transparent_bg = true
+	viewport.disable_3d = true
+	viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
+	var drawer := AtlasDrawer.new()
+	drawer.font = _font
+	drawer.rows = [[FONT_SIZE, rowTop[0]], [CRIT_FONT_SIZE, rowTop[1]]]
+	viewport.add_child(drawer)
+	add_child(viewport)
+	texture = viewport.get_texture()
+
+	_mat = ShaderMaterial.new()
+	_mat.shader = preload("res://Shaders/damage_numbers.gdshader")
+	_mat.set_shader_parameter(&"atlas_size", Vector2(viewport.size))
+	_mat.set_shader_parameter(&"cell_u", cellU)
+	_mat.set_shader_parameter(&"cell_w", cellW)
+	_mat.set_shader_parameter(&"row_top", Vector2(rowTop[0], rowTop[1]))
+	_mat.set_shader_parameter(&"row_height", Vector2(rowHeight[0], rowHeight[1]))
+	_mat.set_shader_parameter(&"glyph_count", GLYPHS.length())
+	_mat.set_shader_parameter(&"rise", RISE)
+	_mat.set_shader_parameter(&"fade_in", FADE_IN_TIME)
+	_mat.set_shader_parameter(&"lifetime", LIFETIME)
+	_mat.set_shader_parameter(&"clock_wrap", CLOCK_WRAP)
+	_mat.set_shader_parameter(&"outline_color", OUTLINE_COLOR)
+	material = _mat
 
 
 func add(globalPos: Vector2, damage: float, damageType: int, isCrit: bool = false) -> void:
-	if _count == MAX_NUMBERS:   # full: the new number replaces the oldest
-		_head = (_head + 1) % MAX_NUMBERS
-		_count -= 1
-	var i: int = (_head + _count) % MAX_NUMBERS
-	_count += 1
-	_born[i] = _now
-	_pos[i] = globalPos
-	_text[i] = str(snapped(damage, 0.1))
-	_color[i] = global.DAMAGE_TYPE_COLORS[damageType]
-	_crit[i] = 1 if isCrit else 0
+	var text: String = str(snapped(damage, 0.1))
+	var row: int = 1 if isCrit else 0
+	var color: Color = global.DAMAGE_TYPE_COLORS[damageType]
+	# The text's top-left is at globalPos (as Labels placed it); each glyph's
+	# cell starts PAD before and above its spot.
+	var x: float = globalPos.x
+	for c in text:
+		var g = _glyph_index.get(c)
+		if g == null:
+			continue
+		var slot: int = _next_slot
+		_next_slot = (_next_slot + 1) % CAPACITY
+		if _live == CAPACITY:   # full: this overwrites the oldest glyph still showing
+			_oldest = (_oldest + 1) % CAPACITY
+			_live -= 1
+		_live += 1
+		_born[slot] = _now
+		RenderingServer.multimesh_instance_set_transform_2d(_rid, slot, Transform2D(0.0, Vector2(x - PAD, globalPos.y - PAD)))
+		RenderingServer.multimesh_instance_set_color(_rid, slot, color)
+		RenderingServer.multimesh_instance_set_custom_data(_rid, slot, Color(_clock, g, row, 1.0))
+		x += _advance[row][g]
 	set_process(true)
 
 
 func _process(delta: float) -> void:
 	_now += delta
-	while _count > 0 and _now - _born[_head] >= LIFETIME:
-		_head = (_head + 1) % MAX_NUMBERS
-		_count -= 1
-	queue_redraw()
-	if _count == 0:
-		set_process(false)   # the redraw above clears the last numbers
-
-
-func _draw() -> void:
-	for n in range(_count):
-		var i: int = (_head + n) % MAX_NUMBERS
-		var t: float = minf((_now - _born[i]) / FADE_IN_TIME, 1.0)
-		var color: Color = _color[i]
-		color.a = t
-		var outline: Color = OUTLINE_COLOR
-		outline.a *= t
-		var crit: bool = _crit[i] == 1
-		var fontSize: int = CRIT_FONT_SIZE if crit else FONT_SIZE
-		# Labels placed their top-left corner at the position; draw_string takes the baseline.
-		var at: Vector2 = _pos[i] + Vector2(0.0, (_crit_ascent if crit else _ascent) - RISE * t)
-		draw_string_outline(_font, at, _text[i], HORIZONTAL_ALIGNMENT_LEFT, -1, fontSize, OUTLINE_SIZE, outline)
-		draw_string(_font, at, _text[i], HORIZONTAL_ALIGNMENT_LEFT, -1, fontSize, color)
+	_clock = fmod(_clock + delta, CLOCK_WRAP)
+	_mat.set_shader_parameter(&"now", _clock)
+	# Clear expired glyphs, so the wrapping clock can never bring one back.
+	while _live > 0 and _now - _born[_oldest] >= LIFETIME:
+		RenderingServer.multimesh_instance_set_transform_2d(_rid, _oldest, EMPTY_TRANSFORM)
+		_oldest = (_oldest + 1) % CAPACITY
+		_live -= 1
+	if _live == 0:
+		set_process(false)
