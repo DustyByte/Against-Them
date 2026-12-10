@@ -92,7 +92,7 @@ var eb := Option.new("Quick Draw", {}, "Dagger CD Reduced by 28%.", 'II.II', "re
 
 var eaeba := Option.new("Accumulate", {}, "Gain a stack for each enemy hit during the outward throw. Each stack increases the dagger's return damage by 2. Stacks reset on next throw.", 'III.I', "res://Assets/HUD Elements/OptionIcons/RecallKnife.png")
 
-var eaebaa := Option.new("Soul Harveste", {}, "Get +50 max Hp for every 600 enemies killed using flying daggers.", 'IV.I', "res://Assets/HUD Elements/OptionIcons/RecallKnife.png")
+var eaebaa := Option.new("Soul Harvest", {}, "Get +50 max Hp for every 120 enemies killed using flying daggers.", 'IV.I', "res://Assets/HUD Elements/OptionIcons/RecallKnife.png")
 
 var f := Option.new("Aura", {
 	auraStats = {
@@ -312,19 +312,29 @@ var allOptions: Array[Option] = []
 ## this many times as likely to be offered as the rest, so a build can grow
 ## deeper instead of spreading thin. 1.0 = no preference.
 const PICKED_TREE_WEIGHT: float = 2.5
+## Once picked, these options are this many times likelier again on top of
+## PICKED_TREE_WEIGHT, so they show up more often than the rest of their tree
+## (Recall Dagger: each pick adds a dagger).
+const PICKED_OPTION_WEIGHTS: Dictionary = { "Recall Dagger": 2.9 }   # 2.9: offered in ~60% of level-ups once picked
 ## Option name -> the name of the first option of its tree (built in _ready).
 var _treeOf: Dictionary = {}
 ## Trees picked from this run (root name -> true).
 var _pickedTrees: Dictionary = {}
+## Options picked this run (name -> true).
+var _pickedOptions: Dictionary = {}
 
 
 ## Called with every option Echo takes: its tree becomes favoured.
 func register_pick(option: Option) -> void:
 	_pickedTrees[_treeOf.get(option.name, option.name)] = true
+	_pickedOptions[option.name] = true
 
 
 func _option_weight(option: Option) -> float:
-	return PICKED_TREE_WEIGHT if _pickedTrees.has(_treeOf.get(option.name, option.name)) else 1.0
+	var weight: float = PICKED_TREE_WEIGHT if _pickedTrees.has(_treeOf.get(option.name, option.name)) else 1.0
+	if _pickedOptions.has(option.name):
+		weight *= PICKED_OPTION_WEIGHTS.get(option.name, 1.0)
+	return weight
 
 
 ## Options that only do something once Echo has a summon: they aren't offered

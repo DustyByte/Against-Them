@@ -157,7 +157,7 @@ GATHER ECHOES,GATHER ECHOES,GATHER ECHOES
 GUEST,GUEST,ゲスト
 Gain a stack for each enemy hit during the outward throw. Each stack increases the dagger's return damage by 2. Stacks reset on next throw.,Gain a stack for each enemy hit during the outward throw. Each stack increases the dagger's return damage by 2. Stacks reset on next throw.,投げた往路で敵に当たるたびにスタックを得る。スタック1つにつき帰りのダメージが2上昇する。スタックは次の投擲でリセットされる。
 Gain an aura that deals 10 Exotic damage to all nearby enemies.,Gain an aura that deals 10 Exotic damage to all nearby enemies.,近くのすべての敵に10のExoticダメージを与えるAuraを得る。
-Get +50 max Hp for every 600 enemies killed using flying daggers.,Get +50 max Hp for every 600 enemies killed using flying daggers.,飛ぶダガーで敵を600体倒すごとに最大HP+50。
+Get +50 max Hp for every 120 enemies killed using flying daggers.,Get +50 max Hp for every 120 enemies killed using flying daggers.,飛ぶダガーで敵を120体倒すごとに最大HP+50。
 Glowing Hallows,Glowing Hallows,Glowing Hallows
 Gravity Bomb,Gravity Bomb,Gravity Bomb
 Gravity zone damage tick CD Reduced by 28%.,Gravity zone damage tick CD Reduced by 28%.,重力場のダメージ間隔が28%短縮される。
@@ -411,7 +411,7 @@ Sign in with the username and password of a claimed account. Its saved progress 
 Silver Storm,Silver Storm,Silver Storm
 Skins,Skins,スキン
 Overpowered,Overpowered,Overpowered
-Soul Harveste,Soul Harveste,Soul Harveste
+Soul Harvest,Soul Harvest,Soul Harvest
 Spread bleed to 10 enemies with one icicle explosion,Spread bleed to 10 enemies with one icicle explosion,1回の氷柱爆発で出血を敵10体に広げる
 Spread bleed to 20 enemies with one icicle explosion,Spread bleed to 20 enemies with one icicle explosion,1回の氷柱爆発で出血を敵20体に広げる
 Star collapses into a black hole.,Star collapses into a black hole.,スターが崩壊してブラックホールになる。

@@ -605,7 +605,7 @@ func implement_option_choice(optionChosen: Option) -> void:
 			optionChosen.make_immediate_children_available()
 			_count_cd_option_pick(optionChosen, is_cooldown_floored("recallKnifeStats"))
 		
-		"Soul Harveste":
+		"Soul Harvest":
 			if not playerStatsActiveModifiers.has('recallKnifeKillMilestone'):
 				playerStatsActiveModifiers['recallKnifeKillMilestone'] = 0
 				playerStatsActiveModifiers['recallKnifeKillMilestoneMultiplier'] = 1.0

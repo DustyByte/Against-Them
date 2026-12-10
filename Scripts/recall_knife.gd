@@ -53,7 +53,7 @@ func handleHitConnect(body: Node2D) -> void:
 	
 	if AchievementManager.hit(body, d, &"recall_dagger") <= 0.0 and playerStatsActiveModifiers.has('recallKnifeKillMilestone'):
 		playerStatsActiveModifiers.recallKnifeKillMilestone += 1
-		if playerStatsActiveModifiers.recallKnifeKillMilestone == 600:
+		if playerStatsActiveModifiers.recallKnifeKillMilestone == 120:
 			playerStatsActiveModifiers.recallKnifeKillMilestone = 0
 			player.stats.increase_max_hp(50.0 * playerStatsActiveModifiers.recallKnifeKillMilestoneMultiplier)
 

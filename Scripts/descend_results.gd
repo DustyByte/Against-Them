@@ -12,6 +12,12 @@ extends Control
 
 var _echoes_awarded: bool = false
 
+## The stat values fade in one after another once the panel is in, then the
+## Echoes count up.
+const REVEAL_START: float = 0.45      # after the panel's entrance
+const REVEAL_FADE: float = 0.35       # each value's fade
+const REVEAL_STAGGER: float = 0.3     # from one value's start to the next
+
 
 func set_stats(kills: int, wave: int, elapsed_seconds: float, goal_reached: bool = false) -> void:
 	enemies_value.text = str(kills)
@@ -41,7 +47,7 @@ func set_stats(kills: int, wave: int, elapsed_seconds: float, goal_reached: bool
 			bosses_killed = global.WAVE_MANAGER.bossesKilled
 
 		var earned: int = MetaProgression.award_run_echoes(completed_waves, bosses_killed, kills)
-		_count_up_echoes(earned)
+		_count_up_echoes(earned, _reveal_stats())
 		_echoes_awarded = true
 		AchievementManager.register_run_completed()
 		# Endless descends enter the leaderboards, Waveless ones its own board
@@ -62,6 +68,8 @@ func _mode_name() -> String:
 
 
 func _ready() -> void:
+	for value: Label in [wave_value, enemies_value, time_value]:
+		value.modulate.a = 0.0   # revealed by _reveal_stats()
 	if is_instance_valid(global.WORLD):
 		global.WORLD.fade_out_run_music()
 	_play_entrance()
@@ -80,11 +88,29 @@ func _play_entrance() -> void:
 	tween.tween_property(_dialog, "scale", Vector2.ONE, 0.4).set_delay(0.08).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
-## Echoes earned tick up from zero once the panel is in, then pop.
-func _count_up_echoes(earned: int) -> void:
+## Fades the stat values in left to right (waves only in wave modes), each
+## settling from a little larger. Returns when the last one is in.
+func _reveal_stats() -> float:
+	var values: Array[Label] = []
+	if wave_value.get_parent().visible:
+		values.append(wave_value)
+	values.append_array([enemies_value, time_value])
+	var at: float = REVEAL_START
+	for value in values:
+		value.modulate.a = 0.0
+		var tween := create_tween().set_parallel()
+		tween.tween_callback(func(): value.pivot_offset = value.size * 0.5).set_delay(at)
+		tween.tween_property(value, "modulate:a", 1.0, REVEAL_FADE).set_delay(at)
+		tween.tween_property(value, "scale", Vector2.ONE, REVEAL_FADE).from(Vector2(1.25, 1.25)).set_delay(at).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		at += REVEAL_STAGGER
+	return at - REVEAL_STAGGER + REVEAL_FADE
+
+
+## Echoes earned tick up from zero once the stats are in (`delay`), then pop.
+func _count_up_echoes(earned: int, delay: float) -> void:
 	echoes_value.text = "+0"
 	var tween := create_tween()
-	tween.tween_interval(0.45)
+	tween.tween_interval(delay)
 	tween.tween_method(func(v: float): echoes_value.text = "+%d" % int(round(v)),
 		0.0, float(earned), clampf(0.4 + earned * 0.03, 0.4, 1.2)).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	tween.tween_callback(func(): echoes_value.pivot_offset = echoes_value.size * 0.5)
