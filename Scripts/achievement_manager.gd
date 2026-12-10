@@ -46,6 +46,7 @@ const SOURCE_FIERY_FIELD: StringName = &"fiery_field"
 const SOURCE_CRYOLITE: StringName = &"cryolite"
 const SOURCE_RETRIBUTION: StringName = &"retribution"
 const SOURCE_AURA: StringName = &"aura"
+const SOURCE_SLASH: StringName = &"slash"   # Slash and its Sekaizan tears
 const SOURCE_BURN: StringName = &"burn"
 const SOURCE_BLEED: StringName = &"bleed"
 const SOURCE_EXPLOSION: StringName = &"explosion"
@@ -54,13 +55,14 @@ const WEAPON_SOURCES: Array[StringName] = [SOURCE_RUPTURE, SOURCE_TORCHER, SOURC
 const SUMMON_SOURCES: Array[StringName] = [
 	SOURCE_LIGHTNING, SOURCE_SILVER_STORM, SOURCE_RECALL_DAGGER, SOURCE_STAR,
 	SOURCE_BLACK_HOLE, SOURCE_LASER_ORB, SOURCE_GRAVITY_BOMB, SOURCE_FIERY_FIELD,
-	SOURCE_CRYOLITE, SOURCE_RETRIBUTION, SOURCE_AURA,
+	SOURCE_CRYOLITE, SOURCE_RETRIBUTION, SOURCE_AURA, SOURCE_SLASH,
 ]
 
 # Level-up options that give the player a summon.
 const SUMMON_OPTIONS: Array[String] = [
 	"Lightning Strike", "Hexa Snail", "Retribution", "Silver Storm", "Recall Dagger",
 	"Aura", "Miniature Star", "Wisp", "Gravity Bomb", "Fiery Field", "Cryolite",
+	"Slash",
 ]
 
 var _stats: Dictionary = {}

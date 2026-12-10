@@ -72,6 +72,8 @@ const WARM_SHADERS: Array[String] = [
 	"res://Shaders/nova_charge.gdshader",   # Nova Charge (nova_charge.gd): ~150 ms to compile on first use
 	"res://Shaders/nova_ground.gdshader",   # its scorched ground
 	"res://Shaders/surge_wave.gdshader",    # Surge's shockwave (surge_wave.gd builds its material in code)
+	"res://Shaders/slash.gdshader",         # Slash (slash.gd builds its material in code)
+	"res://Shaders/slash_rift.gdshader",    # Sekaizan's tear (slash_rift.gd)
 ]
 ## Shaders the game only draws on a MultiMesh, which the Compatibility renderer
 ## compiles separately from sprites: each is drawn on a one-instance MultiMesh.

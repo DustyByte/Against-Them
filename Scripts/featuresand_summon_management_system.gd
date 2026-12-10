@@ -35,6 +35,8 @@ const AURA_FARM_MAX_PICKS: int = 3      # aura damage x8 at most
 const LIFE_STEAL_MAX_PICKS: int = 5     # 0.5% of icicle damage at most
 const REGEN_MAX_PICKS: int = 3          # 15 HP every 5 seconds at most
 const RECALL_DAGGER_MAX_PICKS: int = 20  # 20 daggers at most (fan spacing: recall_knives_manager.gd)
+const SLASH_MAX_PICKS: int = 4         # 4 slashes a cast at most
+const SLASH_BASE_RANGE: float = 420.0   # Long Reach adds a share of this
 var auraFarmCount: int = 0
 
 # Shortest cooldowns upgrades can bring things down to, in seconds. Without a
@@ -51,6 +53,7 @@ const MIN_COOLDOWNS: Dictionary = {
 	"fieryFieldStats.cd": 1.0,
 	"fieryFieldStats.hitCD": 0.1,
 	"cryoliteStats.cd": 0.2,
+	"slashStats.cd": 0.6,
 }
 const DEFAULT_MIN_COOLDOWN: float = 0.2
 const MIN_WEAPON_COOLDOWN: float = 0.06   # about 16 shots a second
@@ -67,6 +70,7 @@ const CD_OPTION_FACTORS: Dictionary = {
 	"Quick Draw": 0.724,           # 2.5 s -> 0.5 s
 	"Rhythm Increase": 0.757,      # aura tick 1.0 s -> 0.25 s
 	"Quicker Strikes": 0.724,      # 2.0 s -> 0.4 s
+	"Flurry": 0.751,               # slash 2.5 s -> 0.6 s
 	"Crushing Weight": 0.724,      # gravity zone tick 0.5 s -> 0.1 s
 	"Relentless Pulse": 0.669,     # fire field tick 0.74 s -> 0.1 s
 	"Rapid Manifestation": 0.724,  # every summon: none starts more than 5x its floor
@@ -303,6 +307,13 @@ func add_gravity_bomb() -> void:
 	global.WORLD.add_child(gravityBombManager)
 
 
+func add_slash_manager() -> void:
+	var slashManager := SlashManager.new()
+	slashManager.name = "SlashManager"
+	slashManager.setup(playerStatsActiveModifiers.slashStats)
+	global.WORLD.add_child.call_deferred(slashManager)
+
+
 func add_cryolite() -> void:
 	var cryolite: Cryolite = cryoliteBP.instantiate()
 	cryolite.setup(playerStatsActiveModifiers.cryoliteStats)
@@ -375,6 +386,8 @@ var lightningStrikeCount: int = 0
 var hexaSnailCount: int = 0
 var chargedMagazineCount: int = 0
 var lightningStormCount: int = 0
+var slashCount: int = 0
+var longReachCount: int = 0
 var silverStormCount: int = 0
 var recallDaggerCount: int = 0
 var miniatureStarCount: int = 0
@@ -536,6 +549,36 @@ func implement_option_choice(optionChosen: Option) -> void:
 			optionChosen.make_immediate_children_available()
 			if lightningStormCount >= m.maxPicks:
 				optionChosen.deactivate(true)
+		
+		"Slash":
+			if not playerStatsActiveModifiers.has('slashStats'):
+				_set_new_modifiers_into_player_stats(optionChosen.modifiers)
+				optionChosen.make_immediate_children_available()
+				add_slash_manager()
+			else:
+				playerStatsActiveModifiers.slashStats.amount += 1
+			
+			slashCount += 1
+			if slashCount >= SLASH_MAX_PICKS:
+				optionChosen.deactivate(true)
+		
+		"Flurry":
+			scale_cooldown("slashStats", CD_OPTION_FACTORS[optionChosen.name])
+			optionChosen.make_immediate_children_available()
+			_count_cd_option_pick(optionChosen, is_cooldown_floored("slashStats"))
+		
+		"Long Reach":
+			var m: Dictionary = optionChosen.modifiers
+			longReachCount += 1
+			playerStatsActiveModifiers.slashStats.range += SLASH_BASE_RANGE * m.rangeStep
+			optionChosen.make_immediate_children_available()
+			if longReachCount >= m.maxPicks:
+				optionChosen.deactivate(true)
+		
+		"Sekaizan":
+			playerStatsActiveModifiers.slashStats.rift = true
+			optionChosen.make_immediate_children_available()
+			optionChosen.deactivate(true)
 		
 		"Recall Dagger":
 			if not playerStatsActiveModifiers.has('recallKnifeStats'):
@@ -901,6 +944,8 @@ func implement_option_choice(optionChosen: Option) -> void:
 				var val = playerStatsActiveModifiers[key]
 				if val is Dictionary and val.has('isSummon'):
 					val.damage *= 1.3
+					if val.has('riftDamage'):   # Sekaizan's tears are summon damage too
+						val.riftDamage *= 1.3
 
 
 func player_periodic_regen() -> void:

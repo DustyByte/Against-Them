@@ -281,6 +281,31 @@ var q := Option.new("Hasten The Beast", {}, "All Summon CD Reduced by 28%.", 'I'
 var enrageBeast: String = "res://Assets/HUD Elements/OptionIcons/EnrageTheBeast.png"
 var r := Option.new("Enrage The Beast", {}, "All Summon damage +30%", 'I', enrageBeast, true)
 
+var slashIconPath: String = "res://Assets/HUD Elements/OptionIcons/Slash.png"
+## Up to SLASH_MAX_PICKS picks: each throws one more slash, spread around Echo.
+var s := Option.new("Slash", {
+	slashStats = {
+		isSummon = true,
+		damage = 15.0,
+		cd = 2.5,
+		bleedDamage = 2.0,
+		amount = 1,
+		range = 420.0,      # px the crescent flies
+		rift = false,       # Sekaizan
+		riftDamage = 30.0
+	}
+}, "Throw a wide silver slash every 2.5 seconds that flies outwards, dealing 15 Physical Damage and inflicting bleed. Each extra pick throws one more slash in another direction.", 'I', slashIconPath, true)
+
+var sa := Option.new("Flurry", {}, "Reduce Slash CD by 25%.", 'II.I', slashIconPath)
+
+## Up to 3 picks, +35% of the base range each.
+var sb := Option.new("Long Reach", {
+	rangeStep = 0.35,
+	maxPicks = 3
+}, "Slashes travel 35% further.", 'II.II', slashIconPath)
+
+var sasba := Option.new("Sekaizan", {}, "Where a slash forms, space is cut open. The tear lingers for 2.5 seconds, dealing 30 Exotic Damage to nearby enemies every 0.5 seconds.", 'III.I', slashIconPath)
+
 var allOptions: Array[Option] = []
 
 ## Options from a tree Echo has already picked from (Lightning, Wisp, ...) are
@@ -418,6 +443,12 @@ func _ready() -> void:
 	o.augment_children([oa, ob])
 	oa.augment_children([oaa, oaoba])
 	ob.augment_child(oaoba)
+#endregion
+	
+#region Slash
+	s.augment_children([sa, sb])
+	sa.augment_child(sasba)
+	sb.augment_child(sasba)
 #endregion
 	
 #region Life
