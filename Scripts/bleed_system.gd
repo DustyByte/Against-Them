@@ -172,6 +172,13 @@ func _update_enemy(i: int, delta: float) -> bool:
 	return not stacks.is_empty()
 
 
+## Stops `enemy`'s bleeding at once (freezing a bleeding enemy), all stacks.
+func cure(enemy: Node2D) -> void:
+	var i = enemy.marks.get("bleed")
+	if i != null and i < _enemies.size() and _enemies[i] == enemy:
+		_remove(i)
+
+
 ## Stops tracking the enemy at index i: the last one moves into its place.
 func _remove(i: int) -> void:
 	var enemy = _enemies[i]

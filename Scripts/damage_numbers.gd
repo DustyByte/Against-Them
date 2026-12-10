@@ -18,6 +18,10 @@ extends MultiMeshInstance2D
 ## outline coverage goes in red, fill in green (fill drawn over the outline,
 ## so red is the outline still showing around it). The shader tints the fill
 ## with the number's colour and the outline with OUTLINE_COLOR.
+##
+## Elemental reactions put their icon left of the number (ICONS), and other
+## crits the crit star (CRIT_ICON): the icons are extra glyphs in the same
+## atlas, so they take the number's colour and outline too.
 
 const RISE: float = 50.0
 const FADE_IN_TIME: float = 0.3
@@ -37,6 +41,19 @@ const CAPACITY: int = 2400
 const CLOCK_WRAP: float = 8.0
 const GLYPHS: String = "0123456789.-"
 const PAD: int = OUTLINE_SIZE   # room for the outline around each glyph in the atlas
+## Reaction icons (white silhouettes), by damage type. Their glyph index
+## follows GLYPHS, in this order.
+var ICONS: Dictionary = {   # (a var: its keys come from the global autoload)
+	global.DAMAGE_TYPES.MELT: preload("res://Assets/HUD Elements/ReactionIcons/melt.png"),
+	global.DAMAGE_TYPES.OVERLOAD: preload("res://Assets/HUD Elements/ReactionIcons/overload.png"),
+	global.DAMAGE_TYPES.SUPERCONDUCT: preload("res://Assets/HUD Elements/ReactionIcons/superconduct.png"),
+	global.DAMAGE_TYPES.WILD_FIRE: preload("res://Assets/HUD Elements/ReactionIcons/wild_fire.png"),
+}
+## On crits that aren't a reaction (reactions use the crit size too).
+const CRIT_ICON: Texture2D = preload("res://Assets/HUD Elements/ReactionIcons/crit.png")
+## An icon is this many times the font size, with ICON_GAP px before the number.
+const ICON_SCALE: float = 0.86
+const ICON_GAP: float = 2.0
 const EMPTY_TRANSFORM := Transform2D(Vector2.ZERO, Vector2.ZERO, Vector2.ZERO)
 
 var _font: Font = ThemeDB.fallback_font
@@ -53,13 +70,17 @@ var _born: PackedFloat32Array = []
 var _advance: Array[PackedFloat32Array] = [PackedFloat32Array(), PackedFloat32Array()]
 var _ascent: PackedFloat32Array = [0.0, 0.0]
 var _glyph_index: Dictionary = {}   # character -> index in GLYPHS
+var _icon_index: Dictionary = {}    # damage type -> glyph index of its icon
+var _crit_index: int                # glyph index of CRIT_ICON (after ICONS)
 
 
 ## Renders the glyphs into the atlas once: per row, each glyph in a cell PAD
 ## wider than it on every side, its baseline PAD + ascent from the row's top.
+## Then the reaction icons, their outline drawn as copies around them.
 class AtlasDrawer extends Node2D:
 	var font: Font
 	var rows: Array = []   # [font size, row top] per row
+	var icons: Array = []  # textures, in glyph order after GLYPHS
 
 	func _draw() -> void:
 		for row in rows:
@@ -71,6 +92,16 @@ class AtlasDrawer extends Node2D:
 				draw_string_outline(font, at, c, HORIZONTAL_ALIGNMENT_LEFT, -1, size, DamageNumbers.OUTLINE_SIZE, Color(1.0, 0.0, 0.0, 1.0))
 				draw_string(font, at, c, HORIZONTAL_ALIGNMENT_LEFT, -1, size, Color(0.0, 1.0, 0.0, 1.0))
 				x += font.get_char_size(c.unicode_at(0), size).x + DamageNumbers.PAD * 2
+			var side: float = DamageNumbers.icon_size(size)
+			# Centred on the digits: about half their height above the baseline.
+			var iconTop: float = baseline - font.get_ascent(size) * 0.36 - side * 0.5
+			var r: float = DamageNumbers.OUTLINE_SIZE * 0.5
+			for tex: Texture2D in icons:
+				var rect := Rect2(x + DamageNumbers.PAD, iconTop, side, side)
+				for k in 16:   # the outline: the silhouette dilated by r
+					draw_texture_rect(tex, Rect2(rect.position + Vector2.from_angle(TAU * k / 16.0) * r, rect.size), false, Color(1.0, 0.0, 0.0, 1.0))
+				draw_texture_rect(tex, rect, false, Color(0.0, 1.0, 0.0, 1.0))
+				x += side + DamageNumbers.PAD * 2
 
 
 func _init() -> void:
@@ -95,6 +126,15 @@ func _init() -> void:
 	_born.resize(CAPACITY)
 	for i in GLYPHS.length():
 		_glyph_index[GLYPHS[i]] = i
+	var k: int = GLYPHS.length()
+	for type in ICONS:
+		_icon_index[type] = k
+		k += 1
+	_crit_index = k
+
+
+static func icon_size(font_size: int) -> float:
+	return roundf(font_size * ICON_SCALE)
 
 
 func _ready() -> void:
@@ -107,7 +147,8 @@ func _build_atlas() -> void:
 	var width: float = 0.0
 	var rowTop: PackedFloat32Array = [0.0, 0.0]
 	var rowHeight: PackedFloat32Array = [0.0, 0.0]
-	var cellU := PackedFloat32Array()   # row-major: row * GLYPHS.length() + glyph
+	var glyphCount: int = GLYPHS.length() + ICONS.size() + 1   # + CRIT_ICON
+	var cellU := PackedFloat32Array()   # row-major: row * glyphCount + glyph
 	var cellW := PackedFloat32Array()
 	var top: float = 0.0
 	for r in 2:
@@ -122,6 +163,12 @@ func _build_atlas() -> void:
 			cellU.append(x)
 			cellW.append(adv + PAD * 2)
 			x += adv + PAD * 2
+		for icon in ICONS.size() + 1:
+			var side: float = icon_size(size)
+			_advance[r].append(side + ICON_GAP)
+			cellU.append(x)
+			cellW.append(side + PAD * 2)
+			x += side + PAD * 2
 		width = maxf(width, x)
 		top += rowHeight[r]
 
@@ -133,6 +180,8 @@ func _build_atlas() -> void:
 	var drawer := AtlasDrawer.new()
 	drawer.font = _font
 	drawer.rows = [[FONT_SIZE, rowTop[0]], [CRIT_FONT_SIZE, rowTop[1]]]
+	drawer.icons = ICONS.values() + [CRIT_ICON]
+	drawer.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	viewport.add_child(drawer)
 	add_child(viewport)
 	texture = viewport.get_texture()
@@ -144,7 +193,7 @@ func _build_atlas() -> void:
 	_mat.set_shader_parameter(&"cell_w", cellW)
 	_mat.set_shader_parameter(&"row_top", Vector2(rowTop[0], rowTop[1]))
 	_mat.set_shader_parameter(&"row_height", Vector2(rowHeight[0], rowHeight[1]))
-	_mat.set_shader_parameter(&"glyph_count", GLYPHS.length())
+	_mat.set_shader_parameter(&"glyph_count", glyphCount)
 	_mat.set_shader_parameter(&"rise", RISE)
 	_mat.set_shader_parameter(&"fade_in", FADE_IN_TIME)
 	_mat.set_shader_parameter(&"lifetime", LIFETIME)
@@ -158,12 +207,20 @@ func add(globalPos: Vector2, damage: float, damageType: int, isCrit: bool = fals
 	var row: int = 1 if isCrit else 0
 	var color: Color = global.DAMAGE_TYPE_COLORS[damageType]
 	# The text's top-left is at globalPos (as Labels placed it); each glyph's
-	# cell starts PAD before and above its spot.
-	var x: float = globalPos.x
+	# cell starts PAD before and above its spot. A reaction's icon goes left
+	# of the number, so the number stays where it would have been.
+	var glyphs: Array = []
+	var icon = _icon_index.get(damageType)
+	if icon == null and isCrit:
+		icon = _crit_index
+	if icon != null:
+		glyphs.append(icon)
 	for c in text:
 		var g = _glyph_index.get(c)
-		if g == null:
-			continue
+		if g != null:
+			glyphs.append(g)
+	var x: float = globalPos.x - (_advance[row][icon] if icon != null else 0.0)
+	for g in glyphs:
 		var slot: int = _next_slot
 		_next_slot = (_next_slot + 1) % CAPACITY
 		if _live == CAPACITY:   # full: this overwrites the oldest glyph still showing

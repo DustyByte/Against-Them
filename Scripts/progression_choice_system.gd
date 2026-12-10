@@ -150,15 +150,14 @@ var hba := Option.new("Focus", {}, "Locks on and Keeps beaming an enemy until it
 
 var hahbaa := Option.new("Eliminate", {}, "While Focus is locked on, the beam grows 20% thicker and stronger every second, up to 3x.", 'IV.I', "res://Assets/HUD Elements/OptionIcons/Wisp.png")
 
-var i := Option.new("Overload", {
-	overload = true,
-	overloadMultiplier = 1.7
-}, "Striking a burning enemy with lightning takes critical damage.", 'I', "res://Assets/HUD Elements/OptionIcons/Overload.png", true)
-
+## Overload itself (lightning on a burning enemy) is the world's own physics
+## now (on_run_features.gd), so its explosion is a tier-I option.
+## Up to 3 picks: 20% -> 40% -> 60% of the overload damage, same text each time.
 var ia := Option.new("Overload Explosion", {
 	overloadExplosion = true,
-	overloadExplosionMult = 0.01
-}, "If the enemy dies from overload, it explodes dealing 1% of the overload damage to nearby enemies.", 'II.I', "res://Assets/HUD Elements/OptionIcons/Overload.png")
+	overloadExplosionStep = 0.2,   # added by each pick
+	maxPicks = 3
+}, "Enemies killed by overload explode, dealing 20% of the overload damage to nearby enemies. Stacks up to 3 times.", 'I', "res://Assets/HUD Elements/OptionIcons/Overload.png", true)
 
 var j := Option.new("Life", {
 	maxHPIncrease = 50.0
@@ -422,10 +421,6 @@ func _ready() -> void:
 	pa.augment_child(papba)
 	pb.augment_children([papba, pbpca])
 	pc.augment_child(pbpca)
-#endregion
-	
-#region Overload
-	i.augment_child(ia)
 #endregion
 	
 #region Stronger Weapon

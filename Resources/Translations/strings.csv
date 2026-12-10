@@ -194,7 +194,7 @@ INSTALLED,INSTALLED,インストール済み
 INVENTORY,INVENTORY,所持品
 ITEM,ITEM,アイテム
 Icicle Explosion,Icicle Explosion,Icicle Explosion
-"If the enemy dies from overload, it explodes dealing 1% of the overload damage to nearby enemies.","If the enemy dies from overload, it explodes dealing 1% of the overload damage to nearby enemies.",Overloadで倒れた敵は爆発し、そのダメージの1%を近くの敵に与える。
+"Enemies killed by overload explode, dealing 20% of the overload damage to nearby enemies. Stacks up to 3 times.","Enemies killed by overload explode, dealing 20% of the overload damage to nearby enemies. Stacks up to 3 times.","Overloadで倒れた敵は爆発し、Overloadダメージの20%を近くの敵に与える。最大3回まで重ねられる。"
 Increase Beam Thickness and damage,Increase Beam Thickness and damage,ビームの太さとダメージが上昇する
 Increase freeze duration,Increase freeze duration,凍結時間が延びる
 Interface Sounds,Interface Sounds,操作音
@@ -418,7 +418,6 @@ Star collapses into a black hole.,Star collapses into a black hole.,スターが
 "Star grows larger and hotter, dealing more damage.","Star grows larger and hotter, dealing more damage.",スターがより大きく、より熱くなり、与えるダメージが増加する。
 Star orbit time Reduced by 25%.,Star orbit time Reduced by 25%.,スターの周回時間が25%短縮される。
 Status Effects,Status Effects,状態異常
-Striking a burning enemy with lightning takes critical damage.,Striking a burning enemy with lightning takes critical damage.,燃焼中の敵に雷が当たるとクリティカルダメージを与える。
 Summon & shoot out an ice storm every 3 seconds. Deals 15 Frost Damage to enemies on its path.,Summon & shoot out an ice storm every 3 seconds. Deals 15 Frost Damage to enemies on its path.,3秒ごとに氷の嵐を召喚して放つ。通り道の敵に15のFrostダメージを与える。
 Summon Adrenaline,Summon Adrenaline,Summon Adrenaline
 Summon a Crystal that shoots out icicles towards enemy dealing 10 Frost damage & Freezing them.,Summon a Crystal that shoots out icicles towards enemy dealing 10 Frost damage & Freezing them.,敵に氷柱を放つクリスタルを召喚し、10のFrostダメージを与えて凍結させる。

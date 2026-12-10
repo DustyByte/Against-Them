@@ -124,10 +124,29 @@ func _process(delta: float) -> void:
 			_enemies.pop_back()
 
 
+## Puts out `enemy`'s burn at once (freezing a burning enemy), all stacks.
+func extinguish(enemy: Node2D) -> void:
+	if not enemy.marks.has("burn"):
+		return
+	enemy.marks.erase("burn")
+	var i: int = _enemies.find(enemy)
+	if i != -1:
+		_enemies[i] = _enemies[_enemies.size() - 1]
+		_enemies.pop_back()
+
+
+## One flame of burning ground around `at`, spread over a `spread` px circle
+## and `size` times as big as a burning enemy's (Wild Fire's trail).
+func spawn_ground_flame(at: Vector2, spread: float, size: float) -> void:
+	_spawn_flame(at, spread, size)
+
+
 ## Flames and ticks for one enemy. False once it no longer burns.
 func _update_enemy(enemy, delta: float) -> bool:
 	if not is_instance_valid(enemy):
 		return false
+	if not enemy.marks.has("burn"):
+		return false   # put out
 	if enemy.dead:
 		enemy.marks.erase("burn")
 		return false
@@ -175,7 +194,7 @@ func _update_enemy(enemy, delta: float) -> bool:
 	return true
 
 
-func _spawn_flame(at: Vector2) -> void:
+func _spawn_flame(at: Vector2, spread: float = FLAME_SPREAD * global.ENEMY_SIZE, size: float = 1.0) -> void:
 	var slot: int = _next_slot
 	_next_slot = (_next_slot + 1) % CAPACITY
 	if _live == CAPACITY:   # full: this overwrites the oldest live particle
@@ -183,7 +202,7 @@ func _spawn_flame(at: Vector2) -> void:
 		_live -= 1
 	_live += 1
 	_spawn_time[slot] = _now
-	var offset := Vector2.from_angle(randf() * TAU) * FLAME_SPREAD * global.ENEMY_SIZE * sqrt(randf())
+	var offset := Vector2.from_angle(randf() * TAU) * spread * sqrt(randf())
 	RenderingServer.multimesh_instance_set_transform_2d(_rid, slot, Transform2D(0.0, at + offset))
 	RenderingServer.multimesh_instance_set_custom_data(_rid, slot, Color(randf(), _flame_clock,
-		randf_range(FLAME_SIZE_MIN, FLAME_SIZE_MAX), randf_range(FLAME_ANGLE_MIN, FLAME_ANGLE_MAX)))
+		randf_range(FLAME_SIZE_MIN, FLAME_SIZE_MAX) * size, randf_range(FLAME_ANGLE_MIN, FLAME_ANGLE_MAX)))

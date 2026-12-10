@@ -91,9 +91,11 @@ func _ready() -> void:
 	
 	damageType = global.DAMAGE_TYPES.INFERNO
 	
-	body_entered.connect(burn_at_entry)
+	# Brittle Veins first: its shatter needs the freeze that the fire would
+	# otherwise melt (burn_inflict skips the enemy once it is dead).
 	if stats.hasBrittleVeins:
 		body_entered.connect(explode_frozen_enemies_at_entry)
+	body_entered.connect(burn_at_entry)
 
 
 var travelledDist: float = 0.0

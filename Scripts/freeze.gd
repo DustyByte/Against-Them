@@ -41,6 +41,14 @@ func handle_exit() -> void:
 	m.freeze -= freezeMarkCount 
 
 
+## Ends the freeze now (Melt).
+func thaw() -> void:
+	if is_queued_for_deletion():
+		return
+	stop()
+	handle_exit()
+
+
 func add_duration(amount: float) -> void:
 	duration += amount
 	start(time_left + amount)

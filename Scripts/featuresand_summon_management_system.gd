@@ -378,6 +378,7 @@ func unlock_progress(option: Option) -> Vector2i:
 			return Vector2i(moreFusionCount, needed)
 	return Vector2i(0, needed)
 var feedTheMonsterCount: int = 0
+var overloadExplosionCount: int = 0
 var thickerBeamCount: int = 0
 var fasterOrbitCount: int = 0
 var pickUpRangeCount: int = 0
@@ -645,18 +646,14 @@ func implement_option_choice(optionChosen: Option) -> void:
 			playerStatsActiveModifiers.auraStats.killMilestoneMult += 1
 			optionChosen.make_immediate_children_available()
 		
-		"Overload":
-			_set_new_modifiers_into_player_stats(optionChosen.modifiers)
-			optionChosen.make_immediate_children_available()
-			optionChosen.deactivate(true)
-		
 		"Overload Explosion":
-			if not playerStatsActiveModifiers.has('overloadExplosion'):
-				_set_new_modifiers_into_player_stats(optionChosen.modifiers)
-				optionChosen.make_immediate_children_available()
-				return
-			
-			playerStatsActiveModifiers.overloadExplosionMult += 0.01
+			# Each pick adds 20% of the overload damage, up to 3 picks (60%).
+			var m: Dictionary = optionChosen.modifiers
+			overloadExplosionCount += 1
+			playerStatsActiveModifiers['overloadExplosion'] = true
+			playerStatsActiveModifiers['overloadExplosionMult'] = m.overloadExplosionStep * overloadExplosionCount
+			if overloadExplosionCount >= m.maxPicks:
+				optionChosen.deactivate(true)
 		
 		"Life":
 			playerStats.increase_max_hp(optionChosen.modifiers.maxHPIncrease)

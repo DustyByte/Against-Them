@@ -17,6 +17,14 @@ const HINTS: Array[String] = [
 	"Beware of your position during early phase of waves.",
 	"Stop shooting and prioritize escaping when you're surrounded.",
 	"Utilities such as Nova Charge are draggable: drag one onto the field, or tap it to drop it at the center.",
+	# Elemental reactions (on_run_features.gd)
+	"Different elements react with each other differently.",
+	"Fire reaching a frozen enemy makes it melt in a burst of damage.",
+	"Freezing a burning enemy puts its fire out.",
+	"Freezing a bleeding enemy stops its bleeding.",
+	"A storm passing through a burning enemy becomes a wild fire, leaving the ground behind it burning.",
+	"Lightning striking a burning enemy causes an overload.",
+	"Lightning striking a frozen enemy causes superconduct.",
 ]
 ## First two descends always show the core-loop hint; later ones pick randomly.
 const FIRST_RUN_HINT_COUNT: int = 2

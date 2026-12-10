@@ -17,9 +17,9 @@ uniform float lifetime = 0.4;
 uniform float fade_in = 0.3;
 uniform float rise = 50.0;
 uniform vec2 atlas_size = vec2(1.0);
-uniform int glyph_count = 12;
-uniform float cell_u[24];           // row * glyph_count + glyph
-uniform float cell_w[24];
+uniform int glyph_count = 17;       // the digits, '.', '-', the reaction icons and the crit star
+uniform float cell_u[34];           // row * glyph_count + glyph
+uniform float cell_w[34];
 uniform vec2 row_top = vec2(0.0);
 uniform vec2 row_height = vec2(1.0);
 uniform vec4 outline_color : source_color = vec4(0.02, 0.03, 0.06, 0.85);

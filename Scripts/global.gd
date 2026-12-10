@@ -9,7 +9,12 @@ enum DAMAGE_TYPES {
 	INFERNO,
 	EXOTIC,
 	PLAYER_HIT,
-	PLAYER_HEAL
+	PLAYER_HEAL,
+	# Elemental reactions (on_run_features.gd): the world's own physics.
+	MELT,           # fire reaching a frozen enemy
+	OVERLOAD,       # lightning striking a burning enemy
+	SUPERCONDUCT,   # lightning striking a frozen enemy
+	WILD_FIRE,      # a storm that caught fire from a burning enemy
 }
 ## Damage number colours, by DAMAGE_TYPES. Bright, and kept off the blues and
 ## teals of the ground and enemies (damage_numbers.gd adds a dark outline too).
@@ -21,6 +26,10 @@ const DAMAGE_TYPE_COLORS: Array[Color] = [
 	Color(0.95, 0.5, 1.0),     # EXOTIC: bright violet
 	Color(1.0, 0.2, 0.25),     # PLAYER_HIT
 	Color(0.45, 1.0, 0.45),    # PLAYER_HEAL
+	Color(1.0, 0.84, 0.72),    # MELT: steam-white peach
+	Color(1.0, 0.32, 0.72),    # OVERLOAD: hot magenta
+	Color(0.62, 0.62, 1.0),    # SUPERCONDUCT: ultraviolet
+	Color(1.0, 0.45, 0.08),    # WILD_FIRE: deep flame orange
 ]
 const EXP_DROP_TYPES: Dictionary = {
 	TYPE_1 = {

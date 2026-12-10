@@ -7,6 +7,16 @@ const BASE_SPEED: float = 300.0
 const MIN_LAUNCH_GAP: float = 0.25
 
 static var _lastLaunchMs: int = -100000
+## Wild Fire (on_run_features.gd): passing through a burning enemy sets the
+## storm on fire for the rest of its flight. It glows like fire and leaves
+## burning ground behind it (wildfire_trail.gd); its own hits show in the Wild
+## Fire colour.
+const FIRE_PARTICLES := Color(1.0, 0.55, 0.18)
+const FIRE_LINES := Color(1.0, 0.42, 0.12)
+var onFire: bool = false
+var _trail: WildfireTrail = null
+var _linesMaterial: ShaderMaterial
+var _calmLines: Color
 
 @onready var particles: GPUParticles2D = $GPUParticles2D
 @onready var onRunFeatures: Script = global.ON_RUN_FEATURES
@@ -37,6 +47,7 @@ func respawn() -> void:
 	var playerGlobalPosition: Vector2 = player.global_position
 	
 	time = 0.0
+	_set_on_fire(false)
 	global_position = playerGlobalPosition
 	visible = true
 	set_deferred(&"monitoring", true)
@@ -63,23 +74,41 @@ func deactivate() -> void:
 
 func handle_hit_connect(body: Node2D) -> void:
 	var d: float = stats.damage
+	# Wind meets fire first: the storm catches it, then its cold may put the
+	# enemy's own fire out.
+	if not onFire and body.marks.has('burn'):
+		_set_on_fire(true)
 	if hasFreeze or stats.has('freeze'):   # freeze first, so a killing hit shatters
 		hasFreeze = true
 		onRunFeatures.freeze_inflict(body)
 	AchievementManager.hit(body, d, &"silver_storm")
-	global.add_damage_text(body.global_position, d, 2)
+	global.add_damage_text(body.global_position, d, global.DAMAGE_TYPES.WILD_FIRE if onFire else global.DAMAGE_TYPES.FROST, onFire)
 	# Lightning Storm: a chance per hit (20% a pick, read live so new picks apply).
 	if randf() < stats.get('lightning', 0.0):
 		onRunFeatures.lightning_strike(body, d, 0, &"silver_storm")
 
 
+func _set_on_fire(burning: bool) -> void:
+	onFire = burning
+	particles.modulate = FIRE_PARTICLES if burning else Color.WHITE
+	_linesMaterial.set_shader_parameter(&"baseColor", FIRE_LINES if burning else _calmLines)
+	if burning:
+		_trail.follow(global_position)
+
+
 func _ready() -> void:
 	body_entered.connect(handle_hit_connect)
+	_linesMaterial = $Wrapper.material
+	_calmLines = _linesMaterial.get_shader_parameter(&"baseColor")
+	_trail = WildfireTrail.new()
+	global.WORLD.add_child.call_deferred(_trail)
 
 
 var dirWSpeed: Vector2
 func _process(delta: float) -> void:
 	position += delta * dirWSpeed
+	if onFire:
+		_trail.follow(global_position)
 	
 	time += delta
 	if time >= lifeTime:
