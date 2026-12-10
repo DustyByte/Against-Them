@@ -92,7 +92,7 @@ func explodeand_die(body: CharacterBody2D = null) -> void: # body here is always
 	
 	global.WORLD.audio_2d_play(global.ENEMY_DEATH_STREAM_03, global_position, "game_world", randf_range(1.55, 1.8))
 	
-	await get_tree().create_timer(0.1).timeout
+	await get_tree().create_timer(0.1, false).timeout
 	# The area only lists enemies after physics has run with its new mask;
 	# on a slow frame the timer can end before that.
 	await get_tree().physics_frame

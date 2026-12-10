@@ -14,7 +14,7 @@ var damageType: int = -1
 
 func handle_exit() -> void:
 	fire.emitting = false
-	await get_tree().create_timer(fire.lifetime).timeout
+	await get_tree().create_timer(fire.lifetime, false).timeout
 	queue_free()
 
 
@@ -38,7 +38,7 @@ func explode() -> void:
 	global.WORLD.audio_2d_play(preload("res://Assets/SFX/FireBombImpact.wav"), global_position, "game_world", randf_range(0.9, 1.1))
 	
 	explosionParticles.finished.connect(explosionParticles.queue_free)
-	get_tree().create_timer(stats.duration).timeout.connect(handle_exit)
+	get_tree().create_timer(stats.duration, false).timeout.connect(handle_exit)
 	
 	hit()
 
@@ -50,7 +50,7 @@ func hit() -> void:
 		AchievementManager.hit(enemy, damage, &"fiery_field")
 		global.add_damage_text(enemy.global_position, damage, damageType)
 	
-	get_tree().create_timer(stats.hitCD).timeout.connect(hit)
+	get_tree().create_timer(stats.hitCD, false).timeout.connect(hit)
 
 
 func burn_at_entry(body: Node2D) -> void:

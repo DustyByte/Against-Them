@@ -2,6 +2,11 @@ class_name Tornado
 extends Area2D
 
 const BASE_SPEED: float = 300.0
+## Least time between two storms leaving Echo, so several storms never fly
+## stacked as one (they all aim at the same nearest enemy).
+const MIN_LAUNCH_GAP: float = 0.25
+
+static var _lastLaunchMs: int = -100000
 
 @onready var particles: GPUParticles2D = $GPUParticles2D
 @onready var onRunFeatures: Script = global.ON_RUN_FEATURES
@@ -23,6 +28,11 @@ func init(startFromGlobal: Vector2, givenDirection: Vector2, givenStats: Diction
 
 
 func respawn() -> void:
+	var waitMs: int = _lastLaunchMs + int(MIN_LAUNCH_GAP * 1000.0) - Time.get_ticks_msec()
+	if waitMs > 0:   # another storm just left: follow it a moment later
+		get_tree().create_timer(waitMs / 1000.0, false).timeout.connect(respawn)
+		return
+	_lastLaunchMs = Time.get_ticks_msec()
 	var nearestEnemy = player.get_nearest_attackable_or_null()
 	var playerGlobalPosition: Vector2 = player.global_position
 	
@@ -73,5 +83,7 @@ func _process(delta: float) -> void:
 	
 	time += delta
 	if time >= lifeTime:
-		get_tree().create_timer(stats.cd).timeout.connect(respawn)
+		# Paused with the game (level-up menus): a cooldown that ran on while
+		# paused let every waiting storm come back in the same frame, stacked.
+		get_tree().create_timer(stats.cd, false).timeout.connect(respawn)
 		deactivate()

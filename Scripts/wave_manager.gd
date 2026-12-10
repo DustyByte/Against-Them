@@ -382,7 +382,7 @@ func begin_current_wave() -> void:
 		if nsi == -1.0:
 			break
 		
-		await sceneTree.create_timer(nsi).timeout
+		await sceneTree.create_timer(nsi, false).timeout
 	
 	currentWave += 1
 	update_wave_difficulty()
@@ -493,7 +493,7 @@ func handle_enemy_kill() -> void:
 		wavesCompleted += 1
 		AchievementManager.register_wave_completed(currentWave-1)
 		waveFinished.emit(currentWave-1)
-		sceneTree.create_timer(wave_transition_delay).timeout.connect(begin_current_wave)
+		sceneTree.create_timer(wave_transition_delay, false).timeout.connect(begin_current_wave)
 
 
 func add_wave_heading() -> void:

@@ -39,7 +39,7 @@ func explode() -> void:
 	mat.set_shader_parameter("seed", randf() * 100.0)   # every bomb cracks differently
 	zone.visible = true
 	create_tween().tween_method(_set_zone.bind("spawn"), 0.0, 1.0, CRACK_OPEN_TIME)
-	get_tree().create_timer(stats.duration).timeout.connect(handle_exit)
+	get_tree().create_timer(stats.duration, false).timeout.connect(handle_exit)
 	
 	global.activeCamera.shake(5.0)
 	
@@ -56,7 +56,7 @@ func hit() -> void:
 		AchievementManager.hit(enemy, d, &"gravity_bomb", false)
 		global.add_damage_text(enemy.global_position, d, damageType)
 	
-	get_tree().create_timer(stats.hitCD).timeout.connect(hit)
+	get_tree().create_timer(stats.hitCD, false).timeout.connect(hit)
 
 
 func handle_exit() -> void:

@@ -73,11 +73,11 @@ func animate_strike_opening() -> void:
 
 func handle_timer() -> void:
 	strike_random_nearby()
-	get_tree().create_timer(stats.baseCD * stats.attackSpeed).timeout.connect(handle_timer)
+	get_tree().create_timer(stats.baseCD * stats.attackSpeed, false).timeout.connect(handle_timer)
 
 
 func _ready() -> void:
-	get_tree().create_timer(stats.baseCD * stats.attackSpeed).timeout.connect(handle_timer)
+	get_tree().create_timer(stats.baseCD * stats.attackSpeed, false).timeout.connect(handle_timer)
 
 
 func _process(delta: float) -> void:

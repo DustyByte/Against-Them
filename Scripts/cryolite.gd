@@ -19,7 +19,7 @@ func setup(statsGiven: Dictionary) -> void:
 
 func throw_icicle() -> void:
 	for i in range(stats.amount):
-		await get_tree().create_timer(0.075).timeout
+		await get_tree().create_timer(0.075, false).timeout
 		
 		var target: Node2D = player.get_nearest_attackable_or_null()
 		if not target:
@@ -35,7 +35,7 @@ func throw_icicle() -> void:
 		world.add_child(icicle)
 		
 	
-	get_tree().create_timer(stats.cd).timeout.connect(throw_icicle)
+	get_tree().create_timer(stats.cd, false).timeout.connect(throw_icicle)
 
 
 func animate() -> void:
@@ -45,7 +45,7 @@ func animate() -> void:
 
 
 func _ready() -> void:
-	await get_tree().create_timer(0.1).timeout
+	await get_tree().create_timer(0.1, false).timeout
 	player = global.PLAYER
 	world = global.WORLD
 	throw_icicle()

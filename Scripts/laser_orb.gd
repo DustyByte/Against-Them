@@ -192,7 +192,7 @@ func discharge_reset() -> void:
 # --- Firing ----------------------------------------------------------------------
 
 func _next_shot() -> void:
-	tree.create_timer(stats.cd).timeout.connect(lock_discharge if stats.hasLock else discharge)
+	tree.create_timer(stats.cd, false).timeout.connect(lock_discharge if stats.hasLock else discharge)
 
 
 func discharge() -> void:
@@ -210,7 +210,7 @@ func discharge() -> void:
 	await tree.physics_frame
 	await tree.physics_frame
 	hit()
-	await tree.create_timer(SHOT_HOLD).timeout
+	await tree.create_timer(SHOT_HOLD, false).timeout
 	await _fade()
 
 

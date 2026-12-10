@@ -101,7 +101,7 @@ func _ready() -> void:
 
 func _process(_delta: float) -> void:
 	if hasNotThrown and readyAmount == expectedReadyAmount:
-		get_tree().create_timer(stats.cd).timeout.connect(throw)
+		get_tree().create_timer(stats.cd, false).timeout.connect(throw)
 		hasNotThrown = false
 	# Redraw while any dagger is out, and once more after to clear the last frame.
 	var any_out: bool = readyAmount < expectedReadyAmount

@@ -62,7 +62,7 @@ static func lightning_strike(target: CharacterBody2D, damage: float, toChainAmou
 			toBeExcluded.append(nextEnemy.get_rid())
 			prevEnemy = nextEnemy
 			
-			await tree.create_timer(0.1).timeout
+			await tree.create_timer(0.1, false).timeout
 
 
 ## `durationMultiplier` lengthens the burn (Torcher's Lingering Flame).

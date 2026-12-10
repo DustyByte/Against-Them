@@ -134,7 +134,7 @@ func _boost_cooldowns(statDicts: Array) -> void:
 		_boosts.append([s, s.cd])
 		s.cd /= 1.0 + ADRENALINE_ATTACK_SPEED
 		boosted.append(s)
-	get_tree().create_timer(ADRENALINE_TIME).timeout.connect(func():
+	get_tree().create_timer(ADRENALINE_TIME, false).timeout.connect(func():
 		for s in boosted:
 			var i: int = _boost_index(s)
 			if i != -1:
@@ -829,7 +829,7 @@ func implement_option_choice(optionChosen: Option) -> void:
 				# +60% attack speed; Faster or Momentum during it still count in full.
 				_boost_cooldowns(playerCarryingWeaponsStats)
 
-				get_tree().create_timer(ADRENALINE_TIME).timeout.connect(func():
+				get_tree().create_timer(ADRENALINE_TIME, false).timeout.connect(func():
 					player.RUN_SPEED -= addedRunSpd
 					player.WALK_SPEED -= addedWalkSpd
 					player.speed = player.WALK_SPEED if player.isWalking else player.RUN_SPEED
@@ -862,7 +862,7 @@ func implement_option_choice(optionChosen: Option) -> void:
 					statDics.append(playerStatsActiveModifiers[key])
 				_boost_cooldowns(statDics)
 
-				get_tree().create_timer(ADRENALINE_TIME).timeout.connect(func():
+				get_tree().create_timer(ADRENALINE_TIME, false).timeout.connect(func():
 					isSummonAdrenalineActive = false
 				)
 			
@@ -950,7 +950,7 @@ func implement_option_choice(optionChosen: Option) -> void:
 
 func player_periodic_regen() -> void:
 	player.take_heal(5.0)
-	get_tree().create_timer(5.0).timeout.connect(player_periodic_regen)
+	get_tree().create_timer(5.0, false).timeout.connect(player_periodic_regen)
 
 
 var isHandlingLevelUp: bool = false

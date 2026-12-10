@@ -77,7 +77,7 @@ func stick_to_ground() -> void:
 	monitoring = false
 	monitorable = false
 	
-	get_tree().create_timer(1.0).timeout.connect(recall)
+	get_tree().create_timer(1.0, false).timeout.connect(recall)
 
 
 func throw(towards: Vector2) -> void:
