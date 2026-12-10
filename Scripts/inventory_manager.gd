@@ -19,7 +19,12 @@ const WeaponData = preload("res://Scripts/weapon_data.gd")
 
 const SAVE_PATH: String = "user://inventory.cfg"
 const SAVE_SECTION: String = "inventory"
-const SAVE_VERSION: int = 1
+## 2: Torcher stopped being a starter (it's bought now); saves from before
+## keep it (KEPT_FROM_V1).
+const SAVE_VERSION: int = 2
+## Weapons that were starters in save version 1: players who already had a
+## save then keep them for free (not counted as bought).
+const KEPT_FROM_V1: Array[String] = ["torcher"]
 
 ## Rewarded ads that can be watched for Anchor Shards per day. The count
 ## resets at the phone's local midnight.
@@ -38,6 +43,7 @@ var _owned_skins: Array[String] = []
 var _skin_ads: Dictionary = {}   # skin id -> rewarded ads watched toward unlocking it
 var equipped_skin: String = "default"
 var _owned_weapons: Array[String] = []   # bought ones; starters are always owned
+var _kept_weapons: Array[String] = []    # former starters kept from an older save (KEPT_FROM_V1)
 ## The weapon carried into a run.
 var equipped_weapon: String = WeaponData.DEFAULT_WEAPON
 
@@ -148,7 +154,7 @@ func equip_skin(skin_id: String) -> void:
 # --- Weapons ------------------------------------------------------------------
 
 func owns_weapon(weapon_id: String) -> bool:
-	return WeaponData.is_starter(weapon_id) or weapon_id in _owned_weapons
+	return WeaponData.is_starter(weapon_id) or weapon_id in _owned_weapons or weapon_id in _kept_weapons
 
 
 ## Every weapon the player owns (starters included), in Shop order.
@@ -275,6 +281,7 @@ func reload_from_disk() -> void:
 	_skin_ads.clear()
 	equipped_skin = "default"
 	_owned_weapons.clear()
+	_kept_weapons.clear()
 	equipped_weapon = WeaponData.DEFAULT_WEAPON
 	_load()
 	AchievementManager.register_weapons_bought(_owned_weapons.size())
@@ -297,6 +304,7 @@ func reset_progress() -> void:
 	_skin_ads.clear()
 	equipped_skin = "default"
 	_owned_weapons.clear()
+	_kept_weapons.clear()   # a deleted account starts over like a new player
 	equipped_weapon = WeaponData.DEFAULT_WEAPON
 	_save()
 	anchor_shards_changed.emit(anchor_shards)
@@ -331,6 +339,14 @@ func _load() -> void:
 		for weapon_id in save_file.get_value(SAVE_SECTION, "owned_weapons", []):
 			if not WeaponData.get_weapon(str(weapon_id)).is_empty():
 				_owned_weapons.append(str(weapon_id))
+		for weapon_id in save_file.get_value(SAVE_SECTION, "kept_weapons", []):
+			if not WeaponData.get_weapon(str(weapon_id)).is_empty():
+				_kept_weapons.append(str(weapon_id))
+		# A save from before Torcher was sold: its player keeps it.
+		if int(save_file.get_value(SAVE_SECTION, "version", 1)) < 2:
+			for weapon_id in KEPT_FROM_V1:
+				if not weapon_id in _owned_weapons and not weapon_id in _kept_weapons:
+					_kept_weapons.append(weapon_id)
 		equipped_weapon = str(save_file.get_value(SAVE_SECTION, "equipped_weapon", WeaponData.DEFAULT_WEAPON))
 		if not owns_weapon(equipped_weapon):
 			equipped_weapon = WeaponData.DEFAULT_WEAPON
@@ -351,6 +367,7 @@ func _save() -> void:
 	save_file.set_value(SAVE_SECTION, "equipped_skin", equipped_skin)
 	save_file.set_value(SAVE_SECTION, "skin_ads", _skin_ads)
 	save_file.set_value(SAVE_SECTION, "owned_weapons", _owned_weapons)
+	save_file.set_value(SAVE_SECTION, "kept_weapons", _kept_weapons)
 	save_file.set_value(SAVE_SECTION, "equipped_weapon", equipped_weapon)
 	var error: Error = save_file.save(SAVE_PATH)
 	if error != OK:

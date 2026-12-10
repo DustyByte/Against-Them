@@ -19,8 +19,8 @@ const WEAPONS: Array[Dictionary] = [
 		"description": "Sprays fire that burns and pushes enemies back.",
 		"scene": "res://Scenes/Weapons/torcher.tscn",
 		"image": "res://Assets/Weapons/Torcher/HomeUse.png",
-		"price": 0,
-		"starter": true,
+		"price": 350,
+		"starter": false,   # a starter until save version 2: older saves keep it (inventory_manager.gd)
 	},
 	{
 		"id": "surge",
@@ -28,7 +28,7 @@ const WEAPONS: Array[Dictionary] = [
 		"description": "Shoots a shockwave that stuns, damages and pushes enemies back.",
 		"scene": "res://Scenes/Weapons/surge.tscn",
 		"image": "res://Assets/Weapons/Surge/HomeUse.png",
-		"price": 1000,
+		"price": 700,
 		"starter": false,
 	},
 ]
