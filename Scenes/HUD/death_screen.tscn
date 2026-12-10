@@ -192,7 +192,7 @@ layout_mode = 2
 theme_override_colors/font_color = Color(0.8, 0.86, 0.92, 0.7)
 theme_override_fonts/font = SubResource("FontVariation_spaced")
 theme_override_font_sizes/font_size = 15
-text = "REVIVES LEFT  2 / 2"
+text = "REVIVE ADS LEFT  2 / 2"
 horizontal_alignment = 1
 
 [node name="Note" type="Label" parent="DeathScreen/Center/Dialog/VBox"]

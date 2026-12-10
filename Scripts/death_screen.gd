@@ -1,7 +1,8 @@
 extends Control
-## Shown when Echo dies: a short run summary, revives left, and Bail Out /
-## Revive. Revive spends an Anchor Shard if the player has one, otherwise it
-## plays a rewarded ad. The world stays paused until the revive countdown ends.
+## Shown when Echo dies: a short run summary and Bail Out / Revive. Revive
+## spends an Anchor Shard if the player has one (no limit), otherwise it plays
+## a rewarded ad (at most MAX_AD_REVIVES_PER_RUN a run; only then is the
+## "revives left" line shown). The world stays paused until the revive countdown ends.
 
 const COUNTDOWN_FROM := 3
 const COUNTDOWN_STEP := 0.8
@@ -47,24 +48,31 @@ func _fill_stats() -> void:
 	var seconds: int = int(global.WORLD.elapsedTime) if is_instance_valid(global.WORLD) else 0
 	_time_value.text = "%02d:%02d" % [seconds / 60, seconds % 60]
 
-## Revive spends a shard if the player has one, otherwise it plays an ad.
-## After MAX_REVIVES_PER_RUN revives the button greys out.
+## Revive spends a shard if the player has one (no limit), otherwise it plays
+## an ad. Once the ad revives are used up (and no shards are left) the button
+## greys out.
 func _update_revive_button() -> void:
-	var left: int = maxi(global.MAX_REVIVES_PER_RUN - global.RUN_REVIVES, 0)
-	_revives_left.text = tr("REVIVES LEFT  %d / %d") % [left, global.MAX_REVIVES_PER_RUN]
+	if InventoryManager.anchor_shards > 0:
+		_revives_left.visible = false   # shard revives have no limit to show
+		_revive_icon.visible = true
+		revive_label.text = "REVIVE"
+		_revive_sub.text = tr("Use a shard (%d owned)") % InventoryManager.anchor_shards
+		return
+	var left: int = _ad_revives_left()
+	_revives_left.visible = true
+	_revives_left.text = tr("REVIVE ADS LEFT  %d / %d") % [left, global.MAX_AD_REVIVES_PER_RUN]
 	if left == 0:
 		_revive_icon.visible = false
 		revive_label.text = "NO REVIVES"
 		_revive_sub.text = "Limit reached this run"
 		revive_button.modulate.a = 0.4
-	elif InventoryManager.anchor_shards > 0:
-		_revive_icon.visible = true
-		revive_label.text = "REVIVE"
-		_revive_sub.text = tr("Use a shard (%d owned)") % InventoryManager.anchor_shards
 	else:
 		_revive_icon.visible = false
 		revive_label.text = "REVIVE"
 		_revive_sub.text = "Watch an ad"
+
+func _ad_revives_left() -> int:
+	return maxi(global.MAX_AD_REVIVES_PER_RUN - global.RUN_AD_REVIVES, 0)
 
 ## The world behind dims in and the panel rises into place.
 func _play_entrance() -> void:
@@ -82,6 +90,7 @@ func _on_rewarded_earned(_reward_type: String, _amount: int) -> void:
 	if _reward_earned:
 		return
 	_reward_earned = true
+	global.RUN_AD_REVIVES += 1
 	AchievementManager.register_revive()
 	_try_revive()
 
@@ -97,7 +106,6 @@ func _try_revive() -> void:
 
 ## World stays paused while a 3-2-1 plays, so the player can get ready.
 func _start_countdown() -> void:
-	global.RUN_REVIVES += 1
 	visible = false
 	
 	var settings := LabelSettings.new()
@@ -168,13 +176,15 @@ func _on_okay_button_gui_input() -> void:
 	queue_free()
 
 func _on_revive_button_gui_input() -> void:
-	if _ad_open or _reviving or global.RUN_REVIVES >= global.MAX_REVIVES_PER_RUN:
+	if _ad_open or _reviving:
 		return
 	# Spend an Anchor Shard if the player has one: no ad, straight to the countdown.
 	if InventoryManager.use_anchor_shard():
 		AchievementManager.register_revive()
 		_reviving = true
 		_start_countdown()
+		return
+	if _ad_revives_left() == 0:
 		return
 	_ad_open = true
 	AdMobManager.show_rewarded_ad()

@@ -193,9 +193,10 @@ func mode_survival_goal() -> float:
 func mode_exp_multiplier() -> float:
 	return QUICKPLAY_EXP_MULTIPLIER if gameMode == GAME_MODE.QUICKPLAY else 1.0
 
-## Revives used this run (shard or ad); capped by MAX_REVIVES_PER_RUN.
-var RUN_REVIVES: int = 0
-const MAX_REVIVES_PER_RUN: int = 2
+## Ad revives used this run; capped by MAX_AD_REVIVES_PER_RUN. Anchor Shard
+## revives have no limit (as many as the player owns).
+var RUN_AD_REVIVES: int = 0
+const MAX_AD_REVIVES_PER_RUN: int = 2
 ## Scales every enemy's chase speed (their speeds relative to each other stay
 ## the same). At 1.2, enemy 1 runs 180 px/s.
 const ENEMY_SPEED_MULTIPLIER: float = 1.2

@@ -190,7 +190,7 @@ func _ready() -> void:
 	DescendTransition.finish()   # world is in place; lift the loading veil
 	global.WORLD = self
 	global.TOTAL_ENEMY_KILLS = 0 # per-run count (shown on results)
-	global.RUN_REVIVES = 0
+	global.RUN_AD_REVIVES = 0
 	global.runGoalReached = false
 	survivalGoal = global.mode_survival_goal()
 	AchievementManager.start_run()
