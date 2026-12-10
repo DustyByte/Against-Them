@@ -28,14 +28,14 @@ const TRAIL_TIME: float = 0.045     # the trail is as long as the last 45 ms of 
 const TRAIL_MAX: float = 170.0
 const PAD: float = 12.0
 ## Depth: the world is seen at a slant, so each blade is drawn as if lying on
-## the ground in perspective, warped around its own middle: whatever is higher
-## on screen (farther away) shrinks, whatever is lower (nearer) grows. A slash
-## flying left or right (its length running into the distance) bends hardest
-## at its near, lower end; one flying up or down keeps its shape. PERSP_DEPTH
-## is how far up (px) things would shrink to nothing: smaller = stronger.
+## the ground in perspective, warped around its own middle: whatever is lower
+## on screen shrinks and packs closer, whatever is higher grows. A slash
+## flying left or right (its length running up and down the screen) bends
+## hardest at its lower end; one flying up or down keeps its shape. PERSP_DEPTH
+## is how far down (px) things would shrink to nothing: smaller = stronger.
 ## PERSP_FLAT squashes the ground's up-down direction a little, as the slant does.
-const PERSP_DEPTH: float = 480.0
-const PERSP_FLAT: float = 0.85
+const PERSP_DEPTH: float = 380.0
+const PERSP_FLAT: float = 0.7
 
 var manager: SlashManager
 var _mat: ShaderMaterial
@@ -97,21 +97,21 @@ func _process(delta: float) -> void:
 
 
 ## Perspective, around a pivot: where a point `g` px from the pivot on the
-## ground shows up on screen. Up the screen (g.y < 0) things shrink and pack
-## closer, down it they grow (scale 1 + g.y / PERSP_DEPTH). Also used by the
+## ground shows up on screen. Down the screen (g.y > 0) things shrink and pack
+## closer, up it they grow (scale 1 - g.y / PERSP_DEPTH). Also used by the
 ## tear (slash_rift.gd) and mirrored in both shaders.
 static func warp(g: Vector2) -> Vector2:
-	var dy: float = maxf(g.y, -0.9 * PERSP_DEPTH)
-	return Vector2(g.x * (1.0 + dy / PERSP_DEPTH), PERSP_FLAT * (dy + dy * dy / (2.0 * PERSP_DEPTH)))
+	var dy: float = maxf(-g.y, -0.9 * PERSP_DEPTH)   # worked out with down = negative
+	return Vector2(g.x * (1.0 + dy / PERSP_DEPTH), -PERSP_FLAT * (dy + dy * dy / (2.0 * PERSP_DEPTH)))
 
 
 ## The inverse of warp(): the ground point that shows up at screen offset `s`.
 static func unwarp(s: Vector2) -> Vector2:
-	var a: float = 1.0 + 2.0 * s.y / (PERSP_FLAT * PERSP_DEPTH)
+	var a: float = 1.0 - 2.0 * s.y / (PERSP_FLAT * PERSP_DEPTH)
 	if a <= 0.0:
 		return Vector2(INF, INF)
 	var dy: float = PERSP_DEPTH * (sqrt(a) - 1.0)
-	return Vector2(s.x / (1.0 + dy / PERSP_DEPTH), dy)
+	return Vector2(s.x / (1.0 + dy / PERSP_DEPTH), -dy)
 
 
 ## Travel at flight progress k (0..1).

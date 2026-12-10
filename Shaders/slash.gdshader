@@ -43,12 +43,12 @@ uniform float persp_flat = 0.85;
 
 vec2 to_frame(vec2 screen) {
 	vec2 s = screen - pivot;
-	float a = 1.0 + 2.0 * s.y / (persp_flat * persp_depth);
+	float a = 1.0 - 2.0 * s.y / (persp_flat * persp_depth);
 	if (a <= 0.0) {
 		return vec2(1e6);
 	}
-	float dy = persp_depth * (sqrt(a) - 1.0);
-	vec2 g = pivot + vec2(s.x / (1.0 + dy / persp_depth), dy);
+	float dy = persp_depth * (sqrt(a) - 1.0);   // with down = negative
+	vec2 g = pivot + vec2(s.x / (1.0 + dy / persp_depth), -dy);
 	return vec2(dot(g, dir), dot(g, vec2(-dir.y, dir.x)));
 }
 
