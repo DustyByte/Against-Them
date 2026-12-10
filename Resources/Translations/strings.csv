@@ -581,7 +581,7 @@ Slash,Slash,Slash
 Flurry,Flurry,Flurry
 Long Reach,Long Reach,Long Reach
 Sekaizan,Sekaizan,Sekaizan
-"Throw a wide silver slash every 2.5 seconds that flies outwards, dealing 15 Physical Damage and inflicting bleed. Each extra pick throws one more slash in another direction.","Throw a wide silver slash every 2.5 seconds that flies outwards, dealing 15 Physical Damage and inflicting bleed. Each extra pick throws one more slash in another direction.",2.5秒ごとに外へ飛ぶ銀色の大きな斬撃を放ち、15のPhysicalダメージを与えて出血を付与する。追加で取得するごとに、別の方向へ斬撃が1つ増える。
+Throws a wide slash outwards dealing physical damage.,Throws a wide slash outwards dealing physical damage.,外へ大きな斬撃を放ち、Physicalダメージを与える。
 Reduce Slash CD by 25%.,Reduce Slash CD by 25%.,Slashのクールダウンを25%短縮する。
 Slashes travel 35% further.,Slashes travel 35% further.,斬撃の飛距離が35%伸びる。
 "Where a slash forms, space is cut open. The tear lingers for 2.5 seconds, dealing 30 Exotic Damage to nearby enemies every 0.5 seconds.","Where a slash forms, space is cut open. The tear lingers for 2.5 seconds, dealing 30 Exotic Damage to nearby enemies every 0.5 seconds.",斬撃が形作られた場所の空間が切り裂かれる。裂け目は2.5秒間残り、0.5秒ごとに周囲の敵に30のExoticダメージを与える。

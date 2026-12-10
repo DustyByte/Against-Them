@@ -294,7 +294,7 @@ var s := Option.new("Slash", {
 		rift = false,       # Sekaizan
 		riftDamage = 30.0
 	}
-}, "Throw a wide silver slash every 2.5 seconds that flies outwards, dealing 15 Physical Damage and inflicting bleed. Each extra pick throws one more slash in another direction.", 'I', slashIconPath, true)
+}, "Throws a wide slash outwards dealing physical damage.", 'I', slashIconPath, true)
 
 var sa := Option.new("Flurry", {}, "Reduce Slash CD by 25%.", 'II.I', slashIconPath)
 
