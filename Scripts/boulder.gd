@@ -13,8 +13,9 @@ extends StaticBody2D
 ## - Its origin sits between the footprint's front and back edges, so the
 ##   y-sorted world draws Echo and enemies behind it or in front of it by where
 ##   they stand, and nobody can stand where that would look wrong.
-## - Drawn as one sprite (Assets/World Objects/Rock 1-4.png; any shadow is
-##   painted into the art), plus a few real
+## - Drawn as one sprite (Assets/World Objects/Rock 1-4.png), its cast shadow
+##   (Rock1-4_shadow.png) on the ground below everything that walks (z -2: over
+##   the ground, under grass, Echo and enemies), plus a few real
 ##   grass blades at its base, swaying with the field's wind shader and drawn
 ##   in front of it.
 ##
@@ -33,6 +34,16 @@ const TEXTURES: Array[Texture2D] = [
 ## Each rock's art is drawn this much bigger than its texture (the small ones
 ## are lifted a little so they read as rocks, not pebbles).
 const KIND_SCALES: Array[float] = [1.0, 1.3, 1.4, 1.5]
+## Each rock's cast shadow, drawn on the ground layer.
+const SHADOWS: Array[Texture2D] = [
+	preload("res://Assets/World Objects/Rock1_shadow.png"),
+	preload("res://Assets/World Objects/Rock2_shadow.png"),
+	preload("res://Assets/World Objects/Rock3_shadow.png"),
+	preload("res://Assets/World Objects/Rock4_shadow.png"),
+]
+## Where each shadow's top-left sits on its rock's texture, in texture px (as
+## in the RockN_preview.png drawings).
+const SHADOW_POSITIONS: Array[Vector2] = [Vector2(418, 276), Vector2(26, 54), Vector2(103, 36), Vector2(44, 8)]
 ## Where the footprint centre is on each texture, in texture px (the sprite's
 ## offset: minus that point): mid-way between the front of its base and a
 ## point well back under its bulk.
@@ -100,6 +111,7 @@ const CLEAR_OVALS: Array = [
 ]
 
 @onready var _sprite: Sprite2D = $Sprite2D
+@onready var _shadow: Sprite2D = $Shadow
 @onready var _blades: MultiMeshInstance2D = $Blades
 @onready var _shape: CollisionPolygon2D = $CollisionPolygon2D
 var _blade_buffer := PackedFloat32Array()
@@ -117,6 +129,9 @@ func setup(at: Vector2, kind: int, size: float, flip: bool, seed: int, grass_mes
 	_sprite.texture = TEXTURES[kind]
 	_sprite.offset = SPRITE_OFFSETS[kind]
 	_sprite.scale = Vector2(mirror * KIND_SCALES[kind] * size, KIND_SCALES[kind] * size)
+	_shadow.texture = SHADOWS[kind]
+	_shadow.offset = SPRITE_OFFSETS[kind] + SHADOW_POSITIONS[kind]
+	_shadow.scale = _sprite.scale
 	_blades.scale = Vector2(mirror * size, size)
 
 	_shape.polygon = footprint(Vector2.ZERO, kind, size, flip)
@@ -180,11 +195,12 @@ static func footprint(at: Vector2, kind: int, size: float, flip: bool) -> Packed
 
 
 ## Its art rect in the world, for spacing boulders and clearing grass: the
-## whole texture (shadows painted into it included), placed as setup() draws
-## it. Static: used off the main thread while a block is generated.
+## whole texture and its cast shadow, placed as setup() draws them. Static:
+## used off the main thread while a block is generated.
 static func art_rect_at(at: Vector2, kind: int, size: float, flip: bool) -> Rect2:
 	var k: float = KIND_SCALES[kind] * size
 	var r: Rect2 = Rect2(SPRITE_OFFSETS[kind] * k, Vector2(TEXTURES[kind].get_size()) * k)
+	r = r.merge(Rect2((SPRITE_OFFSETS[kind] + SHADOW_POSITIONS[kind]) * k, Vector2(SHADOWS[kind].get_size()) * k))
 	if flip:
 		r.position.x = -r.end.x
 	r.position += at
