@@ -374,6 +374,7 @@ var fasterCount: int = 0
 var lightningStrikeCount: int = 0
 var hexaSnailCount: int = 0
 var chargedMagazineCount: int = 0
+var lightningStormCount: int = 0
 var silverStormCount: int = 0
 var recallDaggerCount: int = 0
 var miniatureStarCount: int = 0
@@ -528,9 +529,13 @@ func implement_option_choice(optionChosen: Option) -> void:
 			_count_cd_option_pick(optionChosen, is_cooldown_floored("silStormStats"))
 		
 		"Lightning Storm":
-			playerStatsActiveModifiers.silStormStats['lightning'] = true
+			# Each pick adds a 20% chance per storm hit, up to 4 picks (80%).
+			var m: Dictionary = optionChosen.modifiers
+			lightningStormCount += 1
+			playerStatsActiveModifiers.silStormStats['lightning'] = m.lightningChance * lightningStormCount
 			optionChosen.make_immediate_children_available()
-			optionChosen.deactivate(true)
+			if lightningStormCount >= m.maxPicks:
+				optionChosen.deactivate(true)
 		
 		"Recall Dagger":
 			if not playerStatsActiveModifiers.has('recallKnifeStats'):

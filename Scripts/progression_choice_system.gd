@@ -69,7 +69,11 @@ var da := Option.new('Cold Wind', {}, "Freezes enemies on its path.", 'II.I', "r
 
 var db := Option.new("Quicker Stroms", {}, "Reduce SilverStorm CD by 24%.", 'II.II', "res://Assets/HUD Elements/OptionIcons/SilverStorm.png")
 
-var dadba := Option.new("Lightning Storm", {}, 'Lightning falls on enemies on the Storms path.', 'III.I', "res://Assets/HUD Elements/OptionIcons/SilverStorm.png")
+## Up to 4 picks: 20% -> 40% -> 60% -> 80% chance per storm hit, same description each time.
+var dadba := Option.new("Lightning Storm", {
+	lightningChance = 0.2,   # added by each pick
+	maxPicks = 4
+}, 'Lightning has a 20% chance to fall on each enemy on the Storms path.', 'III.I', "res://Assets/HUD Elements/OptionIcons/SilverStorm.png")
 
 var e := Option.new("Recall Dagger", {
 	recallKnifeStats = {

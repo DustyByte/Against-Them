@@ -12,7 +12,6 @@ var lifeTime: float = 4.0
 var time: float = 0.0 # in sec
 var stats: Dictionary = {}
 var hasFreeze: bool = false
-var hasLightning: bool = false
 
 
 func init(startFromGlobal: Vector2, givenDirection: Vector2, givenStats: Dictionary) -> void:
@@ -59,8 +58,8 @@ func handle_hit_connect(body: Node2D) -> void:
 		onRunFeatures.freeze_inflict(body)
 	AchievementManager.hit(body, d, &"silver_storm")
 	global.add_damage_text(body.global_position, d, 2)
-	if hasLightning or stats.has('lightning'):
-		hasLightning = true
+	# Lightning Storm: a chance per hit (20% a pick, read live so new picks apply).
+	if randf() < stats.get('lightning', 0.0):
 		onRunFeatures.lightning_strike(body, d, 0, &"silver_storm")
 
 

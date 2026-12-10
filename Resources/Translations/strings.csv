@@ -300,7 +300,7 @@ Life,Life,Life
 Life Steal,Life Steal,Life Steal
 Lightning Storm,Lightning Storm,Lightning Storm
 Lightning Strike,Lightning Strike,Lightning Strike
-Lightning falls on enemies on the Storms path.,Lightning falls on enemies on the Storms path.,嵐の通り道にいる敵に雷が落ちる。
+Lightning has a 20% chance to fall on each enemy on the Storms path.,Lightning has a 20% chance to fall on each enemy on the Storms path.,嵐の通り道にいる敵それぞれに20%の確率で雷が落ちる。
 Limit reached this run,Limit reached this run,このランの上限に達しました
 Locks on and Keeps beaming an enemy until it dies. No effect on Boss.,Locks on and Keeps beaming an enemy until it dies. No effect on Boss.,敵をロックオンし、倒すまで照射し続ける。ボスには効果なし。
 MISSED DAYS NEVER RESET YOUR TRACK,MISSED DAYS NEVER RESET YOUR TRACK,休んだ日があっても進行はリセットされません
