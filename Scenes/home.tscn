@@ -165,11 +165,6 @@ font_color = Color(0.55, 0.7, 0.78, 0.9)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_echoes_plus"]
 bg_color = Color(0.62, 0.88, 0.95, 0.12)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.62, 0.88, 0.95, 0.6)
 corner_radius_top_left = 6
 corner_radius_top_right = 6
 corner_radius_bottom_right = 6
