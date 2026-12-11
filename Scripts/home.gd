@@ -76,8 +76,6 @@ var _is_leaving: bool = false
 ## Ripples and grass splashes when Umbra is tapped. Drawn just above the planet.
 var _umbra_touch: Node2D = null
 var _ambient: AudioStreamPlayer = null
-## Nebulas for the backdrop, drawn once at half resolution (nebula_bake.gdshader).
-var _nebula_view: SubViewport = null
 ## Invisible tap target that follows the ship (while it is in front of Umbra).
 var _ship_btn: Control = null
 var _ship_ready: bool = false
@@ -185,7 +183,6 @@ func _update_layout() -> void:
 	if _umbra_touch:
 		_umbra_touch.radius = diameter * 0.5
 	_planet_radius = diameter * 0.5
-	_bake_nebula(screen)
 
 	var glow_size: float = diameter * 1.65
 	_planet_glow.scale = Vector2.ONE * glow_size / _planet_glow.texture.get_width()
@@ -230,33 +227,6 @@ func set_music_enabled(on: bool) -> void:
 		_fade_ambient_in()
 	else:
 		_ambient_fade(-60.0, 0.6, Tween.EASE_IN).tween_callback(_ambient.stop)
-
-
-## Draws the nebulas once into a half-resolution image the backdrop reads
-## every frame. Redrawn only if the window size changes.
-func _bake_nebula(screen: Vector2) -> void:
-	var size := Vector2i((screen * 0.5).round())
-	if _nebula_view == null:
-		_nebula_view = SubViewport.new()
-		_nebula_view.name = "NebulaBake"
-		_nebula_view.disable_3d = true
-		_nebula_view.transparent_bg = false
-		var painter := ColorRect.new()
-		var mat := ShaderMaterial.new()
-		mat.shader = preload("res://Shaders/nebula_bake.gdshader")
-		painter.material = mat
-		painter.set_anchors_preset(Control.PRESET_FULL_RECT)
-		_nebula_view.add_child(painter)
-		$Backdrop.add_child(_nebula_view)
-		var space_mat: ShaderMaterial = $Backdrop/Space.material
-		space_mat.set_shader_parameter("nebula", _nebula_view.get_texture())
-		space_mat.set_shader_parameter("has_nebula", true)
-	elif _nebula_view.size == size:
-		return
-	_nebula_view.size = size
-	var painter_mat: ShaderMaterial = _nebula_view.get_child(0).material
-	painter_mat.set_shader_parameter("aspect", screen.x / screen.y)
-	_nebula_view.render_target_update_mode = SubViewport.UPDATE_ONCE
 
 
 # --- Buttons -----------------------------------------------------------------
