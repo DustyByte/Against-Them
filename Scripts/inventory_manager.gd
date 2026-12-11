@@ -36,7 +36,7 @@ var nova_charges: int = 0
 const NOVA_CHARGE_PRICE: int = 50
 var magnetars: int = 0
 ## Echoes for one Magnetar.
-const MAGNETAR_PRICE: int = 40
+const MAGNETAR_PRICE: int = 70
 var _ads_watched_today: int = 0
 var _ads_date: String = ""   # local date ("YYYY-MM-DD") the counter belongs to
 var _owned_skins: Array[String] = []
