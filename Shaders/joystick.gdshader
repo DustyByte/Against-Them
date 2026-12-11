@@ -2,7 +2,7 @@ shader_type canvas_item;
 // Touch joystick, in the HP bulb's language: no outlines. The base is a soft
 // dark pool that fades out at its edge; the knob is a soft, flat disc lit
 // from inside. While held the knob brightens, light pools toward the push
-// and a faint beam joins the centre to the knob. Pixel units, one pass.
+// and a thin crisp line joins the centre to the knob. Pixel units, one pass.
 
 uniform vec2 rect_size = vec2(320.0, 320.0);
 uniform float base_radius = 135.0;
@@ -41,12 +41,14 @@ void fragment() {
 	col.rgb = mix(col.rgb, fc, lit * 0.6);
 	col.a = max(col.a, lit * 0.3);
 
-	// faint beam from the centre to the knob while held
+	// a crisp line from the centre to the knob while held: BEAM_HALF_WIDTH px
+	// either side, with a one-pixel soft edge so it isn't jagged
 	float tl = clamp(dot(p, knob_offset) / max(dot(knob_offset, knob_offset), 1.0), 0.0, 1.0);
 	float td = length(p - knob_offset * tl);
-	float beam = exp(-td * td * 0.02) * held * push * step(knob_radius * 0.8, kr);
-	col.rgb = mix(col.rgb, fc, beam * 0.5);
-	col.a = max(col.a, beam * 0.12);
+	const float BEAM_HALF_WIDTH = 1.5;
+	float beam = (1.0 - smoothstep(BEAM_HALF_WIDTH - 0.6, BEAM_HALF_WIDTH + 0.6, td)) * held * push * step(knob_radius * 0.8, kr);
+	col.rgb = mix(col.rgb, fc, beam * 0.6);
+	col.a = max(col.a, beam * 0.3);
 
 	// ---- knob: a soft disc lit from inside ----
 	float glow_k = 0.25 + 0.4 * held;

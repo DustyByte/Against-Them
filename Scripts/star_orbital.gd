@@ -9,10 +9,14 @@ var stats: Dictionary = {}
 var rotationRate: float = 0.0
 var radius: float = 100.0
 ## The stars orbit this much further out than the outermost summon orbit.
-const ORBIT_EXTRA: float = 20.0
+const ORBIT_EXTRA: float = 80.0
 ## How much More Fusions have widened the orbit (kept when the summon orbit
 ## changes underneath).
 var _fusionGrowth: float = 0.0
+## The black hole (Anomaly) orbits this much further out than the stars did:
+## it glides out there once it has formed.
+const BLACK_HOLE_ORBIT_EXTRA: float = 60.0
+var _blackHoleGrowth: float = 0.0
 var nowAsBH: bool = false
 var currentScaleStar: Vector2 = Vector2.ONE
 
@@ -107,7 +111,7 @@ func add_starand_adjust_position() -> void:
 
 
 func update_radius(updatedRadius: float) -> void:
-	radius = updatedRadius + ORBIT_EXTRA + _fusionGrowth
+	radius = updatedRadius + ORBIT_EXTRA + _fusionGrowth + _blackHoleGrowth
 	
 	for child in _orbiters():
 		var direction: Vector2 = child.position.normalized()
@@ -179,6 +183,10 @@ func _on_stars_collided(stars: Array, at: Vector2) -> void:
 	var hole_tween: Tween = create_tween()
 	hole_tween.tween_property(hole, "scale", Vector2.ONE * 1.3, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	hole_tween.tween_property(hole, "scale", Vector2.ONE, 0.25).set_trans(Tween.TRANS_SINE)
+	# Then out to its own, wider orbit.
+	_blackHoleGrowth = BLACK_HOLE_ORBIT_EXTRA
+	radius += BLACK_HOLE_ORBIT_EXTRA
+	hole_tween.tween_property(hole, "position", at.normalized() * radius, 0.45).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 
 
 ## One More Fusion pick (count = picks so far, 1..MAX_FUSIONS).
