@@ -786,11 +786,12 @@ func implement_option_choice(optionChosen: Option) -> void:
 		
 		"Thiccer Beam":
 			var playerOrbStats: Dictionary = playerStatsActiveModifiers.orbStats
-			playerOrbStats.beamThickness *= 1.35
-			playerOrbStats.damage *= 2.5
+			# 5 picks: the beam 5x thicker, as drawn and as it hits; 20x the damage
+			playerOrbStats.beamThickness *= pow(5.0, 1.0 / 5.0)    # ~1.38x a pick
+			playerOrbStats.damage *= pow(20.0, 1.0 / 5.0)          # ~1.82x a pick
 			optionChosen.make_immediate_children_available()
 			thickerBeamCount += 1
-			if thickerBeamCount == 7:
+			if thickerBeamCount == 5:
 				optionChosen.deactivate(true)
 		
 		"Quicker Strikes":
@@ -806,6 +807,8 @@ func implement_option_choice(optionChosen: Option) -> void:
 		"Eliminate":
 			playerStatsActiveModifiers.orbStats['eliminate'] = true
 			optionChosen.deactivate(true)
+			# Eliminate does the beam's growing from here on: no more Thiccer Beam this run
+			global.PROGRESSION_CHOICE_SYSTEM.ha.deactivate(true)
 		
 		"Adrenaline":
 			var method: Callable = func():

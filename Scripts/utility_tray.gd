@@ -32,7 +32,7 @@ const FONT: FontFile = preload("res://Resources/Copperplate.otf")
 var _all: Array[Dictionary] = [
 	{ "id": "nova_charge", "icon": preload("res://Assets/Weapons/Nova Charge/HighRes.png"), "radius": NovaCharge.RADIUS, "color": Color(1.0, 0.45, 0.32) },
 	# Pulls to Echo wherever it's dropped: no area to show.
-	{ "id": "magnetar", "icon": preload("res://Assets/HUD Elements/magnetar_icon.svg"), "radius": 0.0, "color": Magnetar.COLOR },
+	{ "id": "magnetar", "icon": preload("res://Assets/Icons/Magnetar_high_res.png"), "radius": 0.0, "color": Magnetar.COLOR },
 ]
 ## The ones shown: those the player has at least one of (_refresh()).
 var _utilities: Array[Dictionary] = []

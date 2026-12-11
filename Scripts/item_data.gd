@@ -18,7 +18,7 @@ const ITEMS: Array[Dictionary] = [
 		"id": "magnetar",
 		"name": "Magnetar",
 		"description": "Use it during a run: every EXP drop on the field flies to Echo.",
-		"icon": "res://Assets/HUD Elements/magnetar_icon.svg",
+		"icon": "res://Assets/Icons/Magnetar_high_res.png",
 	},
 ]
 

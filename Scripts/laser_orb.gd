@@ -19,11 +19,15 @@ extends Node2D
 
 const BEAM_MAX_REACH: float = 1500.0
 const BREATHE_ANIMATION_RANGE: float = 10.0
-# Eliminate: every second the beam stays locked on the same enemy, it gets
-# 20% thicker and stronger, up to 3x. Resets when that enemy dies.
+# Eliminate: every second the beam stays locked on the same enemy, it grows a
+# step: 20% thicker (up to 3x, 10 steps) and stronger, its damage climbing
+# evenly in ratio over the same 10 steps to ELIMINATE_DAMAGE_MAX x the base
+# (5 -> 300: 7.5, 11, 17, 26, 39, 58, 87, 131, 199, 300). Resets when that
+# enemy dies.
 const ELIMINATE_INTERVAL: float = 1.0
 const ELIMINATE_GROWTH: float = 0.2
 const ELIMINATE_MAX: float = 3.0
+const ELIMINATE_DAMAGE_MAX: float = 60.0
 const CHARGE_TIME: float = 0.15
 const SHOT_HOLD: float = 0.15
 const FADE_TIME: float = 0.4
@@ -34,6 +38,13 @@ const BEAM_WIDTH_SHARE: float = 0.55
 ## Screen shake for each Eliminate step: grows from the first step to the last.
 const ELIMINATE_SHAKE_MIN: float = 6.0
 const ELIMINATE_SHAKE_MAX: float = 16.0
+## While locked on, a beam drawn wider than BEAM_RUMBLE_FROM_PX keeps the
+## screen rumbling, harder the wider it is, up to BEAM_RUMBLE_MAX at
+## BEAM_RUMBLE_FULL_PX (a full Eliminate beam is ~45 px, 5 Thiccer Beams ~42).
+const BEAM_RUMBLE_FROM_PX: float = 20.0
+const BEAM_RUMBLE_FULL_PX: float = 45.0
+const BEAM_RUMBLE_MIN: float = 1.0
+const BEAM_RUMBLE_MAX: float = 5.0
 ## Where the eye is, relative to the body texture's centre (px).
 const EYE_OFFSET: Vector2 = Vector2(0, 10)
 
@@ -81,7 +92,7 @@ func setup(givenStats: Dictionary) -> void:
 
 func hit() -> void:
 	var enemies: Array[Node2D] = beamArea.get_overlapping_bodies()
-	var d: float = stats.damage * eliminateBoost
+	var d: float = _beam_damage() * _eliminate_damage_factor()
 	for enemy in enemies:
 		AchievementManager.hit(enemy, d, &"laser_orb")
 		global.add_damage_text(enemy.global_position, d, damageType)
@@ -101,10 +112,36 @@ func _tween_beam(key: String, from: float, to: float, time: float) -> Tween:
 	return tween
 
 
-## Beam width on screen grows gently with Thiccer Beam; the quad is made tall
-## enough for the glow at the current Eliminate level, so it's never cut off.
+## Beam width on screen is in step with Thiccer Beam (5 picks: 5x); the quad
+## is made tall enough for the glow at the current Eliminate level, so it's
+## never cut off.
+const BASE_BEAM_THICKNESS: float = 3.0   # the Wisp option's starting beamThickness
+const BASE_BEAM_DAMAGE: float = 5.0      # and its starting damage (the option's own dict is the live one, so kept here)
+const BASE_BEAM_WIDTH_PX: float = (10.0 + BASE_BEAM_THICKNESS * 1.7) * BEAM_WIDTH_SHARE
 func _beam_width_px() -> float:
-	return (10.0 + stats.beamThickness * 1.7) * BEAM_WIDTH_SHARE
+	return BASE_BEAM_WIDTH_PX * _beam_thickness() / BASE_BEAM_THICKNESS
+
+
+## Eliminate's locked beam starts over from the Wisp's base thickness and
+## damage (Thiccer Beam picks don't count) and grows from there. Plain shots
+## (and every shot without Eliminate) use the Thiccer Beam stats.
+func _eliminate_beam() -> bool:
+	return isLockedOn and stats.get("eliminate", false)
+
+
+func _beam_thickness() -> float:
+	return BASE_BEAM_THICKNESS if _eliminate_beam() else stats.beamThickness
+
+
+func _beam_damage() -> float:
+	return BASE_BEAM_DAMAGE if _eliminate_beam() else stats.damage
+
+
+## Eliminate's damage at its current step: the same step count as the
+## thickness (eliminateBoost), but climbing to ELIMINATE_DAMAGE_MAX.
+func _eliminate_damage_factor() -> float:
+	var t: float = (eliminateBoost - 1.0) / (ELIMINATE_MAX - 1.0)
+	return pow(ELIMINATE_DAMAGE_MAX, t)
 
 
 ## How much wider the drawn beam is at an Eliminate boost: it grows faster than
@@ -116,10 +153,10 @@ func _visual_level(boost: float) -> float:
 
 
 func adjust_beam_thickness() -> void:
-	var beamThickness: float = stats.beamThickness * eliminateBoost
-	collisionShape.size.y = beamThickness + 3
+	var beamThickness: float = _beam_thickness() * eliminateBoost
+	collisionShape.size.y = 2.0 * beamThickness   # 6 px at the start, as before; in step with the drawn beam
 	var width: float = _beam_width_px()
-	var height: float = clampf(width * _visual_level(eliminateBoost) * 4.5, 120.0, 900.0)
+	var height: float = clampf(width * _visual_level(eliminateBoost) * 4.5, 120.0, 2400.0)
 	_beamQuad.scale = Vector2(BEAM_MAX_REACH + BEAM_CAP, height)
 	_set_beam("width_px", width)
 	_set_beam("height_px", height)
@@ -137,6 +174,7 @@ func _charge(at: Vector2) -> void:
 	_shotId += 1
 	if _fadeTween and _fadeTween.is_valid():
 		_fadeTween.kill()   # a quick cooldown can start the next shot mid-fade
+	adjust_beam_thickness()   # every shot picks up Thiccer Beam picks made since the last
 	_aim(at)
 	_set_beam("fade", 0.0)
 	_set_beam("power", 0.0)
@@ -149,8 +187,43 @@ func _charge(at: Vector2) -> void:
 	await _tween_beam("charge", 0.0, 1.0, CHARGE_TIME).finished
 
 
-## The beam bursts on, with a muzzle flare and a splash where it lands.
+## A laser sound per shot, picked at random each time.
+const FIRE_SOUNDS: Array[AudioStream] = [
+	preload("res://Assets/SFX/Laser01.wav"),
+	preload("res://Assets/SFX/Laser02.wav"),
+	preload("res://Assets/SFX/Laser03.wav"),
+]
+
+## Focus lock-on: one sound for the whole lock. LOCK_BUZZ is the laser's
+## entry followed by a buzz that loops for as long as the lock holds (loop
+## points set in its import, round the buzz only); LOCK_END plays when the lock
+## lets go. Made from the Laser SFX's own sound.
+const LOCK_BUZZ: AudioStream = preload("res://Assets/SFX/LockOnBuzz.wav")
+const LOCK_END: AudioStream = preload("res://Assets/SFX/LockOnEnd.wav")
+var _lockSound: AudioStreamPlayer2D = null   # follows the wisp; pauses with the game
+
+
+func _start_lock_sound() -> void:
+	if not global.SFX_TYPES_PERM["game_world"]:
+		return
+	_lockSound.stream = LOCK_BUZZ
+	_lockSound.play()
+
+
+func _end_lock_sound() -> void:
+	if not _lockSound.playing or not is_inside_tree() or not is_instance_valid(global.WORLD):
+		return   # (also when the run itself is closing)
+	_lockSound.stop()
+	global.WORLD.audio_2d_play(LOCK_END, global_position, "game_world")
+
+
+## The beam bursts on, with a muzzle flare and a splash where it lands. A
+## plain shot plays one of the laser sounds; a lock-on its buzz instead.
 func _fire(at: Vector2, held: bool) -> void:
+	if held:
+		_start_lock_sound()
+	else:
+		global.WORLD.audio_2d_play(FIRE_SOUNDS.pick_random(), global_position, "game_world")
 	_set_beam("charge", 0.0)
 	_tween_beam("power", 0.0, 1.0, 0.06)
 	var flare: Tween = create_tween()
@@ -228,7 +301,9 @@ func lock_discharge() -> void:
 		return
 
 	isLockedOn = true
+	adjust_beam_thickness()   # with Eliminate, the locked beam starts from the base
 	target.tree_exited.connect(func():
+		_end_lock_sound()
 		isLockedOn = false
 		lockedEnemy = null
 		lockedHitTime = 0.0
@@ -280,6 +355,30 @@ func _process(delta: float) -> void:
 		if lockedHitTime >= 0.3:
 			hit()
 			lockedHitTime = 0.0
+		_set_rumble(_rumble_for_width(_beam_width_px() * _visual_level(eliminateBoost)))
+	elif _rumbling:
+		_set_rumble(0.0)
+
+
+var _rumbling: bool = false
+
+
+func _rumble_for_width(widthPx: float) -> float:
+	if widthPx < BEAM_RUMBLE_FROM_PX:
+		return 0.0
+	var t: float = clampf((widthPx - BEAM_RUMBLE_FROM_PX) / (BEAM_RUMBLE_FULL_PX - BEAM_RUMBLE_FROM_PX), 0.0, 1.0)
+	return lerpf(BEAM_RUMBLE_MIN, BEAM_RUMBLE_MAX, t)
+
+
+func _set_rumble(strength: float) -> void:
+	_rumbling = strength > 0.0
+	if is_instance_valid(global.activeCamera) and global.activeCamera.has_method(&"set_rumble"):
+		global.activeCamera.set_rumble(self, strength)
+
+
+func _exit_tree() -> void:
+	if _rumbling:
+		_set_rumble(0.0)
 
 
 # --- The wisp itself -------------------------------------------------------------
@@ -369,6 +468,8 @@ func _burst_quad(white: Texture2D, size: float, sparkCount: int, glint: float) -
 
 
 func _ready() -> void:
+	_lockSound = AudioStreamPlayer2D.new()
+	add_child(_lockSound)
 	# Own copy of the beam shape: Eliminate thickens each wisp's beam separately.
 	collisionShape = collisionShape.duplicate()
 	collision.shape = collisionShape

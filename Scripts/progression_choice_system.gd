@@ -148,7 +148,7 @@ var hb := Option.new("Quicker Strikes", {}, "Reduce Laser CD by 28%.", 'II.II', 
 
 var hba := Option.new("Focus", {}, "Locks on and Keeps beaming an enemy until it dies. No effect on Boss.", 'III.I', "res://Assets/HUD Elements/OptionIcons/Wisp.png")
 
-var hahbaa := Option.new("Eliminate", {}, "While Focus is locked on, the beam grows 20% thicker and stronger every second, up to 3x.", 'IV.I', "res://Assets/HUD Elements/OptionIcons/Wisp.png")
+var hahbaa := Option.new("Eliminate", {}, "While Focus is locked on, the beam starts over from its base thickness and damage (Thiccer Beam no longer counts and is no longer offered), then grows thicker and stronger every second for 10 seconds, up to 3x thickness and 60x damage.", 'IV.I', "res://Assets/HUD Elements/OptionIcons/Wisp.png")
 
 ## Overload itself (lightning on a burning enemy) is the world's own physics
 ## now (on_run_features.gd), so its explosion is a tier-I option.
