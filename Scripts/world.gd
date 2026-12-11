@@ -23,6 +23,7 @@ var enemyCrowd: EnemyCrowd = null
 var bleedSystem: BleedSystem = null
 ## Every burn and its flames (on_run_features.burn_inflict).
 var burnSystem: BurnSystem = null
+var echoDrops: EchoDrops = null
 ## Every lightning spark (lightning_effect.gd flashes), and the idle bolts.
 var lightningSparks: LightningSparks = null
 var lightningPool: Array[Lightning] = []
@@ -66,6 +67,9 @@ func _init() -> void:
 	explosionPool = ExplosionPool.new()
 	explosionPool.name = "ExplosionPool"
 	add_child(explosionPool)
+	echoDrops = EchoDrops.new()
+	echoDrops.name = "EchoDrops"
+	add_child(echoDrops)
 
 
 func fill_gpu_particle_pool(amount: int) -> void:
@@ -191,6 +195,7 @@ func _ready() -> void:
 	global.WORLD = self
 	global.TOTAL_ENEMY_KILLS = 0 # per-run count (shown on results)
 	global.RUN_AD_REVIVES = 0
+	global.RUN_ECHOES_PICKED = 0
 	global.runGoalReached = false
 	survivalGoal = global.mode_survival_goal()
 	AchievementManager.start_run()

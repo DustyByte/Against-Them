@@ -46,7 +46,8 @@ func set_stats(kills: int, wave: int, elapsed_seconds: float, goal_reached: bool
 			completed_waves = global.WAVE_MANAGER.wavesCompleted
 			bosses_killed = global.WAVE_MANAGER.bossesKilled
 
-		var earned: int = MetaProgression.award_run_echoes(completed_waves, bosses_killed, kills)
+		# Echoes picked up during the run were banked then; shown here too.
+		var earned: int = MetaProgression.award_run_echoes(completed_waves, bosses_killed, kills) + global.RUN_ECHOES_PICKED
 		_count_up_echoes(earned, _reveal_stats())
 		_echoes_awarded = true
 		AchievementManager.register_run_completed()

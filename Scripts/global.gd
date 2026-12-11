@@ -205,6 +205,8 @@ func mode_exp_multiplier() -> float:
 ## Ad revives used this run; capped by MAX_AD_REVIVES_PER_RUN. Anchor Shard
 ## revives have no limit (as many as the player owns).
 var RUN_AD_REVIVES: int = 0
+## Echoes picked up off the field this run (echo_drops.gd), already banked.
+var RUN_ECHOES_PICKED: int = 0
 const MAX_AD_REVIVES_PER_RUN: int = 2
 ## Scales every enemy's chase speed (their speeds relative to each other stay
 ## the same). At 1.2, enemy 1 runs 180 px/s.

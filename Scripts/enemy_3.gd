@@ -117,7 +117,7 @@ func drop_exp() -> void:
 		global.WORLD.expDrops.spray_boss(global_position, bossWave)
 	else:
 		# Like enemies 4 and 7: type 2, rarely (1 in 100) type 3.
-		global.WORLD.expDrops.add(global_position, global.EXP_DROP_TYPES.TYPE_3 if randf() < 0.01 else global.EXP_DROP_TYPES.TYPE_2)
+		global.WORLD.expDrops.add(global_position, global.WORLD.expDrops.type_2_or_3())
 
 
 func shrinkand_die(anomaly: Node2D) -> void:

@@ -59,13 +59,20 @@ const SPRAY_RADIUS: float = 170.0
 const HOP_TIME: float = 0.35
 const HOP_HEIGHT: float = 46.0
 ## Boss drops: BOSS_DROPS at the first boss wave, BOSS_DROPS_STEP more every
-## 5 waves after. About BOSS_TYPE_2_SHARE of them are type 2; from wave
-## BOSS_TYPE_3_WAVE, BOSS_TYPE_3_SHARE are type 3 (at least one). The rest type 1.
+## 5 waves after. About BOSS_TYPE_2_SHARE of them are type 2, some type 3
+## from BOSS_TYPE_3_WAVE (see below), the rest type 1.
 const BOSS_DROPS: int = 30
 const BOSS_DROPS_STEP: int = 5
 const BOSS_TYPE_2_SHARE: float = 0.2
-const BOSS_TYPE_3_WAVE: int = 20
-const BOSS_TYPE_3_SHARE: float = 0.05
+## Type 3 in a boss's spray: none before BOSS_TYPE_3_WAVE, then a share of
+## the spray rising from BOSS_TYPE_3_SHARE.x there to .y by BOSS_TYPE_3_FULL_WAVE.
+const BOSS_TYPE_3_WAVE: int = 10
+const BOSS_TYPE_3_FULL_WAVE: int = 35
+const BOSS_TYPE_3_SHARE := Vector2(0.10, 0.25)
+## Ordinary enemies that drop type 2 (types 3, 4, 5, 7) drop a type 3 instead
+## with a chance rising from TYPE_3_CHANCE.x at wave 1 to .y by TYPE_3_FULL_WAVE.
+const TYPE_3_CHANCE := Vector2(0.01, 0.06)
+const TYPE_3_FULL_WAVE: int = 50
 var _sprays: Array = []     # [origin, targets (PackedVector2Array), types (Array), next, timer]
 var _hops: Array = []       # [slot, from, to, age]
 
@@ -97,16 +104,34 @@ func _ready() -> void:
 
 ## Drops EXP of `type` (one of global.EXP_DROP_TYPES) at `at`.
 func add(at: Vector2, type: Dictionary) -> void:
+	global.WORLD.echoDrops.roll(at)   # every kill may also leave an Echo
 	var slot: int = _take_slot(at, type)
 	if slot != -1:
 		_rest(slot)
 
 
+## The drop of an enemy that drops type 2: sometimes type 3 instead, more
+## often as the waves go on (TYPE_3_CHANCE). Waveless counts its waves too.
+func type_2_or_3() -> Dictionary:
+	var wave: int = global.WAVE_MANAGER.currentWave if is_instance_valid(global.WAVE_MANAGER) else 1
+	var k: float = clampf(float(wave - 1) / float(TYPE_3_FULL_WAVE - 1), 0.0, 1.0)
+	return global.EXP_DROP_TYPES.TYPE_3 if randf() < lerpf(TYPE_3_CHANCE.x, TYPE_3_CHANCE.y, k) else global.EXP_DROP_TYPES.TYPE_2
+
+
+## How many of a boss's `count` drops are type 3 in `wave`.
+func boss_type_3_count(count: int, wave: int) -> int:
+	if wave < BOSS_TYPE_3_WAVE:
+		return 0
+	var k: float = clampf(float(wave - BOSS_TYPE_3_WAVE) / float(BOSS_TYPE_3_FULL_WAVE - BOSS_TYPE_3_WAVE), 0.0, 1.0)
+	return maxi(1, roundi(count * lerpf(BOSS_TYPE_3_SHARE.x, BOSS_TYPE_3_SHARE.y, k)))
+
+
 ## A boss died at `at` in `wave`: sprays its drops out around the spot (see
-## the BOSS_ constants), mostly type 1, some type 2, and type 3 from wave 20.
+## the BOSS_ constants), mostly type 1, some type 2, and type 3 from wave 10.
 func spray_boss(at: Vector2, wave: int) -> void:
+	global.WORLD.echoDrops.drop_boss(at)   # bosses always drop Echoes (2, 3, ... 10)
 	var count: int = BOSS_DROPS + BOSS_DROPS_STEP * maxi(wave / 5 - 1, 0)
-	var type3: int = maxi(1, roundi(count * BOSS_TYPE_3_SHARE)) if wave >= BOSS_TYPE_3_WAVE else 0
+	var type3: int = boss_type_3_count(count, wave)
 	var type2: int = roundi(count * BOSS_TYPE_2_SHARE)
 	var types: Array = []
 	for i in count:

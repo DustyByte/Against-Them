@@ -135,7 +135,7 @@ func drop_exp() -> void:
 	if asBoss:
 		global.WORLD.expDrops.spray_boss(global_position, bossWave)
 	else:
-		global.WORLD.expDrops.add(global_position, global.EXP_DROP_TYPES.TYPE_3 if randf() < 0.01 else global.EXP_DROP_TYPES.TYPE_2)
+		global.WORLD.expDrops.add(global_position, global.WORLD.expDrops.type_2_or_3())
 
 
 func _physics_process(delta: float) -> void:
