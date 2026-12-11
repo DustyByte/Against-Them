@@ -44,6 +44,17 @@ const SHADOWS: Array[Texture2D] = [
 ## Where each shadow's top-left sits on its rock's texture, in texture px (as
 ## in the RockN_preview.png drawings).
 const SHADOW_POSITIONS: Array[Vector2] = [Vector2(418, 276), Vector2(26, 54), Vector2(103, 36), Vector2(44, 8)]
+## Light comes from the left in the world, so a shadow always falls to the
+## right: a mirrored rock never mirrors its shadow, it gets its own (as in the
+## RockN_H-flipped_preview.png drawings). Per kind: [texture, top-left on the
+## mirrored rock's texture in px, drawn mirrored]. Rock 2's is its usual
+## shadow mirrored; Rock 4 is symmetric, so null: its usual shadow, as is.
+const FLIPPED_SHADOWS: Array = [
+	[preload("res://Assets/World Objects/Rock1_H-flipped_shadow.png"), Vector2(391, 207), false],
+	[preload("res://Assets/World Objects/Rock2_shadow.png"), Vector2(24, 54), true],
+	[preload("res://Assets/World Objects/Rock3_H-flipped_shadow.png"), Vector2(79, 39), false],
+	null,
+]
 ## Where the footprint centre is on each texture, in texture px (the sprite's
 ## offset: minus that point): mid-way between the front of its base and a
 ## point well back under its bulk.
@@ -129,9 +140,11 @@ func setup(at: Vector2, kind: int, size: float, flip: bool, seed: int, grass_mes
 	_sprite.texture = TEXTURES[kind]
 	_sprite.offset = SPRITE_OFFSETS[kind]
 	_sprite.scale = Vector2(mirror * KIND_SCALES[kind] * size, KIND_SCALES[kind] * size)
-	_shadow.texture = SHADOWS[kind]
-	_shadow.offset = SPRITE_OFFSETS[kind] + SHADOW_POSITIONS[kind]
-	_shadow.scale = _sprite.scale
+	var shadow: Array = shadow_layout(kind, flip)
+	_shadow.texture = shadow[0]
+	_shadow.offset = shadow[1]
+	_shadow.flip_h = shadow[2]
+	_shadow.scale = Vector2.ONE * KIND_SCALES[kind] * size   # never mirrored: see FLIPPED_SHADOWS
 	_blades.scale = Vector2(mirror * size, size)
 
 	_shape.polygon = footprint(Vector2.ZERO, kind, size, flip)
@@ -194,14 +207,28 @@ static func footprint(at: Vector2, kind: int, size: float, flip: bool) -> Packed
 	return out
 
 
+## Its shadow as the Shadow sprite draws it (scale never mirrored):
+## [texture, offset in texture px from the footprint centre, flip_h].
+static func shadow_layout(kind: int, flip: bool) -> Array:
+	var entry = FLIPPED_SHADOWS[kind] if flip else null
+	if entry == null:   # unmirrored rock, or a symmetric one: its usual shadow
+		return [SHADOWS[kind], SPRITE_OFFSETS[kind] + SHADOW_POSITIONS[kind], false]
+	# The mirrored rock's texture px x lands at (x - width - offset.x) from the
+	# footprint centre (the sprite mirrors round it).
+	var width: float = TEXTURES[kind].get_width()
+	var off: Vector2 = SPRITE_OFFSETS[kind]
+	return [entry[0], Vector2(entry[1].x - width - off.x, off.y + entry[1].y), entry[2]]
+
+
 ## Its art rect in the world, for spacing boulders and clearing grass: the
 ## whole texture and its cast shadow, placed as setup() draws them. Static:
 ## used off the main thread while a block is generated.
 static func art_rect_at(at: Vector2, kind: int, size: float, flip: bool) -> Rect2:
 	var k: float = KIND_SCALES[kind] * size
 	var r: Rect2 = Rect2(SPRITE_OFFSETS[kind] * k, Vector2(TEXTURES[kind].get_size()) * k)
-	r = r.merge(Rect2((SPRITE_OFFSETS[kind] + SHADOW_POSITIONS[kind]) * k, Vector2(SHADOWS[kind].get_size()) * k))
 	if flip:
 		r.position.x = -r.end.x
+	var shadow: Array = shadow_layout(kind, flip)
+	r = r.merge(Rect2(shadow[1] * k, Vector2(shadow[0].get_size()) * k))
 	r.position += at
 	return r
